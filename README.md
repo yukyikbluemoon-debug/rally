@@ -6,7 +6,7 @@
 
 ## เครดิต
 
-- **เกมต้นฉบับ:** *Dustline Rally* สร้างและแชร์ไว้เป็น Claude artifact โดยผู้สร้างต้นฉบับ ลิขสิทธิ์ของงานต้นฉบับเป็นของผู้สร้างเดิม
+- **เกมต้นฉบับ:** [*Dustline Rally*](https://claude.ai/artifact/LBxDPoTQBmTgztAWUWUQBp) สร้างและแชร์ไว้เป็น Claude artifact โดยผู้สร้างต้นฉบับ ลิขสิทธิ์ของงานต้นฉบับเป็นของผู้สร้างเดิม
 - **เวอร์ชันนี้:** Kiat ดัดแปลงและเพิ่มเติมไว้เล่นกับลูก โดยมี Claude ช่วยเขียนโค้ด
 
 เวอร์ชันนี้ไม่ได้ใช้เชิงพาณิชย์ ไม่ขาย และไม่มีโฆษณา ถ้าคุณเป็นเจ้าของต้นฉบับและอยากให้แก้เครดิตหรือนำออก แจ้งได้ที่ [Issues](https://github.com/yukyikbluemoon-debug/rally/issues)
@@ -26,4 +26,4 @@
 
 ---
 
-*English:* A family, non-commercial remix of **Dustline Rally**, a browser rally game originally made and shared as a Claude artifact by its original author, who keeps all rights to the original work. If you are the original author and would like the credit changed or this copy taken down, please open an issue.
+*English:* A family, non-commercial remix of **[Dustline Rally](https://claude.ai/artifact/LBxDPoTQBmTgztAWUWUQBp)**, a browser rally game originally made and shared as a Claude artifact by its original author, who keeps all rights to the original work. If you are the original author and would like the credit changed or this copy taken down, please open an issue.
