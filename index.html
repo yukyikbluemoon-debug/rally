@@ -253,6 +253,11 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
 #h-tow{bottom:calc(var(--sb) + 74px)}
 #h-svc{position:absolute;left:50%;top:24%;transform:translateX(-50%);width:220px;display:flex;align-items:center;gap:8px;background:#f6c62c;color:#221a00;border-radius:4px;padding:8px 12px}#h-svc span{flex:1;height:8px;background:rgba(0,0,0,.2);border-radius:1px;overflow:hidden}#h-svc i{display:block;height:100%;background:#221a00}#h-svc em{font-style:normal;font-family:var(--disp);font-weight:800;font-size:22px}
 #h-svcnote{position:absolute;left:50%;top:calc(var(--st) + 96px);transform:translateX(-50%);background:#f6c62c;color:#221a00;padding:4px 8px;border-radius:2px;white-space:nowrap}
+#h-cond u{text-decoration:none;font-size:9px}.tyd .wxl{margin:2px 0;font-size:13px}.tyd .wxl span{opacity:.75}.btn.tyb{display:block;width:100%;text-align:left;padding:8px 12px;margin-top:6px}.btn.tyb small{display:block;font-size:11px;opacity:.75;font-weight:400}.tyd{max-height:calc(100% - 12px);overflow-y:auto}@media (max-height:500px){.tyd h2{font-size:24px;margin:0}.btn.tyb{padding:4px 10px;margin-top:4px}.btn.tyb b{font-size:15px}.tyd .wxl{display:inline-block;margin-right:14px}}.btn.tyb em{font-style:normal;font-size:10px;background:#f6c62c;color:#221a00;padding:1px 5px;border-radius:2px}
+#h-range{flex-basis:100%;font-size:10px;margin-top:3px;opacity:.9}#h-range.bad{color:#ff5a5a;opacity:1}@media (max-aspect-ratio:3/4){#h-svc{top:42%}}
+#h-nos{width:236px}#h-cond{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-top:6px}#h-cond span{height:auto;background:none;font-size:14px;gap:5px;overflow:visible}#h-cond i{height:8px}#h-cond span::after{content:attr(data-p);font-size:10px;min-width:27px;text-align:right;opacity:.85}
+.pst{font-style:normal;font-size:9px;background:#f6c62c;color:#221a00;padding:0 3px;margin-left:4px;border-radius:2px}
+@media (max-aspect-ratio:3/4){#h-nos{width:216px!important}#h-cond{gap:4px 8px}#h-cond span{font-size:12px;gap:3px}#h-cond span::after{font-size:9px;min-width:22px}}
 /* phone held upright: steer with both thumbs, left arrow on the left and right arrow on the right, brake (and gas) between them; nitro and the handbrake stacked above the right arrow */
 @media (max-width:420px){
 #touch #t-left{left:calc(var(--gl) + 2px);bottom:calc(var(--sb) + 30px)}
@@ -281,7 +286,7 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
     <div id="h-count" hidden></div>
     <div id="h-lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
     <div id="h-tow" class="pix" hidden>In the tow</div>
-    <div id="h-nos" hidden><b class="pix">Nitro</b><span><i></i></span><em>0.0s</em><div id="h-cond"><span id="h-c-heat">🌡<i><b></b></i></span><span id="h-c-tyre">🛞<i><b></b></i></span><span id="h-c-susp">🔧<i><b></b></i></span><span id="h-c-fuel">⛽<i><b></b></i></span></div></div>
+    <div id="h-nos" hidden><b class="pix">Nitro</b><span><i></i></span><em>0.0s</em><div id="h-cond"><span id="h-c-heat">🌡<i><b></b></i></span><span id="h-c-tyre">◎<u></u><i><b></b></i></span><span id="h-c-susp">🔧<i><b></b></i></span><span id="h-c-fuel">⛽<i><b></b></i></span></div><div id="h-range" hidden></div></div>
     <div id="h-svc" hidden><b class="pix">Service</b><span><i></i></span><em>18</em></div>
     <div id="h-svcnote" class="pix" hidden>Service zone ahead: stop in the yellow box</div>
     <div id="h-wrong" hidden>Wrong way</div>
@@ -562,6 +567,15 @@ const CARS = [
     power: 1.36, top: 1.22, grip: 1.3, steer: 1.18, loose: 0.6, drive: 'rwd',
     paints: [{ body: 0xd9262c, acc: 0xf0ede4 }, { body: 0x1d2f6f, acc: 0xf6c42d }, { body: 0x1ba39c, acc: 0x1d1d24 }] },
 ];
+CARS.push( /* two raid cars: a light buggy with a small tank, and a big, tough 4x4 with a huge one */
+  { id: 'viper', name: 'Sandviper T3', tag: 'Raid buggy. Fast and light on sand, but a small fuel tank.', price: 18000,
+    L: 27, W: 16, hood: 3, roof: 8, wr: 3, wf: 19, buggy: 1, raid: 1, tankK: 0.8, tough: 0.85,
+    power: 1.08, top: 1.0, grip: 1.0, steer: 1.04, loose: 1.34, drive: 'rwd',
+    paints: [{ body: 0xf6c42d, acc: 0x1d1d24 }, { body: 0x1d2f6f, acc: 0xf08a2c }, { body: 0xf0ede4, acc: 0x2bb673 }] },
+  { id: 'atlas', name: 'Atlas T1', tag: 'Big raid 4x4. Slower, but tough, with a huge tank.', price: 22000,
+    L: 32, W: 16, hood: 6, roof: 11, cab0: 2, cab1: 21, rakeF: 0.8, rakeR: 0.2, nose: 2, tail: 0, wr: 4, wf: 23, spoiler: 'rack', lift: 1, wide: 1, raid: 1, tankK: 1.3, tough: 1.5,
+    power: 1.06, top: 0.95, grip: 1.04, steer: 0.9, loose: 1.22, drive: 'awd',
+    paints: [{ body: 0xe9e2cf, acc: 0xd9483b, acc2: 0x1d2f6f, style: 'side' }, { body: 0x23262e, acc: 0xf6c42d, style: 'band' }, { body: 0xd9702c, acc: 0xf0ede4, style: 'split' }] });
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);
 
 function buildCarVox(sp, pt, o) {
@@ -1212,7 +1226,7 @@ def('kangaroo', { N: 32, col: 3 }, () => {
   v.box(8, 2, 10, 12, 4, 12, B); v.box(8, 2, 12, 9, 3, 14, B); v.box(8, 3, 12, 9, 4, 14, B);
   return v;
 });
-const FLAGS = { fi: [[0xf5f5f5, 0x2456a9, 0xf5f5f5], 0], it: [[0x2f9b4f, 0xf5f5f5, 0xd0362e], 1], ke: [[0x1b1b1b, 0xb82a25, 0x2a7a3a], 0], se: [[0x2c6bb3, 0xf5cf2e, 0x2c6bb3], 0], wa: [[0xf5f5f5, 0x2f9b4f], 0, 0xd0362e], ma: [[0xc4302b], 0, 0x2a7a3a], jp: [[0xf5f5f5], 0, 0xc4302b], th: [[0xa51931, 0xf4f5f8, 0x2d2a4a, 0x2d2a4a, 0xf4f5f8, 0xa51931], 0], au: [[0x1c2f6e], 0, 0xf5f5f5], is: [[0x02529c, 0xf5f5f5, 0xdc1e35, 0xf5f5f5, 0x02529c], 0] };
+const FLAGS = { fi: [[0xf5f5f5, 0x2456a9, 0xf5f5f5], 0], it: [[0x2f9b4f, 0xf5f5f5, 0xd0362e], 1], ke: [[0x1b1b1b, 0xb82a25, 0x2a7a3a], 0], se: [[0x2c6bb3, 0xf5cf2e, 0x2c6bb3], 0], wa: [[0xf5f5f5, 0x2f9b4f], 0, 0xd0362e], ma: [[0xc4302b], 0, 0x2a7a3a], jp: [[0xf5f5f5], 0, 0xc4302b], th: [[0xa51931, 0xf4f5f8, 0x2d2a4a, 0x2d2a4a, 0xf4f5f8, 0xa51931], 0], au: [[0x1c2f6e], 0, 0xf5f5f5], sa: [[0x1f7a3a], 0, 0xf5f5f5], mn: [[0xc4272f, 0x015197, 0xc4272f], 1], cl: [[0xf5f5f5, 0xd52b1e], 0, 0x0039a6], kz: [[0x00afca], 0, 0xfec50c], is: [[0x02529c, 0xf5f5f5, 0xdc1e35, 0xf5f5f5, 0x02529c], 0] };
 for (const k in FLAGS) def('flag_' + k, { N: 32, col: 1 }, () => vFlag(FLAGS[k][0], FLAGS[k][1], FLAGS[k][2]));
 def('fence', { N: 48, col: [8, 1], knock: false }, () => { const v = new Vox(16, 1, 6); for (const x of [0, 5, 10, 15]) v.box(x, 0, 0, x + 1, 1, 6, 0x7a5a3c); v.box(0, 0, 2, 16, 1, 3, 0x93704a); v.box(0, 0, 4, 16, 1, 5, 0x93704a); return v; });
 def('fence_white', { N: 48, col: [8, 1] }, () => { const v = new Vox(16, 1, 6); for (const x of [0, 5, 10, 15]) v.box(x, 0, 0, x + 1, 1, 6, 0xe8e4d8); v.box(0, 0, 2, 16, 1, 3, 0xf5f1e6); v.box(0, 0, 4, 16, 1, 5, 0xf5f1e6); return v; });
@@ -1878,7 +1892,7 @@ const TOD = {
   day: { amb: null },
   sunset: { amb: [255, 196, 150], glow: [255, 140, 60, 0.16] },
   dusk: { amb: [150, 150, 200], lights: true, dark: 0.45 },
-  night: { amb: [84, 92, 150], lights: true, dark: 1 },
+  night: { amb: [56, 62, 112], lights: true, dark: 1 },
 };
 
 // ---------- circuits: closed loops, raced over laps against three rivals ----------
@@ -1904,7 +1918,7 @@ function buildCircuit(C, laps) {
   const dir = (i) => Math.atan2(ly[(i + 1) % L] - ly[(i + L - 1) % L], lx[(i + 1) % L] - lx[(i + L - 1) % L]);
   const PRE = 40; // samples behind the start line, for the grid
   const make = (n, startI, finishI) => {
-    const tr = { n, x: new Float32Array(n), y: new Float32Array(n), a: new Float32Array(n), k: new Float32Array(n), w: new Float32Array(n), surf: new Uint8Array(n), startI, finishI, length: (finishI - startI) * STEP, lap: L, loop: true };
+    const tr = { n, x: new Float32Array(n), y: new Float32Array(n), a: new Float32Array(n), k: new Float32Array(n), w: new Float32Array(n), surf: new Uint8Array(n), startI, finishI, length: (finishI - startI) * STEP, lap: L, loop: true, raid: !!C.raid };
     for (let j = 0; j < n; j++) {
       const i = ((j - PRE) % L + L) % L;
       tr.x[j] = lx[i]; tr.y[j] = ly[i]; tr.a[j] = dir(i); tr.k[j] = angDiff(dir((i + 3) % L), dir((i + L - 3) % L)) / (6 * STEP); tr.w[j] = C.width / 2; tr.surf[j] = SURF[C.surf];
@@ -1919,6 +1933,7 @@ function buildCircuit(C, laps) {
       if (bend) { if (i0 < 0) { i0 = j; turn = 0; } turn += Math.abs(tr.k[j]) * STEP; }
       else if (i0 >= 0) { tr.arcs.push({ i0, i1: j - 1, dir: sign(tr.k[i0]), deg: turn * 180 / Math.PI, r: (j - i0) * STEP / (turn || 1) }); i0 = -1; }
     }
+    if (C.raid) raidMarks(C, tr, PRE, L);
     tr.notes = buildNotes(tr).filter(q => q.i > startI);
     return tr;
   };
@@ -1961,6 +1976,62 @@ CIRCUITS.forEach((c, i) => {
   const base = COUNTRIES.find(k => k.id === c.base);
   c.country = Object.assign({}, base, { surf: c.surf, width: c.width, theme: Object.assign({}, base.theme, { kerbs: true, lake: 1, field: null, herdEvery: 0, trek: null }, c.gp ? gpLook(base) : null) });
   c.circuit = true; c.ci = base === COUNTRIES[0] ? 0 : COUNTRIES.indexOf(base); c.si = i; c.no = 40 + i; c.script = '';
+  STAGE_BY_ID[c.id] = c;
+});
+// ---------- Rally Raid: seven long loops in seven countries, one a day against three rivals; the times add up ----------
+const RAID_CARS = ['hopper', 'tundra', 'bushman', 'viper', 'atlas'];
+Object.assign(CAR_BY_ID.hopper, { tankK: 0.85, tough: 0.9 }); Object.assign(CAR_BY_ID.tundra, { tankK: 1.15, tough: 1.25 }); Object.assign(CAR_BY_ID.bushman, { tankK: 1.1, tough: 1.2 });
+const RAID_FEE = 3000, RAID_PRIZE = [20000, 12000, 7000, 3000], RAID_ENGINE = 3, RAID_LAP = 42000, RAID_DNF = 600; /* one loop is about seven rally stages long */
+const RAID_FUEL = 0.42, RAID_PER = 0.0052 * RAID_FUEL / 190; /* raid tanks are big: fuel used per unit of road */
+const RAID = [
+  { id: 'r1', name: 'Rub al Khali', cname: 'Saudi Arabia', flag: 'sa', base: 'ma', surf: 'sand', width: 70, tod: 'day', weather: 'clear', clim: 'sand', climName: 'Hot desert', lapK: 1.0, seed: 11,
+    blurb: 'Dunes to the horizon. Keep the momentum and watch the fuel.', mix: [['gravel', 0.22]], jumps: 30, fords: 0, vill: 1,
+    look: { lake: 0.96, forest: { thr: 0.8, dens: 0.05, m: [['palm1', 1], ['dunegrass', 3]] }, open: { dens: 0.14, m: [['dunegrass', 6], ['sandrock1', 2], ['sandrock2', 1], ['mesa', 0.5]] }, campEvery: 260, road: { gravel: { c: [0xa88660, 0xb6936b, 0xc3a077, 0xcfad84] } } } },
+  { id: 'r2', name: 'Atlas Piste', cname: 'Morocco', flag: 'ma', base: 'ma', surf: 'gravel', width: 64, tod: 'sunset', weather: 'clear', clim: 'sand', climName: 'Rocky desert', lapK: 0.95, seed: 23,
+    blurb: 'Rocky piste and soft sand under the mountains.', mix: [['sand', 0.3]], jumps: 20, fords: 2, vill: 2,
+    look: { open: { dens: 0.09, m: [['sandrock1', 4], ['sandrock2', 3], ['mesa', 1], ['agave', 2], ['dunegrass', 3]] }, road: { gravel: { c: [0x8e7454, 0x9c8260, 0xa98f6c, 0xb69c78] } } } },
+  { id: 'r3', name: 'Gobi Steppe', cname: 'Mongolia', flag: 'mn', base: 'wa', surf: 'dirt', width: 66, tod: 'day', weather: 'clear', clim: 'rain', climName: 'Steppe', lapK: 1.05, seed: 37,
+    blurb: 'Endless grass, mud after the rain and river crossings.', mix: [['mud', 0.28]], jumps: 16, fords: 4, vill: 0,
+    look: { hill: 0.5, lake: 0.8, forest: { thr: 0.85, dens: 0.04, m: [['oak1', 1]] }, open: { dens: 0.06, m: [['heather', 5], ['gorse', 2], ['sheep_a', 1.5], ['sheep_b', 1.5], ['rock_jp', 1]] }, side: { dens: 0.12, m: [['heather', 4], ['rock_jp', 1]] }, camp: [['tent', 3], ['parked3', 1]], campEvery: 280, road: { dirt: { c: [0x7a6648, 0x88734f, 0x957f58, 0xa28c62] } } } },
+  { id: 'r4', name: 'Atacama', cname: 'Chile', flag: 'cl', base: 'ma', surf: 'gravel', width: 68, tod: 'dusk', todTo: 'night', weather: 'clear', clim: 'sand', climName: 'High desert', lapK: 1.0, seed: 41,
+    blurb: 'The driest desert on Earth. Start at dusk, finish in the dark on your headlights.', mix: [['tarmac', 0.22], ['sand', 0.14]], jumps: 18, fords: 3, vill: 1,
+    look: { ground: [0xcdb9a0, 0xd8c4aa, 0xe2ceb4, 0xebd8be], ground2: [0xb89a86, 0xc4a692, 0xcfb29e, 0xdabeaa], lake: 0.96, forest: { thr: 0.85, dens: 0.02, m: [['agave', 1]] }, open: { dens: 0.13, m: [['sandrock1', 4], ['sandrock2', 3], ['mesa', 1.2], ['agave', 1]] }, herd: [['goat', 1]], herdEvery: 220, trek: null,
+      road: { gravel: { c: [0x9a8a7a, 0xa69684, 0xb2a290, 0xbeae9c] }, tarmac: { c: [0xd8d4cc, 0xe2ded6, 0xece8e0, 0xf4f2ec] } } } },
+  { id: 'r5', name: 'Simpson Desert', cname: 'Australia', flag: 'au', base: 'au', surf: 'dirt', width: 66, tod: 'sunset', weather: 'clear', clim: 'sand', climName: 'Outback', lapK: 1.05, seed: 53,
+    blurb: 'Red sand ridges and outback dirt.', mix: [['sand', 0.32]], jumps: 24, fords: 3, vill: 1, look: { lake: 0.9, road: { sand: { c: [0xc8703c, 0xd47c46, 0xde8850, 0xe8945c] } } } },
+  { id: 'r6', name: 'Maasai Mara', cname: 'Kenya', flag: 'ke', base: 'ke', surf: 'dirt', width: 66, tod: 'day', weather: 'clear', clim: 'rain', climName: 'Savanna', lapK: 1.0, seed: 67,
+    blurb: 'Herds, rivers and red mud in the rains.', mix: [['mud', 0.2], ['gravel', 0.1]], jumps: 16, fords: 5, vill: 2, look: { road: { mud: { c: [0x6a3a24, 0x7a442a, 0x8a4e30, 0x9a5836] }, gravel: { c: [0x9c7a5a, 0xa88664, 0xb4926e, 0xc09e78] } } } },
+  { id: 'r7', name: 'Ice Steppe', cname: 'Kazakhstan', flag: 'kz', base: 'se', surf: 'snow', width: 64, tod: 'day', weather: 'clear', clim: 'snow', climName: 'Snow steppe', lapK: 1.1, seed: 79,
+    blurb: 'The final day. Packed snow and sheet ice across the steppe.', mix: [['ice', 0.16]], jumps: 12, fords: 0, vill: 1,
+    look: { forest: { thr: 0.75, dens: 0.18, m: [['snowspruce0', 2], ['barebirch0', 2], ['barebirch1', 2]] }, open: { dens: 0.04, m: [['snowdrift', 5], ['snowrock1', 2], ['barebirch0', 1]] }, road: { ice: { c: [0xa8c4dc, 0xb4cee4, 0xc0d8ec, 0xcce2f2] } } } },
+];
+function raidPts(C) { /* a wobbly ring: long fast bends, with a few tighter S sections */
+  let s = C.seed * 7919 + 13; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, N = 20, pts = [];
+  for (let k = 0; k < N; k++) {
+    const a = k / N * TAU, r = 1 + (rnd() - 0.5) * 0.5;
+    pts.push([Math.cos(a) * r, Math.sin(a) * r]);
+    if (k % 4 === 1) { const a2 = (k + 0.5) / N * TAU, rr = 1 + (rnd() - 0.5) * 0.2, off = 0.035 * (rnd() < 0.5 ? -1 : 1); pts.push([Math.cos(a2 - 0.025) * (rr + off), Math.sin(a2 - 0.025) * (rr + off)]); pts.push([Math.cos(a2 + 0.025) * (rr - off), Math.sin(a2 + 0.025) * (rr - off)]); }
+  }
+  let per = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; per += Math.hypot(b[0] - a[0], b[1] - a[1]); }
+  const sc = C.lap * STEP / per / 1.02, x0 = pts[0][0] * sc, y0 = pts[0][1] * sc;
+  return pts.map(p => [Math.round(p[0] * sc - x0), Math.round(p[1] * sc - y0)]);
+}
+function raidMarks(C, tr, PRE, L) { /* the same every time: patches of other ground, crests, river crossings and a village or two */
+  let s = C.seed * 104729 + 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, base = SURF[C.surf];
+  const svc = [PRE + (L / 3 | 0), PRE + (2 * L / 3 | 0)], far = (j, d) => j > PRE + 150 && j < PRE + L - 150 && svc.every(v => Math.abs(v - j) > d);
+  for (let j = 0; j < tr.n; j++) { const i = ((j - PRE) % L + L) % L; tr.w[j] = C.width / 2 * (0.86 + 0.28 * (0.5 + 0.5 * Math.sin(i / 310 + C.seed))); tr.surf[j] = base; }
+  for (const [srf, share] of C.mix) { let tot = 0; while (tot < share * L) { const len = 60 + rnd() * 220 | 0, i0 = PRE + 120 + (rnd() * (L - 500) | 0); for (let j = i0; j < i0 + len; j++) if (far(j, 40)) tr.surf[j] = SURF[srf]; tot += len; } }
+  const ok = (j, d) => Math.abs(tr.k[j]) < 1 / 500 && far(j, 70) && !tr.marks.some(m => Math.abs(m.i - j) < d);
+  const put = (t, n, d) => { for (let q = 0, tries = 0; q < n && tries < 4000; tries++) { const j = PRE + 160 + (rnd() * (L - 320) | 0); if (ok(j, d)) { tr.marks.push({ t, i: j }); q++; } } };
+  put('ford', C.fords, 400); put('jump', C.jumps, 90);
+  for (let q = 0, tries = 0; q < (C.vill || 0) && tries < 2000; tries++) { const j = PRE + 400 + (rnd() * (L - 800) | 0); if (far(j, 200) && !tr.marks.some(m => m.i > j - 40 && m.i < j + 160) && !tr.zones.some(z => Math.abs(z.i0 - j) < 600)) { tr.zones.push({ t: 'village', i0: j, i1: j + 110 }); q++; } }
+  tr.marks.sort((a, b) => a.i - b.i);
+}
+RAID.forEach((c, i) => {
+  const base = COUNTRIES.find(k => k.id === c.base), lk = c.look || {};
+  c.lap = Math.round(RAID_LAP * c.lapK); c.pts = raidPts(c);
+  c.country = Object.assign({}, base, { name: c.cname, surf: c.surf, width: c.width, theme: Object.assign({}, base.theme, lk, { road: Object.assign({}, base.theme.road, lk.road || {}), kerbs: false }) });
+  c.circuit = true; c.raid = true; c.ci = COUNTRIES.indexOf(base); c.si = i; c.no = 60 + i; c.script = '';
   STAGE_BY_ID[c.id] = c;
 });
 const CUPS = { cup: CIRCUITS.filter(c => !c.gp), gp: CIRCUITS.filter(c => c.gp) }; // the two championships
@@ -2013,7 +2084,8 @@ function buildWorld(stage) {
   if (loop) { W.ground = loop.ground; W.track = loop.race; }
   { // service stops: one in the middle of a rally stage; on a circuit, just past the line on every lap but the first
     const T = W.track;
-    if (loop) { const i0 = T.startI + 28; T.svc = []; for (let k = 1; k < LAPS; k++) T.svc.push({ i: i0 + k * T.lap, side: -1 }); W.svcPaint = [{ i: i0, side: -1 }]; }
+    if (loop && stage.raid) { T.svc = [{ i: T.startI + (T.lap / 3 | 0), side: 1, kind: 'fuel', n: 4 }, { i: T.startI + (2 * T.lap / 3 | 0), side: 1, kind: 'fuel', n: 4 }]; W.svcPaint = T.svc; } /* a raid day: two refuel stops */
+    else if (loop) { const i0 = T.startI + 28; T.svc = []; for (let k = 1; k < LAPS; k++) T.svc.push({ i: i0 + k * T.lap, side: -1, n: 4 }); W.svcPaint = [{ i: i0, side: -1, n: 4 }]; }
     else {
       const mid = (T.startI + T.finishI) >> 1; let best = mid, bk = 1e9;
       for (let i = mid - 80; i <= mid + 80; i += 2) { let k = 0; for (let j = i - 14; j <= i + 14; j++) k = Math.max(k, Math.abs(T.k[j] || 0)); if (T.marks.some(m => Math.abs(m.i - i) < 30)) k += 1; if (k < bk) { bk = k; best = i; } }
@@ -2235,7 +2307,7 @@ function renderChunk(W, cx, cy) {
               if (((hp >> 8) & 255) < 5) col = 0x5a544c;
             }
           }
-          if (svcP) for (const sv of svcP) { const df = q.fi - sv.i, sd = u * sv.side; if (df > -6 && df < 6 && sd > half * 0.2) col = (df < -5.3 || df > 5.3 || sd < half * 0.2 + 1.6 || sd > half - 1.2) ? 0xf6c62c : shadeCol(col, 0.8); } // the yellow service box
+          if (svcP) for (const sv of svcP) { const df = q.fi - sv.i, sd = u * sv.side; const zl = 6 + ((sv.n || 1) - 1) * 12; if (df > -6 && df < zl && sd > half * 0.2) col = (df < -5.3 || df > zl - 0.7 || (df > 1 && (df + 6) % 12 < 0.6) || sd < half * 0.2 + 1.6 || sd > half - 1.2) ? 0xf6c62c : shadeCol(col, 0.8); } // the yellow service box
           if (wet && !deck) { // ford
             col = mixCol(col, th.water[2], 0.62); if (((wx + wy * 2) % 9) === 0 && (hp & 1)) col = 0xeaf4f8;
           }
@@ -2422,8 +2494,8 @@ function placeScenery(W) {
   for (const s of (W.svcPaint || [])) { // the service crew waits beside the yellow box
     const h = hw(s.i), sd = s.side;
     if (!th.gp) { at(s.i, sd * (h + 34)); add('service', P.x, P.y, faceRoad(sd, P.a), { force: 1 }); at(s.i + 9, sd * (h + 36)); add('van', P.x, P.y, P.a, { force: 1 }); }
-    for (let k = 0; k < 4; k++) { at(s.i - 4 + k * 2.6, sd * (h + 9)); person(P.x, P.y, faceRoad(sd, P.a)); }
-    at(s.i + 7, sd * (h + 7)); add('tyres', P.x, P.y, 0, { force: 1 }); at(s.i - 7, sd * (h + 7)); add('tyres_red', P.x, P.y, 0, { force: 1 });
+    for (let k = 0; k < 4 * (s.n || 1); k++) { at(s.i - 4 + k * 2.6, sd * (h + 9)); person(P.x, P.y, faceRoad(sd, P.a)); }
+    at(s.i + ((s.n || 1) - 1) * 12 + 7, sd * (h + 7)); add('tyres', P.x, P.y, 0, { force: 1 }); at(s.i - 7, sd * (h + 7)); add('tyres_red', P.x, P.y, 0, { force: 1 });
   }
   if (th.gp) { // a grand prix venue: pit garages and a tower on the main straight, grandstands on the straights, adverts, tyre walls in the corners
     const pit = -1, L = tr.startI + tr.lap;
@@ -2600,8 +2672,13 @@ function stepCar(run, car, inp, dt, fx) {
   let lat = su.lat, trac = su.trac, drag = su.drag, bump = su.bump;
   if (S.shoulder) { lat *= 0.92; drag += 0.12; bump = Math.max(bump, 0.5); }
   if (su.dust) { lat *= sp.loose; trac = Math.min(1, trac * sp.loose); if (S.surf === SURF.rough || S.surf === SURF.sand) drag /= sp.loose; }
-  if (run.wet && S.surf === SURF.tarmac) { lat *= 0.84; trac *= 0.92; }
-  if (run.wet && S.surf === SURF.cobble) { lat *= 0.74; }
+  const wk = WXS.wet, tyF = tyreGrip(run.tyre, S.surf, su); run.wet = wk > 0.4;
+  if (wk && S.surf === SURF.tarmac) { lat *= 1 - 0.16 * wk; trac *= 1 - 0.08 * wk; }
+  if (wk && S.surf === SURF.cobble) { lat *= 1 - 0.26 * wk; }
+  if (wk && su.dust) lat *= 1 - 0.06 * wk; /* rain turns dirt to mud */
+  if (WXS.snow && S.surf !== SURF.snow && S.surf !== SURF.ice) { lat *= 1 - 0.14 * WXS.snow; trac *= 1 - 0.08 * WXS.snow; }
+  lat *= tyF; trac *= Math.sqrt(tyF);
+  car.tyreX = run.tyre && run.tyre !== 'dry' && S.surf !== SURF.snow && S.surf !== SURF.ice ? 1 + 1.2 * (1 - WXS.snow) * (1 - wk) : 1; /* soft tyres wear fast on a dry road */
   car.water = S.water;
   if (S.water === 1) { drag += 1.1; }
   car.surf = S.surf; car.shoulder = S.shoulder;
@@ -2771,7 +2848,7 @@ function makeRun(W, carId, paint, mode, up) {
   const run = {
     W, car: makeCar(carId, paint, up), t: 0, state: mode === 'free' ? 'free' : 'count', count: 3.6, mode: mode || 'race',
     split: 0, splitT: [], penalty: 0, hits: 0, resets: 0, wrongT: 0, tick: 0, rec: [], finishT: 0, doneT: 0, topSpeed: 0, airT: 0, driftT: 0,
-    wet: W.stage.weather === 'rain', msg: null,
+    wet: W.stage.weather === 'rain', msg: null, tyre: 'dry',
   };
   placeCar(W, run.car, W.track.startI - 9);
   return run;
@@ -2852,12 +2929,12 @@ function botDrive(run, skill, out) {
   // speed plan
   let allow = 1e9;
   const B = 135, i0 = Math.floor(car.fi);
-  const wet = run.wet;
+  const wet = WXS.wet, tyT = tyreGrip(run.tyre, 0, SURFS[0]);
   for (let j = 0; j < 150; j++) {
     const i = i0 + j; if (i >= tr.n - 1) break;
     let k = 0; for (let m = -2; m <= 2; m++) k += Math.abs(tr.k[clamp(i + m, 0, tr.n - 1)]); k /= 5;
     const su = SURFS[tr.surf[i]];
-    let lat = su.lat * (su.dust ? sp.loose : 1); if (wet && su.id === 0) lat *= 0.84;
+    let lat = su.lat * (su.dust ? sp.loose : 1); if (su.id === 0) lat *= (1 - 0.16 * wet) * tyT; if (WXS.snow && su.id !== 4 && su.id !== 5) lat *= 1 - 0.14 * WXS.snow;
     let vc = k > 0.0006 ? Math.sqrt(640 * lat * sp.grip * 0.86 * skill / k) : 1e9;
     const lo = su.dust || su.id === 5 ? 1 : (wet ? 0.5 : 0), g0 = 640 * lat * sp.grip * (1 - 0.14 * lo) * (BOTP.marg - BOTP.margLo * lo) * skill / k;
     if (vc < 1e8) for (let q = 0; q < 3; q++) vc = Math.sqrt(g0 * gripAtSpeed(vc, lo));
@@ -3095,28 +3172,29 @@ function drawWeather(ctx, dt, t, car) {
     ctx.fillStyle = 'rgba(216,224,228,0.1)'; ctx.fillRect(0, V.ay, W, H - V.ay);
     return;
   }
-  if (!wx.n) return;
+  if (!wx.n || WXS.int < 0.01) return;
+  const nn = Math.round(wx.n * WXS.int); /* the weather comes and goes gradually */
   // the world sliding under the camera pushes the flakes the other way
   const rx = -(car.vx * cam.cs - car.vy * cam.sn) * dt * 0.5, ry = -(car.vx * cam.sn + car.vy * cam.cs) * SQ * dt * 0.5;
   if (kind === 'rain') {
     ctx.fillStyle = 'rgba(190,210,235,0.55)';
-    for (let i = 0; i < wx.n; i++) {
+    for (let i = 0; i < nn; i++) {
       wx.x[i] += (-40 * dt + rx) ; wx.y[i] += (520 * wx.s[i]) * dt + ry;
       const x = ((wx.x[i] % W) + W) % W, y = ((wx.y[i] % H) + H) % H;
       ctx.fillRect(x | 0, y | 0, 1, 5 + (wx.s[i] * 3 | 0));
     }
-    ctx.fillStyle = 'rgba(60,80,110,0.12)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(60,80,110,' + (0.14 * WXS.int).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
   } else if (kind === 'snow') {
-    for (let i = 0; i < wx.n; i++) {
+    for (let i = 0; i < nn; i++) {
       wx.x[i] += (Math.sin(t * 1.3 + i) * 14 - 10) * dt + rx; wx.y[i] += 46 * wx.s[i] * dt + ry;
       const x = ((wx.x[i] % W) + W) % W, y = ((wx.y[i] % H) + H) % H;
       ctx.fillStyle = wx.s[i] > 1.1 ? 'rgba(255,255,255,0.95)' : 'rgba(235,242,250,0.7)';
       const s = wx.s[i] > 1.2 ? 2 : 1; ctx.fillRect(x | 0, y | 0, s, s);
     }
   } else if (kind === 'sand') {
-    ctx.fillStyle = 'rgba(226,170,96,0.2)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(226,170,96,' + (0.3 * WXS.int).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(250,214,150,0.5)';
-    for (let i = 0; i < wx.n; i++) {
+    for (let i = 0; i < nn; i++) {
       wx.x[i] += 420 * wx.s[i] * dt + rx; wx.y[i] += 40 * dt + ry;
       const x = ((wx.x[i] % W) + W) % W, y = ((wx.y[i] % H) + H) % H;
       ctx.fillRect(x | 0, y | 0, 6 + (wx.s[i] * 6 | 0), 1);
@@ -3129,6 +3207,11 @@ const _ord = [], _key = new Float32Array(4096), _dx = new Float32Array(4096), _d
 const _item = [];
 function renderFrame(G, dt) {
   const ctx = V.ctx, W = V.W, H = V.H, world = G.W, run = G.run;
+  if (world.stage.todTo && run) { /* a raid day that runs from dusk into the night */
+    if (!world._tod) world._tod = world.tod = Object.assign({}, world.tod, { amb: world.tod.amb.slice() });
+    const tr = world.track, f = clamp(((run.car.fi - tr.startI) / (tr.finishI - tr.startI) - 0.15) / 0.5, 0, 1), A = TOD[world.stage.tod], B = TOD[world.stage.todTo];
+    for (let k = 0; k < 3; k++) world.tod.amb[k] = Math.round(A.amb[k] + (B.amb[k] - A.amb[k]) * f); world.tod.dark = A.dark + (B.dark - A.dark) * f;
+  }
   V.frame++;
   camMatrix();
   const th = world.theme;
@@ -3212,10 +3295,10 @@ function renderFrame(G, dt) {
     } else if (o === -1) {
       if (car.sink > 0.2) continue;
       const jig = car.bump > 0.2 && (V.frame & 2) ? 1 : 0;
-      drawStackLive(ctx, car.model, csx, csy - car.z - jig, car.a + cam.phi, { roll: car.roll, pitch: car.pitch + (car.air ? clamp(car.vz / 900, -0.12, 0.12) : 0), spread: 1 - car.squash * 0.25 });
+      drawStackLive(ctx, car.model, csx, csy - car.z - jig, car.a + cam.phi, { roll: car.roll + (car.lean || 0), pitch: car.pitch + (car.shake || 0) + (car.air ? clamp(car.vz / 900, -0.12, 0.12) : 0), spread: 1 - car.squash * 0.25 });
     } else if (o <= -1000) {
       const c = rivals[-1000 - o].car;
-      drawStackLive(ctx, c.model, _dx[i], _dy[i] - c.z, c.a + cam.phi, { roll: c.roll, pitch: c.pitch });
+      drawStackLive(ctx, c.model, _dx[i], _dy[i] - c.z, c.a + cam.phi, { roll: c.roll + (c.lean || 0), pitch: c.pitch + (c.shake || 0) });
     } else if (o === -2) {
       const g = G.ghost;
       ctx.globalAlpha = 0.42;
@@ -3297,6 +3380,9 @@ function carEffects(G, dt) {
   const rx = car.x - ca * 11, ry = car.y - sa * 11;
   if (run.boosting) for (let k = 0; k < 2; k++) { const s = 70 + Math.random() * 50; spawnP(1, rx - ca * 4, ry - sa * 4, 3, -ca * s + car.vx * 0.6 + (Math.random() - 0.5) * 20, -sa * s + car.vy * 0.6 + (Math.random() - 0.5) * 20, 10, 0.22, k ? 2 : 3, 0, k ? '#ffffff' : '#4fc3ff'); } // nitro flame
   if (run.svcT > 0 && Math.random() < 0.6) { const a = Math.random() * TAU; spawnP(1, car.x + Math.cos(a) * 9, car.y + Math.sin(a) * 9, 5, Math.cos(a) * 50, Math.sin(a) * 50, 50 + Math.random() * 40, 0.3, 2, 0, Math.random() < 0.5 ? '#ffd23f' : '#ffffff'); } // sparks while the crew works
+  { const cd = run.cond; /* smoke when the engine runs hot, sparks when the suspension is gone */
+    if (cd && run.state === 'run' && (cd.hot || cd.heat > 0.8) && Math.random() < (cd.hot ? 0.7 : 0.25)) spawnP(0, car.x - ca * 6 + (Math.random() - 0.5) * 6, car.y - sa * 6 + (Math.random() - 0.5) * 6, 8, car.vx * 0.3 + (Math.random() - 0.5) * 10, car.vy * 0.3 + (Math.random() - 0.5) * 10, 26, cd.hot ? 1.4 : 0.8, 3, 10, cd.hot ? '#26262b' : '#8a8a90');
+    if (cd && run.state === 'run' && cd.susp < 0.25 && car.speed > 40 && Math.random() < 0.3) spawnP(1, car.x + (Math.random() - 0.5) * 10, car.y + (Math.random() - 0.5) * 10, 1, car.vx * 0.2 + (Math.random() - 0.5) * 40, car.vy * 0.2 + (Math.random() - 0.5) * 40, 30, 0.25, 2, 0, '#ffd23f'); }
   const sp = car.speed;
   const wheelspin = car.thr > 0.5 && sp < 120 && run.state !== 'count';
   const sliding = car.slip > 26;
@@ -3331,8 +3417,13 @@ function carEffects(G, dt) {
 
 // ==== 60_audio.js ====
 // ---------- sound: everything is synthesised ----------
+const ENG = { /* each car its own voice: base pitch, the three oscillator levels, the third one's pitch, filter brightness, how far the revs climb */
+  pikku: [66, [0.5, 0.35, 0.3], 1.505, 1, 2.3], volpe: [58, [0.6, 0.2, 0.4], 2.0, 1.05, 2.4], tundra: [44, [0.4, 0.6, 0.2], 1.26, 0.8, 2.1],
+  kestrel: [60, [0.5, 0.3, 0.45], 1.5, 1.1, 2.4], sabre: [62, [0.55, 0.25, 0.5], 2.01, 1.2, 2.5], hopper: [72, [0.3, 0.55, 0.2], 1.34, 1, 2.3],
+  tuk: [92, [0.2, 0.7, 0.1], 1.5, 1.3, 2.0], bushman: [48, [0.45, 0.55, 0.25], 1.26, 0.85, 2.1], falco: [54, [0.6, 0.15, 0.55], 3.0, 1.4, 2.6],
+  formula: [82, [0.6, 0.1, 0.6], 2.0, 1.6, 3.0], viper: [76, [0.35, 0.45, 0.3], 1.5, 1.05, 2.4], atlas: [40, [0.4, 0.65, 0.25], 1.26, 0.75, 2.0] };
 const Audio2 = (() => {
-  let ac = null, master, engGain, engFilt, o1, o2, o3, skidGain, skidFilt, rollGain, rollFilt, ambGain, ambFilt, crowdGain, musGain, noiseBuf;
+  let ac = null, master, engGain, engFilt, o1, o2, o3, nosGain, nosFilt, rvGain, rvFilt, rvO, rvO2, skidGain, skidFilt, rollGain, rollFilt, ambGain, ambFilt, crowdGain, musGain, noiseBuf;
   let vol = 0.8, musicOn = true, musicTimer = null, musStep = 0, musNext = 0, musWanted = false, ready = false;
   const A = {};
   function init() {
@@ -3350,7 +3441,14 @@ const Audio2 = (() => {
     o1 = ac.createOscillator(); o1.type = 'sawtooth'; o2 = ac.createOscillator(); o2.type = 'square'; o3 = ac.createOscillator(); o3.type = 'sawtooth';
     const g1 = ac.createGain(); g1.gain.value = 0.5; const g2 = ac.createGain(); g2.gain.value = 0.35; const g3 = ac.createGain(); g3.gain.value = 0.3;
     o1.connect(g1); o2.connect(g2); o3.connect(g3); g1.connect(engFilt); g2.connect(engFilt); g3.connect(engFilt); engFilt.connect(engGain); engGain.connect(master);
-    o1.start(); o2.start(); o3.start();
+    o1.start(); o2.start(); o3.start(); A._g = [g1, g2, g3];
+    // nitro: a rushing roar on top of the engine
+    nosGain = ac.createGain(); nosGain.gain.value = 0; nosFilt = ac.createBiquadFilter(); nosFilt.type = 'bandpass'; nosFilt.frequency.value = 1800; nosFilt.Q.value = 1.1;
+    noise().connect(nosFilt); nosFilt.connect(nosGain); nosGain.connect(master);
+    // the engine of the nearest rival, louder as it comes alongside
+    rvGain = ac.createGain(); rvGain.gain.value = 0; rvFilt = ac.createBiquadFilter(); rvFilt.type = 'lowpass'; rvFilt.frequency.value = 800;
+    rvO = ac.createOscillator(); rvO.type = 'sawtooth'; rvO2 = ac.createOscillator(); rvO2.type = 'square'; const rg2 = ac.createGain(); rg2.gain.value = 0.4;
+    rvO.connect(rvFilt); rvO2.connect(rg2); rg2.connect(rvFilt); rvFilt.connect(rvGain); rvGain.connect(master); rvO.start(); rvO2.start();
     // tyres
     skidGain = ac.createGain(); skidGain.gain.value = 0; skidFilt = ac.createBiquadFilter(); skidFilt.type = 'bandpass'; skidFilt.frequency.value = 1000; skidFilt.Q.value = 5;
     noise().connect(skidFilt); skidFilt.connect(skidGain); skidGain.connect(master);
@@ -3401,10 +3499,15 @@ const Audio2 = (() => {
     const car = run.car, t = ac.currentTime, quiet = G.state !== 'race';
     const gainM = quiet ? (G.state === 'attract' ? 0.25 : 0) : 1;
     const sp = car.spec, rpm = car.rpm;
-    const base = (sp.id === 'sabre' ? 62 : sp.id === 'tundra' ? 46 : sp.id === 'hopper' ? 70 : sp.id === 'pikku' ? 66 : 56);
-    const f = base * (1 + rpm * 2.3) * (car.shiftT > 0 ? 0.9 : 1);
-    o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * 1.505, t, 0.03);
-    engFilt.frequency.setTargetAtTime(260 + rpm * 1500 + car.thr * 900, t, 0.05);
+    const E = ENG[sp.id] || ENG.pikku, boost = !!run.boosting && !quiet;
+    if (A._eng !== sp.id) { A._eng = sp.id; A._g.forEach((g, k) => g.gain.value = E[1][k]); }
+    const f = E[0] * (1 + rpm * E[4]) * (car.shiftT > 0 ? 0.9 : 1) * (boost ? 1.07 : 1);
+    o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * E[2], t, 0.03);
+    engFilt.frequency.setTargetAtTime((260 + rpm * 1500 + car.thr * 900) * E[3] * (boost ? 1.4 : 1), t, 0.05);
+    nosGain.gain.setTargetAtTime((boost ? 0.13 : 0) * gainM, t, boost ? 0.04 : 0.15); nosFilt.frequency.setTargetAtTime(1300 + car.speed * 6, t, 0.1);
+    let nr = null, nd = 1e9; for (const o of (G.rivals || [])) { const d = Math.hypot(o.car.x - car.x, o.car.y - car.y); if (d < nd) { nd = d; nr = o; } }
+    if (nr) { const R = ENG[nr.body] || E, rf = R[0] * (1 + nr.car.rpm * R[4]) * (nr.boosting ? 1.07 : 1); rvO.frequency.setTargetAtTime(rf, t, 0.05); rvO2.frequency.setTargetAtTime(rf * 0.5, t, 0.05); rvFilt.frequency.setTargetAtTime((300 + nr.car.rpm * 1200) * R[3], t, 0.1); }
+    rvGain.gain.setTargetAtTime(nr ? 0.07 * clamp(1 - nd / 260, 0, 1) * (0.4 + 0.6 * (nr.car.thr || 0)) * gainM : 0, t, 0.08);
     engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM, t, 0.05);
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
@@ -3418,7 +3521,7 @@ const Audio2 = (() => {
       rollFilt.frequency.setTargetAtTime(car.surf === SURF.cobble || car.surf === SURF.wood ? 260 : 380, t, 0.1);
       rollGain.gain.setTargetAtTime((car.air ? 0 : clamp(car.speed / 280, 0, 1) * (car.surf === SURF.cobble || car.surf === SURF.wood ? 0.3 : 0.07)) * gainM, t, 0.08);
     }
-    const w = run.W.stage.weather;
+    const w = WXS.int > 0.3 ? WXS.kind : (WXS.kind === 'fog' ? 'fog' : 'clear');
     ambFilt.frequency.value = w === 'rain' ? 2600 : 500; ambFilt.type = w === 'rain' ? 'highpass' : 'lowpass';
     ambGain.gain.setTargetAtTime((w === 'rain' ? 0.05 : w === 'sand' ? 0.12 : w === 'snow' || w === 'fog' ? 0.04 : 0.012) * gainM, t, 0.3);
     // crowd: loud near the start, finish and fan zones
@@ -3551,7 +3654,7 @@ const UNLOCK_POS = 5;
 function defaultSave() {
   return {
     v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 4, open: 0, up: {},
-    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, quali: 1, botPit: 'smart', steer: 'buttons', assist: 1 },
+    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, quali: 1, botPit: 'smart', wxChange: 1, steer: 'buttons', assist: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 }, stamp: 0,
   };
 }
@@ -3688,6 +3791,46 @@ function bankRace(run, G) {
   return { race: true, cup: cupInfo, t, pos, rows, newBest, credits: prize };
 }
 
+// a raid day: every car's time, a car still out on the course gets a projected time; the totals carry on to the next day
+function bankRaid(run, G) {
+  const d = Save.d, R = d.raid, tr = run.W.track, len = tr.finishI - tr.startI, all = [run].concat(G.rivals);
+  const est = (r) => r.state === 'out' ? null : raidProj(r);
+  const ts = all.map(est), ok = ts.filter(t => t != null), best = ok.length ? Math.min.apply(null, ok) : run.t;
+  const rows = all.map((r, k) => ({ name: r === run ? 'You' : r.name, you: r === run, t: ts[k] != null ? ts[k] : best + RAID_DNF, dnf: ts[k] == null }));
+  rows.sort((a, b) => a.t - b.t); rows.forEach((r, i) => r.pos = i + 1);
+  const me = rows.find(r => r.you), out = { raid: true, rows, t: me.t, pos: me.pos, dnf: me.dnf, day: run.W.stage.si + 1, table: rows, done: true, prize: 0, place: me.pos };
+  if (!R || R.done || RAID[R.day] !== run.W.stage) return out;
+  rows.forEach(r => { R.tot[r.name] = (R.tot[r.name] || 0) + r.t; });
+  R.days[R.day] = { t: me.t, pos: me.pos, dnf: me.dnf };
+  R.cond = run.cond ? { tyre: run.cond.tyre, susp: run.cond.susp } : null;
+  R.day++; R.done = R.day >= RAID.length; R.mid = null;
+  out.table = raidTable(R); out.place = out.table.find(r => r.you).pos; out.done = R.done;
+  if (R.done) { out.prize = RAID_PRIZE[out.place - 1] || 0; d.credits += out.prize; R.place = out.place; }
+  { const S = d.rstat || (d.rstat = { runs: 0, wins: 0, pods: 0, best: null, days: {} }), id = run.W.stage.id; /* records: best day times, wins, best total */
+    if (!me.dnf && (!S.days[id] || me.t < S.days[id])) { S.days[id] = me.t; out.dayBest = true; }
+    if (R.done) { S.runs++; if (out.place === 1) S.wins++; if (out.place <= 3) S.pods++; const tot = R.tot.You; if (!S.best || tot < S.best) { S.best = tot; out.totBest = true; } } }
+  d.stats.runs++; d.stats.time += me.t; Save.store();
+  return out;
+}
+function raidSnap(run, G) { /* save the day at a refuel stop, so it can go on from here */
+  const R = Save.d.raid; if (!R || R.done || RAID[R.day] !== run.W.stage) return;
+  const one = (r) => ({ name: r === run ? 'You' : r.name, fi: r.car.fi, t: r.t, pen: r.penalty, stopT: r.stopT || 0, cond: Object.assign({}, r.cond), tyre: r.tyre, nos: r.nos, seen: Object.assign({}, r.svcSeen), state: r.state, finishT: r.finishT, place: r.place, hits: r.hits, called: r.called || 0, cuts: r.cuts || 0 });
+  R.mid = { day: R.day, cars: [run].concat(G.rivals).map(one), wx: { kind: WXS.kind, int: WXS.int, tgt: WXS.tgt, wet: WXS.wet, snow: WXS.snow, sand: WXS.sand, plan: WXS.plan, fc: WXS.fc, fcTo: WXS.fcTo, fcAt: WXS.fcAt }, fin: G.finished };
+  Save.store();
+}
+function raidResume(G, M) { /* put every car back where the day was saved */
+  const W = G.W, tr = W.track, P = { x: 0, y: 0, a: 0 };
+  M.cars.forEach((m, k) => {
+    const r = m.name === 'You' ? G.run : G.rivals.find(x => x.name === m.name); if (!r) return;
+    placeCar(W, r.car, m.fi); trackPoint(tr, m.fi, (k - 1.5) * 14, P); r.car.x = P.x; r.car.y = P.y;
+    Object.assign(r, { t: m.t, penalty: m.pen, stopT: m.stopT, cond: Object.assign({}, m.cond), tyre: m.tyre, nos: m.nos, svcSeen: Object.assign({}, m.seen), hits: m.hits, _hits: m.hits, called: m.called, cuts: m.cuts, _cutSaid: m.cuts, finishT: m.finishT || 0, place: m.place || 0, ct: null, _cx: null, _cf: null, _ck: {} });
+    if (m.state === 'done' || m.state === 'out') r.state = m.state;
+    (tr.svc || []).forEach((s, j) => { if (s.i < m.fi) r._ck[j] = 1; });
+  });
+  Object.assign(WXS, M.wx, { news: null }); initWeather(WXS.kind); G.finished = M.fin || 0;
+}
+function raidTable(R) { const t = Object.keys(R.tot).map(n => ({ name: n, you: n === 'You', t: R.tot[n] })).sort((a, b) => a.t - b.t); t.forEach((r, i) => r.pos = i + 1); return t; }
+
 // bank a finished run; returns what changed, for the results screen
 function bankRun(run) {
   const stage = run.W.stage, c = stage.country, d = Save.d, t = run.finishT;
@@ -3727,7 +3870,7 @@ function bankRun(run) {
 const UI = (() => {
   const $ = (id) => document.getElementById(id);
   const U = {};
-  let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, garageFrom = 'title', settingsFrom = 'title', ang = 0;
+  let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, garageFrom = 'title', settingsFrom = 'title', guideFrom = 'settings', ang = 0;
   let condT = 0, towerT = 0, noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, lastStage = null, confirmReset = false;
   const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
   const set = () => Save.d.set;
@@ -3744,6 +3887,7 @@ const UI = (() => {
   const _mini = {};
   function miniOf(stage) {
     if (_mini[stage.id]) return _mini[stage.id];
+    if (stage.raid) { const p = stage.pts.concat([stage.pts[0]]), pts = []; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const q of p) { pts.push(q[0], q[1]); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } return _mini[stage.id] = { pts, x0, y0, x1, y1, len: stage.lap * STEP, notes: 0 }; } /* a raid loop is too long to build just for a picture */
     const tr = stage.circuit ? buildCircuit(stage, 1).race : buildTrack(stage.script, stage.country.surf, stage.country.width), pts = [];
     for (let i = tr.startI; i <= tr.finishI; i += 4) pts.push(tr.x[i], tr.y[i]);
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -3778,13 +3922,13 @@ const UI = (() => {
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause');
     if (name === '') { ui.innerHTML = ''; return; }
-    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && name !== 'cresults' && name !== 'quali' && name !== 'dnf' && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
+    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && name !== 'cresults' && name !== 'quali' && name !== 'dnf' && name !== 'tyres' && name !== 'rday' && !(name === 'guide' && guideFrom === 'pause') && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
     if (first && !touchMode) first.focus({ preventScroll: true });
-    Audio2.music(name !== 'pause');
+    Audio2.music(name !== 'pause' && name !== 'tyres' && !(name === 'guide' && guideFrom === 'pause'));
   }
   const bar = (title, back, extra) => '<div class="bar"><button class="back" data-a="' + back + '" aria-label="Back">' + ICON_BACK + '</button><h2>' + title + '</h2>' + (extra || '<div class="credits num">' + fmtCr(Save.d.credits) + '<small>CR</small></div>') + '</div>';
   const boardRows = (rows, timeFmt) => '<table class="board"><tbody>' + rows.map(r => '<tr class="' + (r.you ? 'you' : '') + '"><td>' + r.pos + '</td><td>' + (r.flag ? '<span class="fl">' + flagBand(r.flag) + '</span>' : '<span class="fl"><i style="background:#15171c"></i></span>') + r.name + '</td>' + timeFmt(r) + '</tr>').join('') + '</tbody></table>';
@@ -3796,7 +3940,7 @@ const UI = (() => {
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Dustline</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
         '<p>Ten countries, thirty stages, five circuits, ten cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
-        '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || 'th') === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
+        '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="raid">Rally Raid</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || 'th') === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
     },
     rallies() {
@@ -3820,6 +3964,41 @@ const UI = (() => {
       const card = (c) => { const b = best[c.id + ((set().laps || 3) === 3 ? '' : 'x' + set().laps)]; return '<div class="panel stg"><canvas width="152" height="152" data-mini="' + c.id + '"></canvas><div class="mid"><span class="pix ss">' + c.country.name + '</span><b>' + c.name + '</b><div class="meta">' + c.blurb + '</div><div class="best num">' + (b ? 'P' + b.pos + ' · ' + fmtTime(b.t) : '<span style="color:var(--mute)">Not raced</span>') + '</div></div><button class="btn go sm" data-a="drive" data-v="' + c.id + '">Race</button></div>'; };
       h += cupCard('cup', 'Circuit Cup', 'Five races, points at every finish') + CUPS.cup.map(card).join('') + cupCard('gp', 'Grand Prix', 'Five big circuits, a bigger prize') + CUPS.gp.map(card).join('');
       return h + '</div></div></section>';
+    },
+    tyres() { // before the start: the forecast, and which tyres to fit
+      const st = G.W.stage, adv = tyreAdvice(G.W), now = WXS.int > 0.5 ? WXS.kind : (WXS.kind === 'fog' ? 'fog' : 'clear');
+      const later = WXS.fc ? { rain: 'Rain later', snow: 'Snow later', sand: 'Sandstorm later', clear: 'Clearing later' }[WXS.fcTo] : 'No change expected';
+      const tip = '<p class="wxl" style="color:var(--hot)">Tap a tyre to start</p>';
+      const TY = [['dry', 'Dry tyres', 'Fastest on a dry road. Slides in the wet'], ['wet', 'Wet tyres', 'Grip in the rain. Wear fast when dry'], ['snow', 'Snow tyres', 'Studs for snow and ice. Slow on tarmac']];
+      return '<section class="screen"><div class="panel dlg tyd"><span class="pix" style="color:var(--hot)">' + (st.circuit ? '' : 'SS' + (st.si + 1) + ' ') + st.name + '</span><h2>Tyres</h2>' +
+        '<p class="wxl"><span>Now</span> <b>' + WX_NAME[now] + '</b></p><p class="wxl"><span>Forecast</span> ' + (WXS.fc ? '<b>' + WXS.fc + '%</b> ' : '') + '<span>' + later + '</span></p>' + tip +
+        TY.map(t => '<button class="btn tyb' + (t[0] === adv ? ' go' : '') + '" data-a="tyre" data-v="' + t[0] + '"><b>' + t[1] + '</b>' + (t[0] === adv ? ' <em>Recommended</em>' : '') + '<small>' + t[2] + '</small></button>').join('') + '</div></section>';
+    },
+    raid() {
+      const R = Save.d.raid, on = R && !R.done, car = CAR_BY_ID[Save.d.car], okCar = RAID_CARS.includes(car.id);
+      let h = '<section class="screen">' + bar('Rally Raid', 'title') + '<div class="scroll"><div class="wrap"><div class="cols"><div class="stages circ">';
+      RAID.forEach((c, i) => { const dd = R && R.days[i];
+        h += '<div class="panel stg"><canvas width="152" height="152" data-mini="' + c.id + '"></canvas><div class="mid"><span class="pix ss">Day ' + (i + 1) + ' · ' + kmOf(c.lap * STEP).toFixed(1) + ' km</span><b>' + c.name + '</b><div class="meta"><span class="fl">' + flagBand(c.flag) + '</span> <span>' + c.cname + '</span> · <span>' + c.climName + '</span></div><div class="meta">' + c.blurb + '</div>' +
+          '<div class="best num">' + (dd ? 'P' + dd.pos + ' · ' + fmtTime(dd.t) : '<span style="color:var(--mute)">Not raced</span>') + '</div>' + (Save.d.rstat && Save.d.rstat.days[c.id] ? '<div class="best num"><span>Best</span> ' + fmtTime(Save.d.rstat.days[c.id]) + '</div>' : '') + '</div></div>'; });
+      h += '</div><div style="display:flex;flex-direction:column;gap:10px"><div class="panel side"><h3>Rally Raid</h3><p class="note">Seven days, seven countries. One long loop a day against three rivals. The times add up.</p>';
+      if (on) h += '<h3>Day ' + (R.day + 1) + ' of 7</h3>' + boardRows(raidTable(R), r => '<td class="t">' + fmtTime(r.t) + '</td>') + '<div class="acts"><button class="btn go" data-a="raidgo">Start day ' + (R.day + 1) + '</button><button class="btn sm" data-a="raidquit">Retire</button></div>';
+      else h += (R && R.done ? '<p class="note">Last raid: P' + R.place + '</p>' : '') + '<p class="note"><span>Entry fee</span> <b>' + fmtCr(RAID_FEE) + ' CR</b></p><p class="note"><span>Prize for the win</span> <b>' + fmtCr(RAID_PRIZE[0]) + ' CR</b></p>' +
+        (!okCar ? '<p class="note" style="color:var(--bad)">Raid cars only: ' + RAID_CARS.map(id => CAR_BY_ID[id].name).join(', ') + '</p>' : Save.d.credits < RAID_FEE ? '<p class="note" style="color:var(--bad)">Not enough credits</p>' : '<button class="btn go" data-a="raidgo">Enter the raid</button>');
+      { const S = Save.d.rstat; if (S && S.runs) h += '<p class="note"><span>Raids</span> <b>' + S.runs + '</b> · <span>Wins</span> <b>' + S.wins + '</b> · <span>Podiums</span> <b>' + S.pods + '</b></p><p class="note"><span>Best total</span> <b>' + fmtTime(S.best) + '</b></p>'; }
+      h += '<p class="note">Engine upgrades count up to level 3</p><p class="note">Two refuel stops a day: fuel, tyres and nitro. The mechanic can come out anywhere, but it costs time.</p></div>' +
+        '<button class="panel carpick" data-a="garage" data-v="raid"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + car.name + '</b><span>' + (okCar ? 'Change car or paint' : 'Choose a raid car') + '</span></div></button></div></div></div></div></section>';
+      return h;
+    },
+    rday(o) {
+      const st = G.W.stage, R = Save.d.raid, c = (R && R.cond) || { tyre: 1, susp: 1 }, pc = (v) => Math.round(v * 100) + '%';
+      const head = '<div class="plate rtime"><span class="pix">Day ' + o.day + ' · ' + st.name + '</span><div class="big">P' + o.pos + '</div><div class="sub"><span class="chip">' + fmtTime(o.t) + '</span>' + (o.dnf ? '<span class="chip">Out of fuel: +10 min</span>' : '') + (o.done && o.prize ? '<span class="chip gold">+' + fmtCr(o.prize) + ' CR</span>' : '') + (o.dayBest ? '<span class="chip good">Best time</span>' : '') + (o.totBest ? '<span class="chip good">Best total</span>' : '') + '</div></div>';
+      const acts = o.done ? '<div class="acts"><button class="btn go" data-a="raid">Back</button></div>' :
+        '<div class="panel side"><h3>Bivouac</h3><p class="note"><span>Tyres</span> ' + pc(c.tyre) + ' · <span>Suspension</span> ' + pc(c.susp) + '</p><button class="btn go tyb" data-a="rnext" data-v="1"><b>Full service</b><small>Repairs everything. Adds 18 s to your total</small></button><button class="btn tyb" data-a="rnext" data-v="0"><b>Keep going as you are</b><small>Saves the time, keeps the wear</small></button></div>';
+      return '<section class="screen">' + bar(o.done ? 'Rally Raid over' : 'Day over', 'raid') + '<div class="scroll"><div class="wrap">' + head + acts + '<div class="panel side"><h3>Day results</h3>' + boardRows(o.rows, r => '<td class="t">' + fmtTime(r.t) + '</td>') + '</div><div class="panel side"><h3>Overall</h3>' + boardRows(o.table, r => '<td class="t">' + fmtTime(r.t) + '</td>') + '</div></div></div></section>';
+    },
+    guide() { /* how the newer systems work, from the pause menu or the settings */
+      const G2 = [['Car condition', ['Four gauges under the nitro bar: engine heat, tyres, suspension and fuel.', 'Green is fine, yellow is half gone, red and flashing is trouble.', 'Smoke means the engine is too hot. A car that leans or shakes has broken suspension.', 'Out of fuel means out of the race.']], ['Service stops', ['Stop inside the yellow box and the crew starts work. Long boxes have four bays.', 'A full service takes 18 seconds and fixes everything. A raid refuel stop takes 12 seconds: fuel, tyres and nitro.', 'The yellow squares on the mini map show where the stops are.']], ['Nitro', ['Use nitro on a straight for a burst of speed.', 'Holding it too long overheats the engine, and it loses power until it cools.', 'A bigger nitro tank is an upgrade in the garage. A service fills it again.']], ['Weather and tyres', ['Rain, snow or a sandstorm can arrive mid-race. The forecast before the start gives the odds.', 'Dry tyres are fastest on a dry road. Wet tyres grip in the rain. Snow tyres are for snow and ice.', 'The wrong tyres slide more. The crew fits the right ones at a service.']], ['Rally Raid', ['Seven days in a row. Your times add up.', 'Two refuel stops a day. If the fuel will not reach the next one, pause and call the mechanic: the further from a stop, the longer it takes.', 'Between days choose a full service, which adds 18 seconds, or keep going with the wear.', 'Progress saves after every day and at each refuel stop.']]];
+      return '<section class="screen">' + bar('How to play', 'guideback', '<span></span>') + '<div class="scroll"><div class="wrap">' + G2.map(s => '<div class="panel side"><h3>' + s[0] + '</h3>' + s[1].map(r => '<p class="note">' + r + '</p>').join('') + '</div>').join('') + '</div></div></section>';
     },
     dnf(st) { // out of fuel: out of the race
       return '<section class="screen"><div class="panel dlg"><h2>Out of fuel</h2><p>The car ran dry. You are out of this race.</p><button class="btn go" data-a="restart">Try again</button><button class="btn" data-a="' + (st.circuit ? 'circuits' : 'rally') + '"' + (st.circuit ? '' : ' data-v="' + st.ci + '"') + '>Back</button></div></section>';
@@ -3854,9 +4033,9 @@ const UI = (() => {
       if (from) { garageFrom = from; garageIdx = Math.max(0, CARS.findIndex(c => c.id === Save.d.car)); }
       const c = CARS[garageIdx], owned = !!Save.d.owned[c.id], cur = Save.d.car === c.id, p = Save.d.paint[c.id] || 0;
       const w = (v) => Math.round(clamp(v, 0.05, 1) * 100), t = tunedSpec(c.id), st = (label, v, v2) => '<div class="stat"><span>' + label + '</span><div class="tr"><i style="width:' + w(v) + '%"></i>' + (w(v2) > w(v) ? '<i class="up" style="width:' + (w(v2) - w(v)) + '%"></i>' : '') + '</div></div>';
-      return '<section class="screen">' + bar('Garage', garageFrom === 'rally' || garageFrom === 'circuits' ? garageFrom : 'title') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><button class="arr" data-a="gprev" aria-label="Previous car">' + ICON_BACK + '</button><canvas id="turn" width="96" height="72"></canvas><button class="arr" data-a="gnext" aria-label="Next car">' + ICON_FWD + '</button></div>' +
-        '<div class="ginfo"><span class="pix" style="color:var(--hot)">' + (garageIdx + 1) + ' / ' + CARS.length + ' · ' + ({ fwd: 'Front-wheel drive', rwd: 'Rear-wheel drive', awd: 'All-wheel drive' })[c.drive] + '</span><h3>' + c.name + '</h3><p>' + c.tag + '</p>' +
-        st('Power', (c.power - 0.7) / 0.55, (t.power - 0.7) / 0.55) + st('Top speed', (c.top - 0.75) / 0.38, (t.top - 0.75) / 0.38) + st('Grip', (c.grip - 0.85) / 0.25, (t.grip - 0.85) / 0.25) + st('Steering', (c.steer - 0.85) / 0.3, 0) + st('Loose ground', (c.loose - 0.85) / 0.47, (t.loose - 0.85) / 0.47) +
+      return '<section class="screen">' + bar('Garage', garageFrom === 'rally' || garageFrom === 'circuits' || garageFrom === 'raid' ? garageFrom : 'title') + '<div class="scroll"><div class="wrap"><div class="gar"><div class="turn"><button class="arr" data-a="gprev" aria-label="Previous car">' + ICON_BACK + '</button><canvas id="turn" width="96" height="72"></canvas><button class="arr" data-a="gnext" aria-label="Next car">' + ICON_FWD + '</button></div>' +
+        '<div class="ginfo"><span class="pix" style="color:var(--hot)">' + (garageIdx + 1) + ' / ' + CARS.length + ' · ' + ({ fwd: 'Front-wheel drive', rwd: 'Rear-wheel drive', awd: 'All-wheel drive' })[c.drive] + '</span>' + (RAID_CARS.includes(c.id) ? ' <span class="pst">Raid</span>' : '') + '<h3>' + c.name + '</h3><p>' + c.tag + '</p>' +
+        st('Power', (c.power - 0.7) / 0.55, (t.power - 0.7) / 0.55) + st('Top speed', (c.top - 0.75) / 0.38, (t.top - 0.75) / 0.38) + st('Grip', (c.grip - 0.85) / 0.25, (t.grip - 0.85) / 0.25) + st('Steering', (c.steer - 0.85) / 0.3, 0) + st('Loose ground', (c.loose - 0.85) / 0.47, (t.loose - 0.85) / 0.47) + st('Toughness', ((c.tough || 1) - 0.7) / 0.9, 0) + st('Fuel tank', ((c.tankK || 1) - 0.6) / 0.8, 0) +
         '<div class="sw">' + c.paints.map((pt, i) => '<button class="swatch' + (i === p ? ' on' : '') + '" data-a="paint" data-v="' + i + '" aria-label="Paint ' + (i + 1) + '" style="background:' + cssCol(pt.body) + '"><i style="background:' + cssCol(pt.acc) + '"></i></button>').join('') + '</div>' +
         '<div class="acts">' + (owned ? '<button class="btn go" data-a="gselect"' + (cur ? ' disabled' : '') + '>' + (cur ? 'Your car' : 'Drive this car') + '</button><button class="btn" data-a="tune">Upgrades<small>' + upCount(c.id) + ' / ' + UPGRADES.length * UP_MAX + '</small></button>' : '<button class="btn go" data-a="gbuy"' + (Save.d.credits >= c.price ? '' : ' disabled') + '>Buy<small>' + fmtCr(c.price) + ' credits' + (Save.d.credits >= c.price ? '' : ' · ' + fmtCr(c.price - Save.d.credits) + ' short') + '</small></button>') + '</div></div></div></div></div></section>';
     },
@@ -3874,6 +4053,7 @@ const UI = (() => {
       const s = set(), seg = (key, opts) => '<div class="seg">' + opts.map(o => '<button data-a="set" data-k="' + key + '" data-v="' + o[0] + '" class="' + (String(s[key]) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
       const auto = s.auto == null ? (touchMode ? 1 : 0) : s.auto;
       return '<section class="screen">' + bar('Settings', settingsFrom === 'pause' ? 'pause' : 'title', '<span></span>') + '<div class="scroll"><div class="set">' +
+        '<div class="panel opt"><div><b>How to play</b><span>Gauges, service stops, nitro, tyres and the Rally Raid</span></div><button class="btn sm" data-a="guide" data-v="settings">Open</button></div>' +
         '<div class="panel opt"><div><b>Volume</b></div><input id="vol" type="range" min="0" max="1" step="0.05" value="' + s.vol + '" aria-label="Volume"></div>' +
         '<div class="panel opt"><div><b>Menu music</b></div>' + seg('music', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Co-driver voice</b><span>' + 'Calls hairpins, square corners, crests, water and bridges' + '</span></div>' + seg('voice', [[1, 'On'], [0, 'Off']]) + '</div>' +
@@ -3881,6 +4061,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Bot pit stops</b><span>When the bot drives for you: stop for fuel, tyres, damage, heat or an empty nitro tank</span></div>' + seg('botPit', [['smart', 'Smart'], ['never', 'Never']]) + '</div>' +
+        '<div class="panel opt"><div><b>Changing weather</b><span>Rain, snow or a sandstorm can arrive mid-race, or the sky can clear</span></div>' + seg('wxChange', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Qualifying lap</b><span>One lap alone before each circuit race sets the grid</span></div>' + seg('quali', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Ghost car</b><span>Race your own best run</span></div>' + seg('ghost', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Speed in</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
@@ -3899,7 +4080,7 @@ const UI = (() => {
     },
     pause() {
       const st = G.W.stage;
-      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + (st.circuit ? '' : 'SS' + (st.si + 1) + ' ') + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button><button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button></div></section>';
+      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + (st.circuit ? '' : 'SS' + (st.si + 1) + ' ') + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button>' + (st.raid && G.run.state === 'run' && !(G.run.svcT > 0) && !G.run.callT ? '<button class="btn" data-a="mech"><b>Call the mechanic</b> <small>+' + raidCallTime(G.run) + ' s</small></button>' : '') + '<button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="guide" data-v="pause">How to play</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button></div></section>';
     },
     results(o) {
       const st = G.W.stage, c = st.country, mt = medalTimes(st);
@@ -3920,6 +4101,7 @@ const UI = (() => {
     },
   };
   const AFTER = {
+    raid() { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     circuits() { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     settings() { const v = $('vol'); v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); },
@@ -3972,11 +4154,25 @@ const UI = (() => {
       case 'go': Save.d.seen.help = 1; Save.store(); startStage(v); break;
       case 'resume': resume(); break;
       case 'pause': if (settingsFrom === 'pause') { show('pause'); } break;
-      case 'restart': startStage(G.W.stage.id, G.run.mode === 'quali' ? 'quali' : G.rivals.length ? 'race' : undefined); break;
+      case 'restart': if (G.W.stage.raid && Save.d.raid) { Save.d.raid.mid = null; Save.store(); } startStage(G.W.stage.id, G.run.mode === 'quali' ? 'quali' : G.rivals.length ? 'race' : undefined); break;
       case 'race': Audio2.click(); startStage(v, 'race'); break;
+      case 'raid': Audio2.click(); show('raid'); break;
+      case 'raidgo': {
+        let R = Save.d.raid;
+        if (!R || R.done) { if (!RAID_CARS.includes(Save.d.car) || Save.d.credits < RAID_FEE) { Audio2.deny(); break; } Save.d.credits -= RAID_FEE; R = Save.d.raid = { day: 0, tot: { You: 0 }, days: [], cond: null }; RIVAL_NAMES.forEach(n => R.tot[n] = 0); Save.store(); Audio2.buy(); }
+        else Audio2.click();
+        if (!RAID_CARS.includes(Save.d.car)) { show('garage', 'raid'); break; }
+        startStage(RAID[R.day].id, 'race');
+      } break;
+      case 'rnext': { const R = Save.d.raid; if (!R || R.done) { show('raid'); break; } Audio2.click(); Object.keys(R.tot).forEach(n => { if (n !== 'You' || +v) R.tot[n] += SVC_TIME; }); if (+v) R.cond = null; Save.store(); if (!RAID_CARS.includes(Save.d.car)) show('raid'); else startStage(RAID[R.day].id, 'race'); } break;
+      case 'raidquit': Audio2.back(); Save.d.raid = null; Save.store(); show('raid'); break;
+      case 'mech': raidCall(G.run); resume(); break;
+      case 'guide': Audio2.click(); guideFrom = v === 'pause' ? 'pause' : 'settings'; show('guide'); break;
+      case 'guideback': Audio2.back(); show(guideFrom === 'pause' ? 'pause' : 'settings'); break;
+      case 'tyre': Audio2.click(); G.run.tyre = v; show(''); G.state = 'race'; G.last = performance.now(); break;
       case 'laps': Audio2.click(); set().laps = +v; Save.store(); show('circuits'); break;
       case 'qretry': Audio2.click(); startStage(v, 'quali'); break;
-      case 'quit': if (G.W.stage.circuit) show('circuits'); else show('rally', G.W.stage.ci); break;
+      case 'quit': if (G.W.stage.raid) show('raid'); else if (G.W.stage.circuit) show('circuits'); else show('rally', G.W.stage.ci); break;
       case 'champ': Audio2.medal(3); show('champ'); break;
     }
   }
@@ -3999,12 +4195,13 @@ const UI = (() => {
   }
   function startStage(id, mode) {
     const st = STAGE_BY_ID[id];
-    if (!mode) mode = st.circuit && set().quali !== 0 ? 'quali' : 'race';
-    LAPS = st.circuit ? (set().laps || 3) : 3; // a circuit race starts with a qualifying lap unless it is turned off
+    if (!mode || st.raid) mode = st.raid ? 'race' : st.circuit && set().quali !== 0 ? 'quali' : 'race';
+    LAPS = st.raid ? 1 : st.circuit ? (set().laps || 3) : 3; // a circuit race starts with a qualifying lap unless it is turned off
     if (mode === 'quali' || !st.circuit) G.grid = null;
+    if (st.raid) G.grid = Save.d.raid && Save.d.raid.day > 0 ? raidTable(Save.d.raid).map(r => r.name) : null; /* from day 2 the raid leader starts at the front */
     lastStage = st; results = null;
     show(''); $('hud').hidden = true;
-    $('l-ss').textContent = (st.circuit ? st.country.name + ' · ' + LAPS + ' laps' : st.country.rally + ' · SS' + (st.si + 1)) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
+    $('l-ss').textContent = (st.raid ? 'Rally Raid · ' + st.country.name : st.circuit ? st.country.name + ' · ' + LAPS + ' laps' : st.country.rally + ' · SS' + (st.si + 1)) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
     Audio2.music(false); Audio2.silence();
     const g = set().ghost ? Save.ghost(id) : null;
@@ -4019,8 +4216,14 @@ const UI = (() => {
       const tr = G.W.track, pr = $('h-prog'); pr.querySelectorAll('b').forEach(b => b.remove());
       for (const s of tr.splits) { const b = document.createElement('b'); b.style.left = ((s - tr.startI) / (tr.finishI - tr.startI) * 100) + '%'; pr.appendChild(b); }
       mapBase = makeCanvas(84, 84); mapBase.info = drawMini(mapBase, st, 8, 2);
+      { const inf = mapBase.info, c = mapBase.getContext('2d'), T = G.W.track; /* the service and refuel stops on the map */
+        for (const s of (T.svc || [])) { const x = inf.ox + (T.x[s.i] - inf.m.x0) * inf.sc, y = inf.oy + (T.y[s.i] - inf.m.y0) * inf.sc; c.fillStyle = '#1d1d24'; c.fillRect(x - 4, y - 4, 8, 8); c.fillStyle = '#f6c62c'; c.fillRect(x - 3, y - 3, 6, 6); } }
       applySettings();
       G.W.bakedAll = true;
+      if (st.raid && Save.d.raid && Save.d.raid.cond) { const c = Save.d.raid.cond; G.run.cond = { heat: 0, tyre: c.tyre, susp: c.susp, fuel: 1, hot: false, pull: 1 }; } /* yesterday's wear, if the crew did not service the car */
+      const M = st.raid && Save.d.raid && Save.d.raid.mid && Save.d.raid.mid.day === Save.d.raid.day ? Save.d.raid.mid : null;
+      if (M) { raidResume(G, M); toast('Day resumed at the refuel stop'); }
+      if (mode !== 'quali' && !G.auto && !M) { G.state = 'paused'; show('tyres'); } /* pick tyres before the start */
     };
     loadStage(id, Save.d.car, Save.d.paint[Save.d.car] || 0, { ghost: g, mode, grid: mode === 'race' ? G.grid : null }).then(done);
   }
@@ -4096,7 +4299,7 @@ const UI = (() => {
     if (G.rivals.length && (towerT -= dt) <= 0) { // the timing tower: everyone in order, with the gap to the leader
       towerT = 0.25;
       const lap = clamp(Math.floor((car.fi - tr.startI) / tr.lap) + 1, 1, LAPS), ord = raceOrder(G), lead = ord[0];
-      const t = '<small>LAP ' + lap + '/' + LAPS + '</small>' + ord.map((r, i) => { const g = i ? gapTo(r, lead, run.t) : null; return '<div' + (r === run ? ' class="me"' : '') + '><u>' + (i + 1) + '</u><span>' + (r === run ? 'You' : r.name) + '</span><em>' + (g == null ? '' : '+' + g.toFixed(1)) + '</em></div>'; }).join('');
+      const t = '<small>' + (tr.raid ? 'Day ' + (G.W.stage.si + 1) + ' of 7' : 'LAP ' + lap + '/' + LAPS) + '</small>' + ord.map((r, i) => { const g = i ? gapTo(r, lead, run.t) : null; return '<div' + (r === run ? ' class="me"' : '') + '><u>' + (i + 1) + '</u><span>' + (r === run ? 'You' : r.name) + (r.svcT > 0 || r.callT ? '<i class="pst">' + (r.svcT > 0 && r.svcKind === 'fuel' ? 'Pit' : 'Mech') + '</i>' : '') + '</span><em>' + (g == null ? '' : '+' + g.toFixed(1)) + '</em></div>'; }).join('');
       if ($('h-pos').innerHTML !== t) $('h-pos').innerHTML = t;
     }
     // start lights: five come on one by one, and the race starts when they all go out
@@ -4112,12 +4315,23 @@ const UI = (() => {
     const cd = run.cond;
     if (cd && (condT -= dt) <= 0) {
       condT = 0.15; const vals = { heat: 1 - cd.heat, tyre: cd.tyre, susp: cd.susp, fuel: cd.fuel }, wn = run._warn || (run._warn = {});
-      for (const k in vals) { const e = $('h-c-' + k), v = vals[k]; e.querySelector('b').style.width = Math.round(v * 100) + '%'; e.className = v < 0.25 ? 'bad' : v < 0.5 ? 'mid' : ''; }
+      for (const k in vals) { const e = $('h-c-' + k), v = vals[k]; e.querySelector('b').style.width = Math.round(v * 100) + '%'; e.dataset.p = k === 'heat' ? Math.round(70 + cd.heat * 60) + '°' : Math.round(v * 100) + '%'; /* the engine shows degrees, the rest what is left */ e.className = v < 0.25 ? 'bad' : v < 0.5 ? 'mid' : ''; }
       const warn = (k, on, t) => { if (on && !wn[k]) { wn[k] = 1; toast(t); Audio2.beep(1); } };
+      if (tr.raid) { /* how far the fuel goes, and how far to the next stop */
+        const per = RAID_PER / (car.spec.tankK || 1), nx = (tr.svc.find((s, k) => !(run.svcSeen && run.svcSeen[k]) && s.i > car.fi) || { i: tr.finishI }).i, rk = cd.fuel / per / 7500, nk = Math.max(0, (nx - car.fi) * STEP / 7500), rg = $('h-range');
+        const s = 'Fuel ' + rk.toFixed(1) + ' km · ' + (nx === tr.finishI ? 'finish' : 'next stop') + ' ' + nk.toFixed(1) + ' km'; if (rg._s !== s) { rg._s = s; rg.textContent = s; } rg.hidden = false; rg.className = rk < nk ? 'bad' : '';
+        warn('rng', rk < nk && run.state === 'run' && !(run.svcT > 0) && !run.callT, 'Fuel will not reach the next stop: call the mechanic'); if (rk >= nk) wn.rng = 0;
+        if ((run.cuts || 0) !== (run._cutSaid || 0)) { run._cutSaid = run.cuts; toast('Short cut: +10 s'); }
+        if (run.callT && !run._callSaid) { run._callSaid = 1; toast('Mechanic on the way'); } else if (!run.callT) run._callSaid = 0;
+      } else if (!$('h-range').hidden) $('h-range').hidden = true;
+      if (WXS.news) { toast(WXS.news); Audio2.beep(1); setTimeout(() => Audio2.beep(1), 150); setTimeout(() => Audio2.beep(1), 300); WXS.news = null; } /* three tones: the weather is changing */
+      const tyE = $('h-c-tyre').querySelector('u'), tyS = { dry: '\u2600', wet: '\ud83d\udca7', snow: '\u2744' }[run.tyre] || ''; if (tyE.textContent !== tyS) tyE.textContent = tyS;
+      const badT = run.tyre !== condTyre(G.W); warn('tyw', badT && run.state === 'run', 'Wrong tyres: stop at the service'); if (!badT) wn.tyw = 0;
       warn('fuel', cd.fuel < 0.2, 'Low fuel'); warn('tyre', cd.tyre < 0.25, 'Tyres worn'); warn('susp', cd.susp < 0.4, 'Suspension damaged'); warn('heat', cd.hot, 'Engine overheating');
       const sv = $('h-svc'); sv.hidden = !(run.svcT > 0);
-      if (run.svcT > 0) { sv.querySelector('i').style.width = Math.round((1 - run.svcT / SVC_TIME) * 100) + '%'; const s = String(Math.ceil(run.svcT)); if (sv.lastElementChild.textContent !== s) sv.lastElementChild.textContent = s; if (!run._svcSaid) { run._svcSaid = 1; toast('Service'); } } else if (run._svcSaid) { run._svcSaid = 0; toast('Serviced'); }
-      const svl = tr.svc || [], worn = !G.rivals.length || cd.fuel < 0.6 || cd.tyre < 0.6 || cd.susp < 0.6 || cd.hot;
+      if (run.svcT > 0) { sv.querySelector('i').style.width = Math.round((1 - run.svcT / (run.svcDur || SVC_TIME)) * 100) + '%'; const s = String(Math.ceil(run.svcT)); if (sv.lastElementChild.textContent !== s) sv.lastElementChild.textContent = s; if (!run._svcSaid) { run._svcSaid = 1; toast('Service'); } } else if (run._svcSaid) { run._svcSaid = 0; toast('Serviced'); }
+      const svl = tr.svc || [], worn = !G.rivals.length || badT || cd.fuel < 0.6 || cd.tyre < 0.6 || cd.susp < 0.6 || cd.hot;
+      const svNear = (run.state === 'run' && !(run.svcT > 0) && worn && svl.some((s, k) => !(run.svcSeen && run.svcSeen[k]) && (s.i - car.fi) * STEP > 0 && (s.i - car.fi) * STEP < 420)); if (svNear && $('h-svcnote').hidden) { Audio2.beep(1); setTimeout(() => Audio2.beep(1), 170); } /* two short tones: a stop ahead */
       $('h-svcnote').hidden = !(run.state === 'run' && !(run.svcT > 0) && worn && svl.some((s, k) => !(run.svcSeen && run.svcSeen[k]) && (s.i - car.fi) * STEP > 0 && (s.i - car.fi) * STEP < 420));
     }
     // map
@@ -4125,12 +4339,12 @@ const UI = (() => {
     if (mapT <= 0 && mapBase) {
       mapT = 0.1; const c = $('h-map').getContext('2d'), inf = mapBase.info;
       c.clearRect(0, 0, 84, 84); c.drawImage(mapBase, 0, 0);
-      c.fillStyle = '#49b8d8'; for (const r of G.rivals) { c.beginPath(); c.arc(inf.ox + (r.car.x - inf.m.x0) * inf.sc, inf.oy + (r.car.y - inf.m.y0) * inf.sc, 2.5, 0, TAU); c.fill(); }
+      c.fillStyle = '#49b8d8'; c.strokeStyle = '#1d1d24'; c.lineWidth = 1; for (const r of G.rivals) { c.beginPath(); c.arc(inf.ox + (r.car.x - inf.m.x0) * inf.sc, inf.oy + (r.car.y - inf.m.y0) * inf.sc, 3, 0, TAU); c.fill(); c.stroke(); }
       c.fillStyle = '#ff5a1f'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(inf.ox + (car.x - inf.m.x0) * inf.sc, inf.oy + (car.y - inf.m.y0) * inf.sc, 3.5, 0, TAU); c.fill(); c.stroke();
     }
     // results after a breath
-    if (run.state === 'out' && screen === '') { Audio2.call(['done_ok']); show('dnf', run.W.stage); }
-    if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { show(results.race ? 'cresults' : results.quali ? 'quali' : 'results', results); if (results.medal) Audio2.medal(results.medal); }
+    if (run.state === 'out' && screen === '') { Audio2.call(['done_ok']); if (run.W.stage.raid) { results = bankRaid(run, G); show('rday', results); } else show('dnf', run.W.stage); }
+    if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { show(results.raid ? 'rday' : results.race ? 'cresults' : results.quali ? 'quali' : 'results', results); if (results.medal) Audio2.medal(results.medal); }
   };
   U.count = (n) => { if (G.rivals.length) return; const e = $('h-count'); e.hidden = false; e.textContent = n === 0 ? 'GO' : n; e.className = n === 0 ? 'go pop' : 'pop'; void e.offsetWidth; countT = n === 0 ? 0.9 : 1.2; };
   U.split = (run, i) => {
@@ -4139,7 +4353,7 @@ const UI = (() => {
     else { e.textContent = run.W.stage.circuit ? 'Lap ' + (i + 2) + ' of ' + LAPS : 'Split ' + (i + 1); e.className = 'neu'; }
     e.hidden = false; deltaT = 3.2;
   };
-  U.finish = (run) => { if (G.attract) return; if (run.mode === 'quali') { results = qualiResult(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Lap done'); Audio2.call(['done_ok']); return; } if (run.W.stage.circuit) { run.place = run.place || ++G.finished; results = bankRace(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.pos === 1 ? 'done_gold' : 'done_ok']); return; } results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
+  U.finish = (run) => { if (G.attract) return; if (run.mode === 'quali') { results = qualiResult(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Lap done'); Audio2.call(['done_ok']); return; } if (run.W.stage.circuit) { run.place = run.place || ++G.finished; results = run.W.stage.raid ? bankRaid(run, G) : bankRace(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.pos === 1 ? 'done_gold' : 'done_ok']); return; } results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
   U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };
@@ -4236,14 +4450,15 @@ function gridPlace(W, car, slot) { // two by two behind the line
 function makeRivals(W, run, skills, grid) { // grid: the names in starting order, from qualifying
   if (!W.stage.circuit) return [];
   gridPlace(W, run.car, grid ? grid.indexOf('You') : 3);
-  const cars = CARS.filter(c => c.id !== run.car.spec.id);
+  const cars = CARS.filter(c => c.id !== run.car.spec.id && (!W.stage.raid || RAID_CARS.includes(c.id)));
   const first = (Math.random() * cars.length) | 0;
   return skills.map((skill, i) => {
     const r = makeRun(W, run.car.spec.id, 0, undefined, halfUp(run.car.spec.id)); // they carry half of your upgrades
-    r.car.model = carModel(cars[(first + i * 3) % cars.length].id, i); // different bodies, the same machinery as yours: a fair fight
+    r.body = cars[(first + i * 3) % cars.length].id; r.car.model = carModel(r.body, i); // different bodies, the same machinery as yours: a fair fight
     r.skill = skill; r.name = RIVAL_NAMES[i]; r.home = (i - 1) * 24; r.lane = r.home; r.inp = { steer: 0, thr: 0, brk: 0, hb: false };
     gridPlace(W, r.car, grid ? grid.indexOf(RIVAL_NAMES[i]) : i);
     r.nosCap = r.nos = nitroCap(run.car.spec.id) / 2; // half your tank, like the other upgrades
+    r.tyre = Math.random() < 0.7 ? tyreAdvice(W) : condTyre(W); /* most follow the forecast, some gamble */
     return r;
   });
 }
@@ -4286,12 +4501,12 @@ function spinOut(by, car, close) {
 function stepRivals(G, fx) {
   const run = G.run, all = [run].concat(G.rivals);
   for (const r of G.rivals) {
-    rivalLane(r, all); const pit = pitLane(r);
-    botDrive(r, r.skill, r.inp); pitBrake(r, pit, r.inp);
+    rivalLane(r, all); const pit = pitLane(r), wait = pitExit(r, all);
+    botDrive(r, r.skill, r.inp); pitBrake(r, pit, r.inp); if (wait) { r.inp.thr = 0; r.inp.brk = 1; r.inp.nos = false; }
     const gap = (run.car.fi - r.car.fi) * STEP; // about to run into the player: lift off
     if (gap > 0 && gap < 45 && Math.abs(run.car.d - r.car.d) < 22 && r.car.speed > run.car.speed + 6) r.inp.thr = 0;
     const was = r.state;
-    r.inp.nos = !r.wantPit && botNitro(r); condStep(r, r.inp); boostCar(r, r.inp, all); stepRun(r, r.inp, null);
+    r.inp.nos = !r.pitNear && botNitro(r); condStep(r, r.inp); boostCar(r, r.inp, all); stepRun(r, r.inp, null);
     if (was === 'run' && r.state === 'done') r.place = ++G.finished;
     unstick(r);
   }
@@ -4310,7 +4525,7 @@ function unstick(r) {
 function nitroCap(carId) { return 3 + 2.4 * (carUp(carId).n || 0); } // seconds of boost
 // the robot uses nitro on a clear straight: nothing sharp for a good way ahead
 function botNitro(r) {
-  if (!(r.nos > 0) || r.state !== 'run' || r.car.speed < 110 || r.car.air || (r.cond && r.cond.heat > 0.6)) return false; // and not when the engine is already hot
+  if (!(r.nos > 0) || r.state !== 'run' || r.car.speed < 110 || r.car.air || (r.cond && r.cond.heat > 0.8)) return false; // and not when the engine is already hot
   const tr = r.W.track, i0 = r.car.fi | 0;
   for (let i = i0; i < Math.min(tr.n - 1, i0 + 60); i += 3) if (Math.abs(tr.k[i]) > 1 / 500) return false;
   return Math.abs(r.car.d) < tr.w[i0] * 0.7;
@@ -4335,55 +4550,137 @@ function boostCar(r, inp, all) {
 }
 // ---------- car condition: engine heat, tyres, suspension and fuel wear as you drive; a service stop puts everything right ----------
 const SVC_TIME = 18;
+function raidCallTime(r) { /* the mechanic drives out from the nearest stop or the bivouac: the further, the longer */
+  const tr = r.W.track, pts = [tr.startI, tr.finishI].concat(tr.svc ? tr.svc.map(s => s.i) : []); let d = 1e9; for (const i of pts) d = Math.min(d, Math.abs(i - r.car.fi) * STEP);
+  return Math.round(SVC_TIME + Math.min(60, d / 7500 * 12));
+}
+function svcBay(r, s) { /* a long service zone has four bays: the car in front takes the first free bay, the next one the bay after */
+  if (!(s.n > 1)) return 0;
+  const who = s.who || (s.who = []), zEnd = s.i + s.n * 12 + 4, held = []; if (who.indexOf(r) < 0) who.push(r);
+  for (let k = who.length - 1; k >= 0; k--) { const o = who[k]; if (o.state !== 'run' || o.car.fi > zEnd || o.exitS === s) who.splice(k, 1); }
+  (s.occ || []).forEach((o, b) => { if (o && o.state === 'run' && (o.svcT > 0 || o.exitS === s) && o.car.fi < zEnd) held[b] = 1; });
+  const q = who.filter(o => !(o.svcT > 0)).sort((a, b) => b.car.fi - a.car.fi);
+  let b = 0; for (const o of q) { while (b < s.n - 1 && held[b]) b++; if (o === r) return b * 12 + 2; b++; }
+  return (s.n - 1) * 12 + 2;
+}
+function pitExit(r, all) { /* pulling out of a bay: keep off the bays, and wait for cars coming through */
+  const s = r.exitS; if (!s || r.state !== 'run' || r.svcT > 0) return false;
+  const tr = r.W.track, car = r.car;
+  if (car.fi > s.i + ((s.n || 1) - 1) * 12 + 16 || (r.exitT = (r.exitT || 0) + DT) > 6) { r.exitS = null; return false; }
+  r.lane = -s.side * tr.w[s.i | 0] * 0.35;
+  if (car.speed > 30 || r.exitT > 4) return false;
+  for (const o of all) if (o !== r && o.state === 'run' && !(o.svcT > 0) && o.car.speed > 35 && o.car.fi < car.fi + 3 && o.car.fi > car.fi - 40) return true;
+  return false;
+}
+function raidProj(x) { /* a raid car's expected time at the finish: time so far, plus the road left at its own moving speed */
+  const tr = x.W.track; if (x.state === 'done') return x.finishT; if (x.state !== 'run' && x.state !== 'count') return 1e9;
+  const done = (x.car.fi - tr.startI) * STEP, v = done > 600 ? done / Math.max(1, x.t - (x.stopT || 0)) : 160;
+  return x.t + x.penalty + (callWait(x)) + Math.max(0, tr.finishI - x.car.fi) * STEP / Math.max(30, v);
+}
+const callWait = (x) => (x.svcT > 0 ? x.svcT : 0) + (x.callT || 0); /* time still to sit out at a stop */
+function raidCall(r) { if (r.svcT > 0 || r.callT) return; r.callT = raidCallTime(r); r.called = (r.called || 0) + 1; r.wantPit = false; }
+function raidUp(id) { const u = Object.assign({}, carUp(id)); u.e = Math.min(u.e || 0, RAID_ENGINE); return u; } /* engine upgrades count up to level 3 in a raid */
+// ---------- changing weather: a stage can turn wet, snowy or stormy partway through, or clear up; the tyres decide how much it hurts ----------
+const CLIM = { fi: 'rain', se: 'snow', wa: 'rain', it: 'rain', jp: 'rain', th: 'rain', ke: 'rain', au: 'sand', ma: 'sand', is: 'snow' };
+const WXS = { kind: 'clear', int: 0, tgt: 0, wet: 0, snow: 0, sand: 0, plan: null, fc: 0, fcTo: 'clear', fcAt: 0.5, news: null };
+const TYRES = { dry: [1, 0.86, 0.82], wet: [0.97, 1, 0.88], snow: [0.94, 0.94, 1] }; /* grip on a dry, wet and snowy road */
+function planWeather(W, change) {
+  const st = W.stage, base = st.weather, cl = st.clim || CLIM[st.country.id], on = base === 'rain' || base === 'snow' || base === 'sand';
+  Object.assign(WXS, { kind: on ? base : base === 'fog' ? 'fog' : 'clear', int: on ? 1 : 0, tgt: on ? 1 : 0, wet: base === 'rain' ? 1 : 0, snow: base === 'snow' ? 1 : 0, sand: base === 'sand' ? 1 : 0, plan: null, news: null });
+  let p = null;
+  if (change && cl && base !== 'fog') {
+    if (!on && Math.random() < 0.5) p = { to: cl, at: 0.25 + Math.random() * 0.4 };
+    else if (on && Math.random() < 0.35) p = { to: 'clear', at: 0.35 + Math.random() * 0.35 };
+  }
+  WXS.plan = p; /* the forecast is right more often than not */
+  WXS.fc = p ? 55 + (Math.random() * 30 | 0) : (change && cl && base !== 'fog' ? 10 + (Math.random() * 25 | 0) : 0);
+  WXS.fcTo = p ? p.to : (on ? 'clear' : cl || 'clear'); WXS.fcAt = p ? p.at : 0.5;
+}
+function stepWeather(run, dt) {
+  const tr = run.W.track, pl = WXS.plan;
+  if (pl && !pl.go && run.state === 'run' && (run.car.fi - tr.startI) / (tr.finishI - tr.startI) >= pl.at) {
+    pl.go = 1; WXS.tgt = pl.to === 'clear' ? 0 : 1;
+    if (pl.to !== 'clear' && WXS.kind !== pl.to) { WXS.kind = pl.to; WXS.int = 0; initWeather(pl.to); }
+    WXS.news = { rain: 'Rain is coming', snow: 'Snow is starting', sand: 'Sandstorm ahead', clear: 'Skies clearing' }[pl.to];
+  }
+  WXS.int += clamp(WXS.tgt - WXS.int, -dt / 25, dt / 25);
+  const k = WXS.kind;
+  WXS.wet += clamp((k === 'rain' ? WXS.int : 0) - WXS.wet, -dt / 70, dt / 30); /* the road soaks up slowly and dries slower */
+  WXS.snow += clamp((k === 'snow' ? WXS.int : 0) - WXS.snow, -dt / 90, dt / 40);
+  WXS.sand = k === 'sand' ? WXS.int : 0;
+}
+function tyreGrip(t, surf, su) {
+  const T = TYRES[t || 'dry'], sn = surf === SURF.snow || surf === SURF.ice ? 1 : WXS.snow, w = WXS.wet * (1 - sn);
+  const f = T[0] * (1 - sn) * (1 - WXS.wet) + T[1] * w + T[2] * sn;
+  return su.dust && sn < 0.5 ? 1 + (f - 1) * 0.5 : f; /* on loose ground the tyre matters less */
+}
+const snowRoad = (W) => W.stage.country.surf === 'snow' || W.stage.country.surf === 'ice';
+function condFor(W, kind) { return snowRoad(W) || kind === 'snow' ? 'snow' : kind === 'rain' ? 'wet' : 'dry'; }
+function condTyre(W) { return condFor(W, WXS.snow > 0.5 ? 'snow' : WXS.wet > 0.5 ? 'rain' : 'clear'); } /* right for the road as it is now */
+function fitTyre(W) { const pl = WXS.plan; return pl && pl.go ? condFor(W, pl.to) : condTyre(W); } /* what the crew fits at a service */
+function tyreAdvice(W) { return WXS.fc >= 60 && WXS.fcAt < 0.5 ? condFor(W, WXS.fcTo) : condTyre(W); } /* what the forecast suggests */
 function condStep(r, inp) {
   const car = r.car, c = r.cond || (r.cond = { heat: 0, tyre: 1, susp: 1, fuel: 1, hot: false, pull: Math.random() < 0.5 ? -1 : 1 }), dt = DT, tr = r.W.track;
   if (r.state !== 'run') return;
   const lv = car.spec.lv || { e: 0, t: 0, s: 0 }, sp = car.speed, top = 269 * car.spec.top;
   if (r.svcT > 0) { // the crew at work: the car stays put while the clock runs
-    r.svcT -= dt; car.vx = car.vy = car.w = 0; inp.thr = 0; inp.brk = 0; inp.hb = false; inp.nos = false; inp.steer = 0;
-    if (r.svcT <= 0) { r.svcT = 0; Object.assign(c, { heat: 0, tyre: 1, susp: 1, fuel: 1, hot: false }); r.nos = r.nosCap || 0; r.wantPit = false; r.serviced = (r.serviced || 0) + 1; r._warn = {}; }
+    r.svcT -= dt; r.stopT = (r.stopT || 0) + dt; car.vx = car.vy = car.w = 0; inp.thr = 0; inp.brk = 0; inp.hb = false; inp.nos = false; inp.steer = 0;
+    if (r.svcT <= 0) { r.svcT = 0; r.exitS = r.svcKind === 'full' && !r.svcAt ? null : r.svcAt; r.exitT = 0; r.svcAt = null; Object.assign(c, r.svcKind === 'fuel' ? { tyre: 1, fuel: 1 } : { heat: 0, tyre: 1, susp: 1, fuel: 1, hot: false }); /* a refuel stop does fuel, tyres and nitro only */ r.nos = r.nosCap || 0; r.tyre = fitTyre(r.W); r.wantPit = false; r.serviced = (r.serviced || 0) + 1; r._warn = {}; }
     return;
   }
   if (tr.svc) tr.svc.forEach((s, k) => { // stopped in the box: the crew starts work
-    if (sp < 14 && Math.abs(car.fi - s.i) < 6 && car.d * s.side > tr.w[s.i | 0] * 0.2 && !(r.svcSeen && r.svcSeen[k])) { (r.svcSeen || (r.svcSeen = {}))[k] = 1; r.svcT = SVC_TIME; }
+    if (sp < 14 && car.fi - s.i > -6 && car.fi - s.i < 6 + ((s.n || 1) - 1) * 12 && car.d * s.side > tr.w[s.i | 0] * 0.2 && !(r.svcSeen && r.svcSeen[k])) { (r.svcSeen || (r.svcSeen = {}))[k] = 1; if (s.n > 1) (s.occ || (s.occ = []))[clamp(Math.round((car.fi - s.i - 2) / 12), 0, s.n - 1)] = r; r.svcAt = s; r.svcKind = s.kind || 'full'; r.svcT = r.svcDur = s.kind === 'fuel' ? 12 : SVC_TIME; }
   });
-  c.fuel = Math.max(0, c.fuel - (0.003 + 0.0022 * (car.thr || 0) + (r.boosting ? 0.02 : 0)) * (tr.loop ? 1.25 : 1) * dt); // a circuit race burns more: long races need a stop
+  if (r.callT) { inp.thr = 0; inp.brk = sp > 2 ? 1 : 0; inp.nos = false; inp.hb = false; if (sp < 6) { r.svcT = r.svcDur = r.callT; r.svcKind = 'full'; r.callT = 0; } } /* waiting for the mechanic: pull up */
+  if (tr.raid) { /* short cuts: the track position jumps further than the car moved */
+    const mv = Math.hypot(car.x - (r._cx == null ? car.x : r._cx), car.y - (r._cy == null ? car.y : r._cy)), adv = (car.fi - (r._cf == null ? car.fi : r._cf)) * STEP; r._cx = car.x; r._cy = car.y; r._cf = car.fi;
+    if (adv > mv * 1.6 + 6) { r.cutA = (r.cutA || 0) + adv - mv; if (r.cutA > 160) { r.cutA = 0; r.penalty += 10; r.cuts = (r.cuts || 0) + 1; } } else r.cutA = Math.max(0, (r.cutA || 0) - mv * 0.02);
+  }
+  c.fuel = Math.max(0, c.fuel - (0.003 + 0.0022 * (car.thr || 0) + (r.boosting ? 0.02 : 0)) * (tr.raid ? RAID_FUEL / (car.spec.tankK || 1) : tr.loop ? 1.25 : 1) * dt); // a circuit race burns more: long races need a stop
   const hard = car.thr > 0.5 && sp > top * 0.75;
-  c.heat = clamp(c.heat + ((car.thr || 0) * (hard ? 0.016 : 0.006) + (r.boosting ? 0.06 : 0)) * (1 - 0.35 * lv.e) * dt - (car.thr < 0.3 ? 0.04 : 0.012) * dt, 0, 1);
+  const hT = (0.3 + 0.3 * (car.thr || 0) * (hard ? 1 : 0.5) + (r.boosting ? 0.75 : 0)) * (1 - 0.2 * lv.e); /* the engine settles at a working heat; long bursts of nitro push it over */
+  c.heat = clamp(c.heat + (hT - c.heat) * (hT > c.heat ? (r.boosting ? 0.06 : 0.03) : 0.05) * dt, 0, 1);
   if (c.heat > 0.92) c.hot = true; else if (c.heat < 0.7) c.hot = false;
-  c.tyre = Math.max(0, c.tyre - (0.0016 * clamp(sp / 200, 0, 1.3) + 0.012 * (car.slide || 0) + (car.hb ? 0.02 : 0) + (car.on ? 0 : 0.008)) * (1 - 0.35 * lv.t) * dt);
-  if (r.hits !== (r._hits || 0)) { c.susp = Math.max(0, c.susp - 0.07 * (r.hits - (r._hits || 0)) * (1 - 0.4 * lv.s)); r._hits = r.hits; }
-  if (car.squash > 0.75 && !r._sq) { c.susp = Math.max(0, c.susp - (car.squash - 0.65) * 0.12 * (1 - 0.4 * lv.s)); r._sq = true; } else if (car.squash < 0.3) r._sq = false;
+  c.tyre = Math.max(0, c.tyre - (0.0016 * clamp(sp / 200, 0, 1.3) + 0.012 * (car.slide || 0) + (car.hb ? 0.02 : 0) + (car.on ? 0 : 0.008)) * (1 - 0.35 * lv.t) * (car.tyreX || 1) * (tr.raid ? 0.75 : 1) * dt);
+  if (r.hits !== (r._hits || 0)) { c.susp = Math.max(0, c.susp - 0.07 * (r.hits - (r._hits || 0)) * (1 - 0.4 * lv.s) / (car.spec.tough || 1)); r._hits = r.hits; }
+  if (car.squash > 0.75 && !r._sq) { c.susp = Math.max(0, c.susp - (car.squash - 0.65) * 0.12 * (1 - 0.4 * lv.s) / (car.spec.tough || 1)); r._sq = true; } else if (car.squash < 0.3) r._sq = false;
   car.gripK = (0.66 + 0.34 * Math.min(1, c.tyre / 0.6)) * (0.92 + 0.08 * c.susp);
   car.bumpX = 1 + (1 - c.susp) * 1.5;
+  car.lean = c.susp < 0.7 ? c.pull * (0.7 - c.susp) * 0.35 : 0; car.shake = c.susp < 0.5 && sp > 30 ? (Math.random() - 0.5) * (0.5 - c.susp) * 0.25 : 0; /* a broken car sits crooked and shakes */
   if (c.susp < 0.7 && sp > 40) inp.steer = clamp(inp.steer + c.pull * (0.7 - c.susp) * 0.22, -1, 1); // a bent car pulls to one side
   if (c.fuel <= 0) { inp.thr = 0; inp.nos = false; if (sp < 3) { r.dryT = (r.dryT || 0) + dt; if (r.dryT > 1.5) { r.state = 'out'; r.out = 'fuel'; } } } // out of fuel: out of the race
 }
 // robot drivers come in when the car is worn or the fuel will not last; they move over to the box side and brake into it
 function pitLane(r, mode) { // mode: the player's setting for their own bot; rivals always stop when they need to
+  r.pitNear = 0; /* no nitro only on the way into the box */
   if (mode) r.lane = 0; // the player's bot drives its own line except on the way into the box
-  const tr = r.W.track, c = r.cond; if (!tr.svc || !c || r.state !== 'run' || r.svcT > 0 || mode === 'never') return null;
+  const tr = r.W.track, c = r.cond; if (!tr.svc || !c || r.state !== 'run' || r.svcT > 0 || r.callT || mode === 'never') return null;
   const left = (tr.finishI - r.car.fi) * STEP, need = left / 190 * 0.0052 * (tr.loop ? 1.25 : 1) + 0.05, nosOut = mode && r.nosCap && r.nos < r.nosCap * 0.1 && left > 190 * 50 && (r.nosCap >= 6 || c.fuel < 0.75 || c.tyre < 0.75);
   const lapU = tr.lap ? tr.lap * STEP / 190 * 0.0062 * 1.25 : 0; // fuel for one lap, with a little nitro
   const fuelLow = tr.svc.length > 1 ? c.fuel < lapU * (mode ? 1.3 : 2.2) + 0.03 && left > tr.lap * STEP : c.fuel < need; // a circuit: stop when the next lap is in doubt; a rally stage has one service, so stop if the finish is
-  r.wantPit = fuelLow || c.tyre < 0.28 || c.susp < 0.35 || c.hot || !!nosOut; // the player's bot also stops to refill an empty nitro tank, if there is a long way to go
+  if (tr.raid) { /* a raid day: two refuel stops; the mechanic can drive out anywhere, at a cost in time */
+    const per = RAID_PER / (r.car.spec.tankK || 1), fi = r.car.fi, nx = tr.svc.filter((s, j) => !(r.svcSeen && r.svcSeen[j]) && s.i > fi - 5).map(s => s.i), d1 = ((nx[0] || tr.finishI) - fi) * STEP, d2 = ((nx[1] || tr.finishI) - fi) * STEP;
+    if (c.susp < 0.2 || c.tyre < 0.06 || (c.fuel < d1 * per + 0.01 && c.fuel < 0.25)) { raidCall(r); return null; }
+    r.wantPit = nx.length > 0 && (c.fuel < d2 * per * 1.15 + 0.04 || c.tyre < 0.45 || r.tyre !== condTyre(r.W) || !!nosOut);
+  } else
+  r.wantPit = fuelLow || c.tyre < 0.28 || c.susp < 0.35 || c.hot || !!nosOut || (r.tyre !== condTyre(r.W) && left > (tr.finishI - tr.startI) * STEP * 0.25); /* or the wrong tyres for the weather */ // the player's bot also stops to refill an empty nitro tank, if there is a long way to go
   if (!r.wantPit) return null;
-  const k = tr.svc.findIndex((s, j) => !(r.svcSeen && r.svcSeen[j]) && s.i - r.car.fi > -5 && s.i - r.car.fi < 200);
+  const k = tr.svc.findIndex((s, j) => !(r.svcSeen && r.svcSeen[j]) && s.i + ((s.n || 1) - 1) * 12 - r.car.fi > -5 && s.i - r.car.fi < 200);
   if (k < 0) return null;
-  const s = tr.svc[k]; r.lane = s.side * tr.w[s.i | 0] * 0.6;
+  const s = tr.svc[k]; r.pitNear = 1; r.bayOff = svcBay(r, s); r.lane = s.side * tr.w[s.i | 0] * (s.i + r.bayOff - r.car.fi < 22 ? 0.7 : 0); /* pass the cars already stopped, then pull into your own bay */
   return s;
 }
 const _pp = { x: 0, y: 0, a: 0 };
 function pitBrake(r, s, inp) {
   if (!s) return;
-  const car = r.car, tr = r.W.track, dist = (s.i - car.fi) * STEP;
-  if (dist < 420) { trackPoint(tr, Math.min(car.fi + 7, s.i), s.side * tr.w[s.i | 0] * 0.55, _pp); inp.steer = clamp(angDiff(Math.atan2(_pp.y - car.y, _pp.x - car.x), car.a) * 2.2, -1, 1); } // aim for the box
+  const car = r.car, tr = r.W.track, ti = s.i + (r.bayOff || 0), dist = (ti - car.fi) * STEP;
+  if (dist < 420) { trackPoint(tr, Math.min(car.fi + 7, ti), s.side * tr.w[s.i | 0] * (ti - car.fi < 22 ? 0.7 : 0), _pp); inp.steer = clamp(angDiff(Math.atan2(_pp.y - car.y, _pp.x - car.x), car.a) * 2.2, -1, 1); } // aim for the box
   const v = Math.sqrt(2 * 85 * Math.max(0, dist));
   if (car.speed > v + 4 || dist < 4) { inp.thr = 0; inp.brk = car.speed > 2 ? 1 : 0; inp.hb = false; inp.nos = false; }
 }
 // gaps for the timing tower: the clock when each car passed each stretch of road
-function markGaps(r, t) { const k = r.car.fi / 8 | 0; if (!r.ct) { r.ct = []; r.ck = k; } while (r.ck < k) r.ct[++r.ck] = t; }
-function gapTo(r, lead, t) { if (r.place && lead.place) return r.finishT - lead.finishT; const v = lead.ct && lead.ct[r.car.fi / 8 | 0]; return v == null ? null : t - v; }
+function markGaps(r, t) { const k = r.car.fi / 8 | 0; if (!r.ct) { r.ct = []; r.cs = []; r.ck = k; } while (r.ck < k) { r.ct[++r.ck] = t; r.cs[r.ck] = r.stopT || 0; } }
+function gapTo(r, lead, t) { if (r.place && lead.place) return r.finishT - lead.finishT; const k = r.car.fi / 8 | 0, v = lead.ct && lead.ct[k]; return v == null ? null : t - v - ((lead.stopT || 0) - ((lead.cs && lead.cs[k]) || 0)); } /* time the leader has stood at a stop since it was here comes off the gap at once */
 // ---------- qualifying: one lap alone; the rivals' laps are driven by the robot on the same road ----------
 function qualiLap(W, carId, skill, up) {
   const r = makeRun(W, carId, 0, 'quali', up), inp = { steer: 0, thr: 0, brk: 0, hb: false };
@@ -4422,7 +4719,7 @@ function unblendCar(car) {
     'stages': 'ด่าน', 'medals': 'เหรียญ', 'credits': 'เครดิต', 'This browser is blocking saves': 'เบราว์เซอร์นี้ไม่ยอมให้บันทึก',
     'Championship': 'ชิงแชมป์', 'Bonus ·': 'โบนัส ·', 'Season standings': 'คะแนนรวมฤดูกาล',
     'Finish all three stages of a rally to score points. A top-5 result opens the next country.': 'ขับครบ 3 ด่านของแรลลี่จึงได้คะแนน ติด 5 อันดับแรกเปิดประเทศถัดไป',
-    'Rivals': 'คู่แข่ง', 'Three cars, 3 laps': '3 คัน แข่ง 3 รอบ', 'Laps': 'จำนวนรอบ', 'Bot pit stops': 'บอทแวะซ่อม', 'When the bot drives for you: stop for fuel, tyres, damage, heat or an empty nitro tank': 'ตอนให้บอทขับ แวะเมื่อน้ำมัน ยาง ช่วงล่าง ความร้อน หรือไนโตรเหลือน้อย', 'Smart': 'ตามสภาพรถ', 'Never': 'ไม่แวะ', 'More laps: fuel and tyres run out, so you stop at the pits': 'รอบเยอะ น้ำมันกับยางจะหมด ต้องเข้าพิท', 'Out of fuel': 'น้ำมันหมด', 'The car ran dry. You are out of this race.': 'รถหมดน้ำมัน ออกจากการแข่งขันนี้', 'Try again': 'แข่งใหม่', 'Back': 'กลับ', 'Low fuel': 'น้ำมันใกล้หมด', 'Tyres worn': 'ยางสึกมาก', 'Suspension damaged': 'ช่วงล่างเสียหาย', 'Engine overheating': 'เครื่องร้อนเกิน', 'Service': 'กำลังซ่อม', 'Serviced': 'ซ่อมเสร็จ', 'Service zone ahead: stop in the yellow box': 'จุดซ่อมข้างหน้า จอดในกรอบเหลือง', 'Easy': 'ง่าย', 'Normal': 'ปกติ', 'Hard': 'ยาก', 'Change car or paint': 'เปลี่ยนรถหรือสี', 'Not raced': 'ยังไม่เคยแข่ง', 'Race': 'แข่ง',
+    'Rivals': 'คู่แข่ง', 'Three cars, 3 laps': '3 คัน แข่ง 3 รอบ', 'Laps': 'จำนวนรอบ', 'Car condition': 'สภาพรถ', 'Four gauges under the nitro bar: engine heat, tyres, suspension and fuel.': 'เกจ 4 ตัวใต้แถบไนโตร: ความร้อนเครื่อง ยาง ช่วงล่าง และน้ำมัน', 'Green is fine, yellow is half gone, red and flashing is trouble.': 'เขียวคือปกติ เหลืองคือเหลือครึ่ง แดงกะพริบคือวิกฤต', 'Smoke means the engine is too hot. A car that leans or shakes has broken suspension.': 'มีควันคือเครื่องร้อนเกิน รถเอียงหรือสั่นคือช่วงล่างเสียหาย', 'Out of fuel means out of the race.': 'น้ำมันหมดคือออกจากการแข่ง', 'Service stops': 'จุดซ่อมและจุดเติม', 'Stop inside the yellow box and the crew starts work. Long boxes have four bays.': 'จอดในกรอบเหลือง ช่างจะเริ่มทำงานทันที กรอบยาวมี 4 ช่องจอด', 'A full service takes 18 seconds and fixes everything. A raid refuel stop takes 12 seconds: fuel, tyres and nitro.': 'ซ่อมเต็มใช้ 18 วินาที ซ่อมทุกอย่าง จุดเติมในแรลลี่เรดใช้ 12 วินาที เติมน้ำมัน เปลี่ยนยาง เติมไนโตร', 'The yellow squares on the mini map show where the stops are.': 'สี่เหลี่ยมเหลืองบนมินิแมพคือจุดซ่อมหรือจุดเติม', 'Nitro': 'ไนโตร', 'Use nitro on a straight for a burst of speed.': 'กดไนโตรบนทางตรงเพื่อเร่งความเร็ว', 'Holding it too long overheats the engine, and it loses power until it cools.': 'กดค้างนานเกินไปเครื่องจะร้อนเกิน กำลังตกจนกว่าจะเย็นลง', 'A bigger nitro tank is an upgrade in the garage. A service fills it again.': 'อัปเกรดถังไนโตรได้ที่อู่รถ แวะซ่อมแล้วไนโตรจะเต็มอีกครั้ง', 'Weather and tyres': 'อากาศและยาง', 'Rain, snow or a sandstorm can arrive mid-race. The forecast before the start gives the odds.': 'ฝน หิมะ หรือพายุทรายมาได้ระหว่างแข่ง พยากรณ์ก่อนออกตัวบอกโอกาส', 'Dry tyres are fastest on a dry road. Wet tyres grip in the rain. Snow tyres are for snow and ice.': 'ยางแห้งเร็วสุดบนถนนแห้ง ยางฝนเกาะตอนฝนตก ยางหิมะสำหรับหิมะและน้ำแข็ง', 'The wrong tyres slide more. The crew fits the right ones at a service.': 'ใส่ยางผิดจะลื่นกว่า แวะซ่อมแล้วช่างเปลี่ยนยางให้เหมาะกับอากาศ', 'Seven days in a row. Your times add up.': 'แข่ง 7 วันต่อเนื่อง เวลาทุกวันรวมกัน', 'Two refuel stops a day. If the fuel will not reach the next one, pause and call the mechanic: the further from a stop, the longer it takes.': 'วันละ 2 จุดเติม ถ้าน้ำมันไม่ถึงจุดถัดไป กดหยุดแล้วเรียกช่าง ยิ่งไกลจุดเติมยิ่งเสียเวลา', 'Between days choose a full service, which adds 18 seconds, or keep going with the wear.': 'ระหว่างวันเลือกซ่อมเต็ม (บวก 18 วินาที) หรือไปต่อทั้งสภาพเดิม', 'Progress saves after every day and at each refuel stop.': 'บันทึกทุกครั้งที่จบวัน และทุกครั้งที่ผ่านจุดเติม', 'How to play': 'วิธีเล่น', 'Gauges, service stops, nitro, tyres and the Rally Raid': 'เกจ จุดซ่อม ไนโตร ยาง และแรลลี่เรด', 'Open': 'เปิด', 'Toughness': 'ความทน', 'Fuel tank': 'ถังน้ำมัน', 'Progress saved': 'บันทึกแล้ว', 'Day resumed at the refuel stop': 'เล่นต่อจากจุดเติมที่บันทึกไว้', 'Raids': 'แข่ง', 'Wins': 'ชนะ', 'Podiums': 'โพเดียม', 'Best total': 'เวลารวมดีสุด', 'Best': 'ดีสุด', 'Pit': 'เติม', 'Mech': 'ช่าง', 'Morocco': 'โมร็อกโก', 'Australia': 'ออสเตรเลีย', 'Kenya': 'เคนยา', 'Rally Raid': 'แรลลี่เรด', 'Seven days, seven countries. One long loop a day against three rivals. The times add up.': '7 วัน 7 ประเทศ วันละ 1 สนามวงใหญ่ แข่งกับคู่แข่ง 3 คัน เวลาทุกวันรวมกันเป็นอันดับสุดท้าย', 'Entry fee': 'ค่าสมัคร', 'Prize for the win': 'รางวัลที่ 1', 'Enter the raid': 'สมัครแข่ง', 'Not enough credits': 'เครดิตไม่พอ', 'Choose a raid car': 'เลือกรถสาย Raid', 'Engine upgrades count up to level 3': 'อัปเกรดเครื่องยนต์ใช้ได้ไม่เกินขั้น 3', 'Two refuel stops a day: fuel, tyres and nitro. The mechanic can come out anywhere, but it costs time.': 'วันละ 2 จุดเติม: น้ำมัน ยาง และไนโตร เรียกช่างได้ทุกที่ แต่เสียเวลา', 'Retire': 'ถอนตัว', 'Not raced': 'ยังไม่แข่ง', 'Bivouac': 'ค่ายพัก', 'Full service': 'ซ่อมเต็ม', 'Repairs everything. Adds 18 s to your total': 'ซ่อมทุกอย่าง บวกเวลารวม 18 วินาที', 'Keep going as you are': 'ไปต่อแบบนี้', 'Saves the time, keeps the wear': 'ไม่เสียเวลา แต่สภาพรถเท่าเดิม', 'Day results': 'ผลวันนี้', 'Overall': 'อันดับรวม', 'Day over': 'จบวัน', 'Rally Raid over': 'จบแรลลี่เรด', 'Out of fuel: +10 min': 'น้ำมันหมด: +10 นาที', 'Call the mechanic': 'เรียกช่าง', 'Fuel will not reach the next stop: call the mechanic': 'น้ำมันไม่ถึงจุดเติมถัดไป เรียกช่าง', 'Short cut: +10 s': 'ตัดทาง: +10 วินาที', 'Mechanic on the way': 'ช่างกำลังมา', 'Tap a tyre to start': 'แตะยางเพื่อออกตัว', 'Saudi Arabia': 'ซาอุดีอาระเบีย', 'Mongolia': 'มองโกเลีย', 'Chile': 'ชิลี', 'Kazakhstan': 'คาซัคสถาน', 'Hot desert': 'ทะเลทรายร้อน', 'Rocky desert': 'ทะเลทรายหิน', 'Steppe': 'ทุ่งหญ้าสเตปป์', 'High desert': 'ทะเลทรายที่ราบสูง', 'Outback': 'เอาท์แบ็ก', 'Savanna': 'สะวันนา', 'Snow steppe': 'ทุ่งหิมะ', 'Dunes to the horizon. Keep the momentum and watch the fuel.': 'เนินทรายสุดลูกหูลูกตา รักษาความเร็วและระวังน้ำมัน', 'Rocky piste and soft sand under the mountains.': 'ทางหินและทรายนุ่มใต้เทือกเขา', 'Endless grass, mud after the rain and river crossings.': 'ทุ่งหญ้าไม่สิ้นสุด โคลนหลังฝน และข้ามแม่น้ำ', 'The driest desert on Earth. Start at dusk, finish in the dark on your headlights.': 'ทะเลทรายที่แห้งที่สุดในโลก ออกตัวตอนพลบค่ำ เข้าเส้นชัยตอนมืดด้วยไฟหน้า', 'x-old-atacama': 'ทะเลทรายที่แห้งที่สุดในโลก ถนนแข็งวิ่งเร็ว และข้ามลำน้ำ', 'Red sand ridges and outback dirt.': 'สันทรายแดงและถนนดินเอาท์แบ็ก', 'Herds, rivers and red mud in the rains.': 'ฝูงสัตว์ แม่น้ำ และโคลนแดงหน้าฝน', 'The final day. Packed snow and sheet ice across the steppe.': 'วันสุดท้าย หิมะอัดแน่นและน้ำแข็งทั่วทุ่ง', 'Raid buggy. Fast and light on sand, but a small fuel tank.': 'บักกี้สาย Raid เบาและเร็วบนทราย แต่ถังน้ำมันเล็ก', 'Big raid 4x4. Slower, but tough, with a huge tank.': '4x4 สาย Raid ตัวใหญ่ ช้ากว่าแต่ทนทาน ถังน้ำมันใหญ่', 'Now': 'ตอนนี้', 'Forecast': 'พยากรณ์', 'Rain later': 'ฝนจะตก', 'Snow later': 'หิมะจะตก', 'Sandstorm later': 'พายุทรายจะมา', 'Clearing later': 'ฟ้าจะเปิด', 'No change expected': 'อากาศคงที่', 'Dry tyres': 'ยางแห้ง', 'Wet tyres': 'ยางฝน', 'Snow tyres': 'ยางหิมะ', 'Fastest on a dry road. Slides in the wet': 'เร็วสุดบนถนนแห้ง ลื่นตอนเปียก', 'Grip in the rain. Wear fast when dry': 'เกาะถนนตอนฝนตก สึกเร็วถ้าถนนแห้ง', 'Studs for snow and ice. Slow on tarmac': 'ยางหนามสำหรับหิมะและน้ำแข็ง ช้าบนลาดยาง', 'Recommended': 'แนะนำ', 'Rain is coming': 'ฝนกำลังมา', 'Snow is starting': 'หิมะเริ่มตก', 'Sandstorm ahead': 'พายุทรายกำลังมา', 'Skies clearing': 'ฟ้ากำลังเปิด', 'Wrong tyres: stop at the service': 'ยางไม่เหมาะกับอากาศ แวะจุดซ่อมเพื่อเปลี่ยน', 'Changing weather': 'อากาศเปลี่ยนระหว่างแข่ง', 'Rain, snow or a sandstorm can arrive mid-race, or the sky can clear': 'ฝน หิมะ หรือพายุทรายอาจมาระหว่างแข่ง หรือฟ้าอาจเปิด', 'Bot pit stops': 'บอทแวะซ่อม', 'When the bot drives for you: stop for fuel, tyres, damage, heat or an empty nitro tank': 'ตอนให้บอทขับ แวะเมื่อน้ำมัน ยาง ช่วงล่าง ความร้อน หรือไนโตรเหลือน้อย', 'Smart': 'ตามสภาพรถ', 'Never': 'ไม่แวะ', 'More laps: fuel and tyres run out, so you stop at the pits': 'รอบเยอะ น้ำมันกับยางจะหมด ต้องเข้าพิท', 'Out of fuel': 'น้ำมันหมด', 'The car ran dry. You are out of this race.': 'รถหมดน้ำมัน ออกจากการแข่งขันนี้', 'Try again': 'แข่งใหม่', 'Back': 'กลับ', 'Low fuel': 'น้ำมันใกล้หมด', 'Tyres worn': 'ยางสึกมาก', 'Suspension damaged': 'ช่วงล่างเสียหาย', 'Engine overheating': 'เครื่องร้อนเกิน', 'Service': 'กำลังซ่อม', 'Serviced': 'ซ่อมเสร็จ', 'Service zone ahead: stop in the yellow box': 'จุดซ่อมข้างหน้า จอดในกรอบเหลือง', 'Easy': 'ง่าย', 'Normal': 'ปกติ', 'Hard': 'ยาก', 'Change car or paint': 'เปลี่ยนรถหรือสี', 'Not raced': 'ยังไม่เคยแข่ง', 'Race': 'แข่ง',
     'Long straights and fast sweepers in Italy.': 'อิตาลี ทางตรงยาว โค้งกว้างความเร็วสูง', 'A technical Japanese circuit with S bends.': 'ญี่ปุ่น โค้งตัว S ต้องใช้เทคนิค',
     'A wide, flat-out desert oval in Morocco.': 'โมร็อกโก วงรีกลางทะเลทราย เหยียบยาว', 'Sideways on Australian red dirt.': 'ออสเตรเลีย สไลด์บนดินแดง', 'Night racing under the Icelandic aurora.': 'ไอซ์แลนด์ แข่งกลางคืนใต้แสงเหนือ',
     'Race over': 'จบการแข่ง', 'Best time': 'เวลาดีที่สุด', 'Finishing order': 'ลำดับเข้าเส้นชัย', 'Race again': 'แข่งอีกครั้ง', 'You': 'คุณ',
@@ -4458,7 +4755,8 @@ function unblendCar(car) {
   };
   const R = [
     [/^(\d+ \/ \d+) · (.+)$/, (m, a, b) => a + ' · ' + (T[b] || b)],
-    [/^P(\d+) of 8$/, 'อันดับ $1/8'], [/^(Day|Sunset|Dusk|Night) · ([A-Za-z]+) · (.+)$/, (m, a, b, c) => (T[a] || a) + ' · ' + (T[b] || b) + ' · ' + (T[c] || c)], [/^Three cars, (\d) laps$/, '3 คัน แข่ง $1 รอบ'], [/^Grid P(\d)$/, 'ออกตัวอันดับ $1'], [/^(\d+\.\d)s$/, '$1 วิ'],
+    [/^P(\d+) of 8$/, 'อันดับ $1/8'], [/^(Day|Sunset|Dusk|Night) · ([A-Za-z]+) · (.+)$/, (m, a, b, c) => (T[a] || a) + ' · ' + (T[b] || b) + ' · ' + (T[c] || c)], [/^Day (\d) of 7$/, 'วันที่ $1 จาก 7'], [/^Start day (\d)$/, 'เริ่มวันที่ $1'], [/^Day (\d) · ([\d.]+) km$/, 'วันที่ $1 · $2 กม.'], [/^Day (\d) · (.+)$/, 'วันที่ $1 · $2'], [/^Fuel ([\d.]+) km · next stop ([\d.]+) km$/, 'น้ำมันพออีก $1 กม. · จุดเติม $2 กม.'], [/^Fuel ([\d.]+) km · finish ([\d.]+) km$/, 'น้ำมันพออีก $1 กม. · เส้นชัย $2 กม.'], [/^Last raid: P(\d)$/, 'ครั้งก่อนได้อันดับ $1'], [/^Raid cars only: (.+)$/, 'ใช้ได้เฉพาะรถสาย Raid: $1'], [/^Rally Raid · (.+)$/, (m, a) => 'แรลลี่เรด · ' + (T[a] || a)],
+    [/^Three cars, (\d) laps$/, '3 คัน แข่ง $1 รอบ'], [/^Grid P(\d)$/, 'ออกตัวอันดับ $1'], [/^(\d+\.\d)s$/, '$1 วิ'],
     [/^\/(\d+) stages$/, '/$1 ด่าน'], [/^Lap (\d+) of (\d+)$/, 'รอบ $1/$2'], [/^LAP (\d+\/\d+)$/, 'รอบ $1'], [/^Lap (\d+)$/, 'รอบ $1'], [/^Split (\d+)$/, 'ช่วงที่ $1'],
     [/^Race (\d) of 5$/, 'สนามที่ $1/5'], [/^Cup: race (\d) of 5$/, 'ชิงแชมป์ สนามที่ $1/5'], [/^(\d+) pts$/, '$1 แต้ม'], [/^(.+) · (\d+) laps$/, '$1 · $2 รอบ'],
     [/^([\d,]+) credits( · ([\d,]+) short)?$/, (m, a, b, c) => a + ' เครดิต' + (c ? ' · ขาดอีก ' + c : '')], [/^Finish top (\d+) in (.+)$/, 'ต้องติด $1 อันดับแรกที่ $2'], [/^Top (\d+) in (.+)$/, 'ติด $1 อันดับแรกที่ $2'],
@@ -4536,12 +4834,13 @@ function loadStage(stageId, carId, paint, opts) {
         if (mi < W.models.length) return setTimeout(bakeSome, 0);
         // free the previous world
         if (G.W && G.W !== W) for (const ch of G.W.chunks.values()) ch.cv.width = 0;
-        G.W = W; G.run = makeRun(W, carId, paint, opts.mode);
+        planWeather(W, !opts.attract && opts.mode !== 'quali' && Save.d.set.wxChange !== 0); /* before the rivals pick their tyres */
+        G.W = W; G.run = makeRun(W, carId, paint, opts.mode, stage.raid ? raidUp(carId) : undefined);
         G.attract = !!opts.attract;
         G.finished = 0; G.rivals = opts.attract || opts.mode === 'quali' ? [] : makeRivals(W, G.run, DIFF[Save.d.set.diff == null ? 1 : Save.d.set.diff], opts.grid);
         G.run.nosCap = G.run.nos = opts.attract ? 0 : nitroCap(carId);
         P.n = 0; debris.length = 0; G.acc = 0;
-        initWeather(stage.weather);
+        initWeather(WXS.kind); G.run.tyre = tyreAdvice(W);
         updateCam(G.run, 0.016, true);
         // ground around the start
         const car = G.run.car; let k = 0; const list = [];
@@ -4575,12 +4874,13 @@ function stepGame(dt) {
   while (G.acc >= DT) {
     G.acc -= DT;
     for (const c of [car0].concat(G.rivals.map(r => r.car))) { c._px = c.x; c._py = c.y; c._pa = c.a; }
-    if (G.attract || G.auto) { const pit = G.attract ? null : pitLane(run, Save.d.set.botPit || 'smart'); botDrive(run, G.auto || 0.8, inp); inp.nos = !G.attract && !run.wantPit && botNitro(run); pitBrake(run, pit, inp); } else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
-    if (!G.attract) condStep(run, inp);
+    if (G.attract || G.auto) { const pit = G.attract ? null : pitLane(run, Save.d.set.botPit || 'smart'), wait = !G.attract && pitExit(run, [run].concat(G.rivals)); botDrive(run, G.auto || 0.8, inp); if (wait) { inp.thr = 0; inp.brk = 1; } inp.nos = !G.attract && !run.pitNear && botNitro(run); pitBrake(run, pit, inp); } else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
+    if (!G.attract) { stepWeather(run, DT); condStep(run, inp); }
     if (G.attract && run.state === 'count') run.count = Math.min(run.count, 0.5);
     // pushing against something and going nowhere for three seconds: back on the road
     run.jam = !G.auto && run.state === 'run' && inp.thr > 0 && run.car.speed < 12 ? (run.jam || 0) + 1 : 0;
     if (run.jam > 360) { resetCar(run, 0); run.jam = 0; FX.msg('Back on the road'); }
+    if (run.W.track.raid && !G.attract && run.state === 'run') (run.W.track.svc || []).forEach((s, j) => { const _ck = run._ck || (run._ck = {}); if (!_ck[j] && run.car.fi > s.i + (s.n || 1) * 12 + 10) { _ck[j] = 1; raidSnap(run, G); FX.msg('Progress saved'); } });
     const was = run.state;
     boostCar(run, inp, G.rivals.length ? [run].concat(G.rivals) : null); if (run.boosting && !run._wb) Audio2.whoosh(); run._wb = run.boosting;
     stepRun(run, inp, FX);
