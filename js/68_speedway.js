@@ -3,6 +3,14 @@
 const Speedway = (() => {
   const W = 18, G0 = 9.8, N_CARS = 16, HALF = 2.4;
   const PRIZE = { 5: [6000, 3600, 2400, 1500, 900, 600, 400, 300], 10: [13000, 8000, 5200, 3200, 2000, 1300, 900, 600], 20: [30000, 18000, 12000, 7500, 4500, 3000, 2000, 1500] };
+  const UPS = [
+    { id: 'e', en: 'Engine', th: 'เครื่องยนต์', den: 'A little more top speed', dth: 'ความเร็วปลายเพิ่มขึ้นเล็กน้อย' },
+    { id: 'a', en: 'Aero', th: 'แอโร', den: 'The slipstream carries you for longer when you pull out', dth: 'แรงส่งจากลมดูดค้างนานขึ้นตอนเบี่ยงออกแซง' },
+    { id: 's', en: 'Suspension', th: 'ช่วงล่าง', den: 'Drifts up the banking less, and the tyres last longer', dth: 'ไหลขึ้นหากำแพงน้อยลง และยางทนขึ้น' },
+    { id: 'p', en: 'Pit crew', th: 'ทีมพิต', den: 'Shorter pit stops', dth: 'จอดพิตสั้นลง' },
+  ], UP_COST = [3000, 7000, 15000];
+  const ups = () => { const b = Save.d.speedway || (Save.d.speedway = {}); return b.up || (b.up = {}); };
+  function buyUp(id) { const u = ups(), n = u[id] || 0; if (n >= 3 || Save.d.credits < UP_COST[n]) return 0; Save.d.credits -= UP_COST[n]; u[id] = n + 1; Save.store(); return UP_COST[n]; }
   const T = (en, th) => ((Save.d.set.lang || DEFAULT_LANG) === 'th' ? th : en);
   const cl = (x, a, b) => (x < a ? a : x > b ? b : x);
 
@@ -40,15 +48,17 @@ const Speedway = (() => {
   // ----- cars -----
   const COL = [[255, 90, 31], [73, 184, 216], [232, 196, 58], [236, 236, 236], [200, 52, 60], [70, 110, 210], [70, 170, 90], [160, 80, 180], [240, 140, 40], [40, 48, 62], [120, 200, 60], [230, 110, 160], [150, 110, 70], [30, 150, 150], [180, 190, 205], [120, 30, 40]];
   const NAMES = ['You', 'Moretti', 'Virtanen', 'Sato', 'Walker', 'Dupont', 'Silva', 'Okafor', 'Larsen', 'Novak', 'Hayes', 'Chaiwat', 'Romero', 'Fischer', 'Boone', 'Tanaka'];
-  function newRace(laps) {
+  function newRace(laps, up) {
+    const speeds = []; for (let i = 0; i < N_CARS - 1; i++) speeds.push(PACE.lo + (PACE.hi - PACE.lo) * i / (N_CARS - 2)); speeds.sort(() => Math.random() - 0.5); /* some rivals are quick, some are slow */
     const cars = [], easy = Save.d.set.ease === 'easy', order = []; for (let i = 1; i < N_CARS; i++) order.push(i);
     for (let i = order.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
     order.splice(11, 0, 0); /* you start twelfth */
     order.forEach((id, g) => { cars[id] = { id, name: NAMES[id], col: COL[id], s: -20 - (g >> 1) * 10 - (g & 1) * 4, u: g & 1 ? 11 : 5, v: 45, du: 0, st: 0, fuel: 1, tyre: 0, dmg: 0, pit: 0, req: false, box: 0, stops: 0, spin: 0, yaw: 0, draft: 0,
-      lane: g & 1 ? 11 : 5, think: 1 + Math.random() * 3, pace: id ? 0.988 + Math.random() * 0.024 - (easy ? 0.02 : 0) : 1.006, fin: 0, at: 0.13 + Math.random() * 0.12 }; });
+      lane: g & 1 ? 11 : 5, think: 1 + Math.random() * 3, pace: id ? speeds[id - 1] - (easy ? 0.014 : 0) : PACE.me, up: id ? NONE : Object.assign({ e: 0, a: 0, s: 0, p: 0 }, up || ups()), fin: 0, at: 0.13 + Math.random() * 0.12 }; });
     return { laps, cars, me: cars[0], t: 0, bot: false, state: 'count', cd: 3, over: 0, lapT: 0, bestLap: 0, last: 0, pos: 12 };
   }
-  const BOT = { pace: 1.022, think: 2 }; /* your robot looks for a gap more often than the rivals do */
+  const BOT = { pace: 1.018, think: 2 }; /* your robot looks for a gap more often than the rivals do */
+  const NONE = { e: 0, a: 0, s: 0, p: 0 }, PACE = { lo: 0.976, hi: 1.024, me: 1.004 };
   const LANES = [2.5, 6.5, 10.5, 14.5];
   const gapTo = (a, b) => b.s - a.s; /* race distance; lapped cars are handled with the wrap below */
   const near = (a, b) => { let g = mod(b.s - a.s); if (g > TR.L / 2) g -= TR.L; return g; };
@@ -82,11 +92,11 @@ const Speedway = (() => {
   function stepCar(r, c, inp, dt) {
     const s = mod(c.s), b = bankAt(s), k0 = at(TR.k, s), off = Math.max(c.u, 0) * Math.cos(b), k = k0 / (1 + off * k0);
     const need = c.v * c.v * k, have = gripA(c, b), slip = Math.max(0, need - have);
-    c.push = 1.1 * Math.min(1, need / 30) + slip * 0.42; /* the bend carries the car up the hill, a little always and a lot past the grip */
+    c.push = (1.1 * Math.min(1, need / 30) + slip * 0.42) * (1 - 0.12 * c.up.s); /* the bend carries the car up the hill, a little always and a lot past the grip */
     c.slip = slip;
     let best = 0; for (const q of r.cars) { if (q === c || q.pit > 1) continue; const g = near(c, q), d = Math.abs(q.u - c.u); if (g > 4 && g < 42 && d < 2.5) best = Math.max(best, (1 - g / 48) * (1 - d / 5)); }
-    c.draft += (best - c.draft) * Math.min(1, dt * 2.5);
-    let top = (85 + 5.5 * c.draft - 9 * c.dmg - 2.5 * c.tyre) * (c.id || !r.bot ? c.pace : BOT.pace), st = inp.st, brk = inp.brk;
+    c.draft += best > c.draft ? (best - c.draft) * Math.min(1, dt * 2.5) : -Math.min(c.draft - best, dt / (2.6 + 0.6 * c.up.a)); /* the run it gave you lasts a few seconds after you pull out */
+    let top = (85 + 5.5 * c.draft - 9 * c.dmg - 2.5 * c.tyre) * (c.id || !r.bot ? c.pace : BOT.pace) * (1 + 0.003 * c.up.e), st = inp.st, brk = inp.brk;
     if (c.u < 0 && c.pit < 2) top = Math.min(top, 72);
     if (c.fuel <= 0) { top = 30; if (!c.pit) c.req = true; }
     if (c.fin) top = 55;
@@ -95,14 +105,15 @@ const Speedway = (() => {
     if (c.pit) {
       const lane = c.pit === 4 && c.s > c.boxS + 40 ? (c.s % TR.L > TR.pitOut - TR.L - 40 && c.s % TR.L < 400 ? 3 : -7) : c.boxS - c.s < 25 && c.pit === 2 ? -10 : -7;
       top = 32; st = cl((lane - c.u) * 0.5, -1, 1); brk = c.v > 33 ? 1 : 0;
-      if (c.pit === 2) { const d = c.boxS - c.s; if (c.v * c.v / 46 > d) brk = 1; if (d < 1 || (d < 6 && c.v < 2)) { c.pit = 3; c.box = 6 + c.dmg * 3; c.v = 0; } }
-      else if (c.pit === 3) { c.v = 0; c.box -= dt; c.fuel = Math.min(1, c.fuel + dt / 5); if (c.box <= 0) { c.fuel = 1; c.tyre = 0; c.dmg = 0; c.stops++; c.pit = 4; } c.st = 0; return; }
+      if (c.pit === 2) { const d = c.boxS - c.s; if (c.v * c.v / 46 > d) brk = 1; if (d < 1 || (d < 6 && c.v < 2)) { c.pit = 3; c.box = 6 - 0.7 * c.up.p + c.dmg * 3; c.v = 0; } }
+      else if (c.pit === 3) { c.v = 0; c.box -= dt; c.fuel = Math.min(1, c.fuel + dt / 3.5); if (c.box <= 0) { c.fuel = 1; c.tyre = 0; c.dmg = 0; c.stops++; c.pit = 4; } c.st = 0; return; }
       else if (c.s >= c.boxS && mod(c.s) > TR.pitOut - TR.L && mod(c.s) < TR.front) { c.pit = 0; c.lane = 4; c.think = 3; }
     }
     if (c.spin > 0) { c.spin -= dt; c.v = Math.max(18, c.v - 26 * dt); c.yaw += 5 * dt * c.sd; st = 0; }
     else c.yaw += (Math.atan2(c.du, Math.max(c.v, 12)) * 1.5 + c.st * 0.05 - c.yaw) * Math.min(1, dt * 7);
+    c.kst = st; c.brk = brk;
     c.st += (st - c.st) * Math.min(1, dt * 7);
-    const acc = brk ? -26 : inp.lift && !c.pit ? -4 : cl((top - c.v) * (c.v > top ? 0.5 : 0.16), -14, 9.5);
+    const acc = brk ? -26 : inp.lift && !c.pit ? -4 : cl((top - c.v) * (c.v > top ? 0.5 : 0.16) + (c.v < top - 0.3 && c.v > 50 ? 2.4 * c.draft : 0), -14, 9.5);
     c.v = Math.max(0, c.v + (acc - Math.abs(c.st) * 0.9 - slip * 0.25) * dt);
     c.du += (c.st * 9.5 * cl(c.v / 25, 0, 1) + c.push - c.du) * Math.min(1, dt * 6);
     c.u += c.du * dt;
@@ -110,7 +121,7 @@ const Speedway = (() => {
     const lo = c.pit ? -11 : -4; if (c.u < lo) { c.u = lo; c.du = Math.max(0, c.du); }
     c.wall = Math.max(0, (c.wall || 0) - dt);
     const d = c.v * dt / (1 + off * k0); c.s += d;
-    if (!c.fin) { c.fuel = Math.max(0, c.fuel - d / TR.L / 8.5 * (1 - 0.1 * c.draft)); c.tyre = Math.min(1, c.tyre + d / TR.L / 11 * (1 + slip * 0.05)); }
+    if (!c.fin) { c.fuel = Math.max(0, c.fuel - d / TR.L / 8.5 * (1 - 0.1 * c.draft)); c.tyre = Math.min(1, c.tyre + d / TR.L / 11 * (1 + slip * 0.05) * (1 - 0.08 * c.up.s)); }
   }
   function touchCars(r) {
     const cs = r.cars;
@@ -207,15 +218,16 @@ const Speedway = (() => {
   }
 
   // ----- the screen: buttons, dials, menus, sound -----
-  let root = null, R = null, raf = 0, last = 0, acc = 0, paused = false, speed = 1, laps = 20, au = null, onExit = null, msg = '', msgT = 0; const key = {}, held = {};
+  let root = null, R = null, raf = 0, last = 0, acc = 0, paused = false, speed = 1, laps = 20, au = null, opt = {}, owe = 0, wait = 0, msg = '', msgT = 0; const key = {}, held = {};
   const $q = (s) => root.querySelector(s);
   const CSS = '#sw{position:fixed;inset:0;z-index:60;background:#0c0e14;color:#fff;font-family:Archivo,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#sw canvas.v{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}' +
     '#sw .top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#sw .bx{background:rgba(12,14,20,.74);border-radius:4px;padding:6px 10px;font-size:12px;line-height:1.35}#sw .bx b{font-size:24px;font-variant-numeric:tabular-nums}' +
     '#sw .bars{margin-top:6px;width:128px}#sw .swb{display:flex;align-items:center;gap:6px;font-size:11px}#sw .swb i{flex:1;height:6px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}#sw .swb i u{display:block;height:100%;background:#45d483}#sw .swb span{width:46px}' +
-    '#sw button{font:inherit;color:#fff;background:rgba(12,14,20,.72);border:2px solid rgba(255,255,255,.35);border-radius:8px;cursor:pointer;min-height:44px}#sw button:focus-visible{outline:3px solid #ffd23f}#sw button.on{background:#ff5a1f;border-color:#ff5a1f;color:#14100c}#sw .sm{font-size:13px;font-weight:700;padding:0 12px;pointer-events:auto}' +
+    '#sw button{font:inherit;color:#fff;background:rgba(12,14,20,.72);border:2px solid rgba(255,255,255,.35);border-radius:8px;cursor:pointer;min-height:44px}#sw button:focus-visible{outline:3px solid #ffd23f}#sw button.on{background:#ff5a1f;border-color:#ff5a1f;color:#14100c}#sw .pad button.lit{background:linear-gradient(to top,#ff5a1f var(--f,100%),rgba(12,14,20,.72) var(--f,100%));border-color:#fff}#sw .sm{font-size:13px;font-weight:700;padding:0 12px;pointer-events:auto}' +
     '#sw .pad{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:10px}#sw .pad.l{left:14px}#sw .pad.r{right:14px}#sw .pad button{width:74px;height:74px;font-size:26px;font-weight:800}#sw .pad.r button{font-size:14px}' +
     '#sw .side{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 106px);display:flex;flex-direction:column;gap:8px;align-items:stretch}#sw .msg{position:absolute;left:0;right:0;top:27%;text-align:center;font-weight:800;font-size:28px;text-shadow:0 2px 0 #000,0 0 10px #000;pointer-events:none}' +
     '#sw.inmenu .top,#sw.inmenu .side,#sw.inmenu .pad,#sw.inmenu .msg{visibility:hidden}#sw .menu{position:absolute;inset:0;background:rgba(8,10,16,.8);overflow:auto;touch-action:pan-y;display:flex}#sw .in{margin:auto;width:min(440px,100%);padding:24px 18px;box-sizing:border-box}#sw h2{font-size:38px;line-height:1.05;margin:0 0 8px}#sw p{margin:0 0 12px;line-height:1.5;color:#d3d7e0}#sw .row{display:flex;gap:8px;margin:0 0 12px}#sw .row button{flex:1;font-weight:700;padding:8px 4px}#sw .row small{display:block;font-weight:400;font-size:12px}#sw .go{width:100%;background:#ff5a1f;border-color:#ff5a1f;color:#14100c;font-weight:800;font-size:19px;margin-bottom:10px}#sw .wide{width:100%;margin-bottom:10px;font-weight:700}' +
+    '#sw .up{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.14);padding:10px 0}#sw .up small{display:block;color:#d3d7e0;font-size:13px;line-height:1.4}#sw .up button{min-width:84px;font-weight:700}#sw button:disabled{opacity:.45;cursor:default}#sw .up+.go{margin-top:16px}' +
     '#sw table{width:100%;border-collapse:collapse;margin:0 0 14px;font-variant-numeric:tabular-nums}#sw td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.14);font-size:14px}#sw td:last-child{text-align:right}#sw tr.me td{background:#ff5a1f;color:#14100c;font-weight:700}';
   const clock = (t) => (t / 60 | 0) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(2);
   const num = (n) => Math.round(n).toLocaleString('en-US');
@@ -234,13 +246,18 @@ const Speedway = (() => {
     const best = Save.d.speedway || {}, mins = { 5: 5, 10: 9, 20: 18 };
     menu('<h2>Dustline 500</h2><p>' + T('Sixteen cars on a banked oval. Sit in the slipstream of the car ahead, wait, then swing out and pass. The low line is shorter; the wall is at the top.', 'รถ 16 คันบนสนามวงรีโค้งเอียง เกาะท้ายคันหน้าให้ลมดูด แล้วค่อยเบี่ยงออกแซง ไลน์ล่างสั้นกว่า ส่วนด้านบนสุดคือกำแพง') + '</p>' +
       '<div class="row">' + [5, 10, 20].map(n => '<button data-l="' + n + '" class="' + (n === laps ? 'on' : '') + '">' + n + ' ' + T('laps', 'รอบ') + '<small>~' + mins[n] + ' ' + T('min', 'นาที') + (best[n] ? ' · ' + T('best P', 'ดีสุดที่ ') + best[n] : '') + '</small></button>').join('') + '</div>' +
-      '<p>' + T('First prize', 'รางวัลที่ 1') + ' <b>' + num(PRIZE[laps][0] * (Save.d.set.ease === 'easy' ? 0.8 : 1)) + '</b> ' + T('credits, down to eighth place.', 'เครดิต มีรางวัลถึงอันดับ 8') + ' ' + (laps === 5 ? T('No pit stop needed.', 'ไม่ต้องเข้าพิต') : laps === 10 ? T('Fuel for one stop.', 'ต้องเข้าพิตราว 1 ครั้ง') : T('Fuel for two stops.', 'ต้องเข้าพิตราว 2 ครั้ง')) + ' ' + T('Everyone drives the same car here, so garage upgrades do not count.', 'ทุกคนใช้รถแบบเดียวกัน อัปเกรดจากโรงรถไม่มีผลในโหมดนี้') + '</p>' +
-      '<button class="go" data-x="start">' + T('Start race', 'เริ่มแข่ง') + '</button><button class="wide" data-x="exit">' + T('Back', 'กลับ') + '</button>');
+      '<p>' + T('First prize', 'รางวัลที่ 1') + ' <b>' + num(pay(laps, 1)) + '</b> ' + T('credits; every place pays something.', 'เครดิต ทุกอันดับได้เงิน') + ' ' + (laps === 5 ? T('No pit stop needed.', 'ไม่ต้องเข้าพิต') : laps === 10 ? T('Fuel for one stop.', 'ต้องเข้าพิตราว 1 ครั้ง') : T('Fuel for two stops.', 'ต้องเข้าพิตราว 2 ครั้ง')) + ' ' + T('This car has its own upgrades; the garage ones do not count here.', 'รถคันนี้มีอัปเกรดของตัวเอง อัปเกรดจากอู่ไม่มีผลที่นี่') + '</p>' +
+      '<button class="go" data-x="start">' + T('Start race', 'เริ่มแข่ง') + '</button><button class="wide" data-x="shop">' + T('Upgrade car', 'อัปเกรดรถ') + ' · ' + num(Save.d.credits) + ' ' + T('cr', 'เครดิต') + '</button><button class="wide" data-x="exit">' + T('Back', 'กลับ') + '</button>');
   }
-  function start(botOn) { R = newRace(laps); R.bot = !!botOn; speed = 1; paused = false; acc = 0; cam.u = R.me.u; unmenu(); for (const k in key) key[k] = 0; for (const k in held) held[k] = 0; if (Save.d.set.vol > 0) sound(true); say(T('Hold ◀ to stay low in the turns', 'กด ◀ ค้างในโค้งเพื่อเกาะไลน์ล่าง'), 4); btns(); }
+  function shop() {
+    const u = ups();
+    menu('<h2>' + T('Upgrade car', 'อัปเกรดรถ') + '</h2><p>' + T('Credits', 'เครดิต') + ' <b>' + num(Save.d.credits) + '</b></p>' + UPS.map(q => { const n = u[q.id] || 0, max = n >= 3, c = UP_COST[n];
+      return '<div class="up"><div><b>' + T(q.en, q.th) + ' ' + n + '/3</b><small>' + T(q.den, q.dth) + '</small></div><button data-u="' + q.id + '"' + (max || Save.d.credits < c ? ' disabled' : '') + '>' + (max ? T('Full', 'เต็ม') : num(c)) + '</button></div>'; }).join('') + '<button class="go" data-x="first">' + T('Done', 'เสร็จ') + '</button>');
+  }
+  function start(botOn) { R = newRace(laps); R.bot = !!botOn; speed = opt.auto ? opt.auto : 1; owe = 0; wait = 0; paused = false; acc = 0; cam.u = R.me.u; unmenu(); for (const k in key) key[k] = 0; for (const k in held) held[k] = 0; if (Save.d.set.vol > 0) sound(true); say(T('Hold ◀ to stay low in the turns', 'กด ◀ ค้างในโค้งเพื่อเกาะไลน์ล่าง'), 4); btns(); }
   function results() {
-    const o = standing(R), p = o.indexOf(R.me) + 1, pr = Math.round((PRIZE[R.laps][p - 1] || 0) * (Save.d.set.ease === 'easy' ? 0.8 : 1)), lead = o[0];
-    if (!R.paid) { R.paid = 1; Save.d.credits += pr; const b = Save.d.speedway || (Save.d.speedway = {}); if (!b[R.laps] || p < b[R.laps]) b[R.laps] = p; Save.store(); }
+    const o = standing(R), p = o.indexOf(R.me) + 1, pr = pay(R.laps, p), lead = o[0];
+    if (!R.paid) { R.paid = 1; Save.d.credits += pr; const b = Save.d.speedway || (Save.d.speedway = {}); if (!b[R.laps] || p < b[R.laps]) b[R.laps] = p; Save.store(); if (R.bot && opt.done) opt.done(p, pr, R); wait = 5; }
     const line = (c, i) => '<tr class="' + (c.id ? '' : 'me') + '"><td>' + (i + 1) + '</td><td>' + (c.id ? c.name : T('You', 'คุณ')) + '</td><td>' + (i === 0 ? (c.fin ? clock(c.fin) : '') : c.fin && lead.fin ? '+' + (c.fin - lead.fin).toFixed(2) : lead.s - c.s > TR.L ? '-' + ((lead.s - c.s) / TR.L | 0) + ' ' + T('lap', 'รอบ') : T('running', 'ยังวิ่งอยู่')) + '</td></tr>';
     menu('<h2>' + (p === 1 ? T('You win!', 'คุณชนะ!') : T('Finished P', 'เข้าเส้นชัยที่ ') + p) + '</h2><p>' + T('Prize', 'เงินรางวัล') + ' <b>' + num(pr) + '</b> ' + T('credits', 'เครดิต') + (R.bestLap ? ' · ' + T('best lap', 'รอบเร็วสุด') + ' ' + clock(R.bestLap) : '') + '</p><table>' + o.map((c, i) => (i < 8 || !c.id ? line(c, i) : '')).join('') + '</table>' +
       '<button class="go" data-x="again">' + T('Race again', 'แข่งอีกครั้ง') + '</button><button class="wide" data-x="menu">' + T('Change laps', 'เปลี่ยนจำนวนรอบ') + '</button><button class="wide" data-x="exit">' + T('Main menu', 'เมนูหลัก') + '</button>');
@@ -248,12 +265,12 @@ const Speedway = (() => {
   }
   function pause() { if (!R || R.state === 'done' || paused) return; paused = true; if (au) au.g.gain.value = 0; menu('<h2>' + T('Paused', 'พักเกม') + '</h2><button class="go" data-x="resume">' + T('Continue', 'เล่นต่อ') + '</button><button class="wide" data-x="again">' + T('Restart', 'เริ่มใหม่') + '</button><button class="wide" data-x="exit">' + T('Quit race', 'ออกจากการแข่ง') + '</button>'); }
   function resume() { paused = false; unmenu(); }
-  function btns() { if (!R) return; $q('[data-x=bot]').classList.toggle('on', R.bot); $q('[data-x=pit]').classList.toggle('on', R.me.req || R.me.pit > 0); const s = $q('[data-x=spd]'); s.hidden = !R.bot; s.textContent = '×' + speed; }
-  const togBot = () => { if (!R) return; R.bot = !R.bot; if (!R.bot) speed = 1; else { R.me.lane = R.me.u; R.me.think = 1; } say(R.bot ? T('Bot is driving', 'บอทขับให้') : T('You are driving', 'คุณขับเอง'), 1.5); btns(); };
+  function btns() { if (!R) return; $q('[data-x=bot]').classList.toggle('on', R.bot); $q('[data-x=pit]').classList.toggle('on', R.me.req || R.me.pit > 0); const s = $q('[data-x=spd]'); s.hidden = !R.bot; s.textContent = speed === 99 ? T('Skip', 'ข้าม') : '×' + speed; }
+  const togBot = () => { if (!R) return; R.bot = !R.bot; if (!R.bot) noAuto(); if (!R.bot) speed = 1; else { R.me.lane = R.me.u; R.me.think = 1; } say(R.bot ? T('Bot is driving', 'บอทขับให้') : T('You are driving', 'คุณขับเอง'), 1.5); btns(); };
   const togPit = () => { if (!R || R.me.pit) return; R.me.req = !R.me.req; say(R.me.req ? T('Pitting this lap', 'จะเข้าพิตรอบนี้') : T('Staying out', 'ไม่เข้าพิต'), 1.6); btns(); };
   function doit(x) {
-    if (x === 'start') start(); else if (x === 'again') start(R && R.bot); else if (x === 'menu') { R = null; first(); demo(); } else if (x === 'resume') resume(); else if (x === 'pause') pause(); else if (x === 'bot') togBot(); else if (x === 'pit') togPit();
-    else if (x === 'spd') { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; btns(); } else if (x === 'exit') close();
+    if (x === 'start') start(); else if (x === 'again') start(R && R.bot); else if (x === 'menu') { noAuto(); R = null; first(); demo(); } else if (x === 'shop') shop(); else if (x === 'first') first(); else if (x === 'resume') resume(); else if (x === 'pause') pause(); else if (x === 'bot') togBot(); else if (x === 'pit') togPit();
+    else if (x === 'spd') { speed = speed === 1 ? 2 : speed === 2 ? 4 : speed === 4 ? 99 : 1; if (opt.auto) opt.speed(speed); btns(); } else if (x === 'exit') close();
   }
   let D = null; function demo() { D = newRace(99); D.state = 'run'; D.bot = true; cam.u = D.me.u; } /* the race that runs behind the menu */
   function hud() {
@@ -271,16 +288,23 @@ const Speedway = (() => {
   let mI = null, mB = null; const mp = (x, z) => [38 + (x - mB.x) * mB.k, 38 - (z - mB.z) * mB.k];
   function mapImg() { if (mI) return mI; let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let i = 0; i < TR.n; i++) { a = Math.min(a, TR.x[i]); b = Math.max(b, TR.x[i]); c = Math.min(c, TR.z[i]); d = Math.max(d, TR.z[i]); } mB = { x: (a + b) / 2, z: (c + d) / 2, k: 66 / Math.max(b - a, d - c) };
     mI = document.createElement('canvas'); mI.width = mI.height = 76; const x = mI.getContext('2d'); x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i <= TR.n; i += 3) { const p = mp(TR.x[i % TR.n], TR.z[i % TR.n]); if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); } x.closePath(); x.stroke(); return mI; }
-  const INP = { st: 0, brk: 0 };
+  const INP = { st: 0, brk: 0 }, lit = { l: 0, r: 0, b: 0 };
+  const pay = (n, p) => Math.round((PRIZE[n][p - 1] || n * 50) * (Save.d.set.ease === 'easy' ? 0.8 : 1)); /* everyone who finishes gets something */
+  function lights(dt) { // while the bot drives: light the buttons it is pressing
+    const m = R.me, on = R.bot && !m.fin && R.state === 'run' && Save.d.set.botKeys !== 0, st = m.kst || 0, v = { l: st < -0.1 ? -st : 0, r: st > 0.1 ? st : 0, b: m.brk ? 1 : 0 };
+    if (v.l) lit.r = 0; if (v.r) lit.l = 0;
+    for (const k in v) { const e = $q('[data-h=' + k + ']'); if (on && v[k]) { lit[k] = 0.15; e.style.setProperty('--f', Math.round(cl(v[k], 0.2, 1) * 100) + '%'); } else lit[k] -= dt; e.classList.toggle('lit', !!on && lit[k] > 0); }
+  }
   function frame(now) {
-    raf = requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now; const r = R || D; if (!r) return;
+    raf = requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now; if (opt.auto) { opt.keep(dt); if (R && R.state === 'done' && (wait -= dt) <= 0) { close(); return; } } const r = R || D; if (!r) return;
     if (!paused && r.state !== 'done') {
-      INP.st = (key.r || held.r ? 1 : 0) - (key.l || held.l ? 1 : 0); INP.brk = key.b || held.b ? 1 : 0; r.me.brk = INP.brk && !r.bot;
-      acc += dt * speed; let n = 0; while (acc > 1 / 60 && n++ < 28) { step(r, INP, 1 / 60); acc -= 1 / 60; if (r.state === 'done') break; } if (n >= 28) acc = 0; msgT -= dt;
+      INP.st = (key.r || held.r ? 1 : 0) - (key.l || held.l ? 1 : 0); INP.brk = key.b || held.b ? 1 : 0;
+      acc += dt * (speed === 99 ? 1 : speed); let n = 0; while (acc > 1 / 60 && n++ < 28) { step(r, INP, 1 / 60); acc -= 1 / 60; if (r.state === 'done') break; } if (n >= 28) acc = 0;
+      if (R && r.bot && (speed === 99 || owe > 0)) { const t0 = performance.now(); while (performance.now() - t0 < 14 && r.state !== 'done' && (speed === 99 || owe > 0)) { step(r, INP, 1 / 60); owe -= 1 / 60; } } /* skipping ahead */ msgT -= dt;
       if (r.newLap && R) { r.newLap = 0; const l = r.laps - Math.floor(r.me.s / TR.L); if (l === 1) say(T('Last lap', 'รอบสุดท้าย'), 2.5); else if (l > 0) say(T('Lap time ', 'เวลารอบ ') + r.last.toFixed(2), 1.8); }
       if (r.state === 'done' && R) results();
     }
-    render(r, dt); if (R && R.state !== 'done') hud();
+    render(r, dt); if (R && R.state !== 'done') { hud(); lights(dt); }
     if (au && !paused) { const m = r.me, f = 55 + m.v * 2.3; au.a.frequency.value = f; au.b.frequency.value = f * 0.5; au.g.gain.value = Save.d.set.vol * (0.05 + (r.bump || 0) * 0.05); }
   }
   const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'b', KeyS: 'b', Space: 'b' };
@@ -289,25 +313,26 @@ const Speedway = (() => {
     e.stopImmediatePropagation(); if (k) { key[k] = dn ? 1 : 0; e.preventDefault(); return; }
     if (!dn || e.repeat || !R) return; if (e.code === 'KeyB') togBot(); else if (e.code === 'KeyP') togPit(); else if (e.code === 'Escape') { if (paused) resume(); else pause(); }
   }
-  const onHide = () => { if (document.hidden) pause(); }, onSize = () => size(), onBlur = () => { for (const k in key) key[k] = 0; for (const k in held) held[k] = 0; };
-  function open(exit) {
-    if (root) return; onExit = exit; Speedway.on = true; root = document.createElement('div'); root.id = 'sw';
+  const onHide = () => { if (document.hidden) { if (opt.auto) { if (au) au.g.gain.value = 0; } else pause(); } }, onSize = () => size(), onBlur = () => { for (const k in key) key[k] = 0; for (const k in held) held[k] = 0; };
+  const noAuto = () => { if (opt.auto) { opt.auto = 0; opt.stop(); } }; /* taking over ends the autopilot */
+  function open(o) { // o: exit(), and for the autopilot auto (its speed), laps, speed(n), stop(), keep(dt), done(place, prize, race)
+    if (root) return; opt = o || {}; Speedway.on = true; root = document.createElement('div'); root.id = 'sw';
     root.innerHTML = '<style>' + CSS + '</style><canvas class="v"></canvas><div class="top"><div><div class="bx lap"></div><div class="bx bars">' + [['b1', T('Fuel', 'น้ำมัน')], ['b2', T('Tyres', 'ยาง')], ['b3', T('Body', 'ตัวถัง')], ['b4', T('Draft', 'ลมดูด')]].map(a => '<div class="swb ' + a[0] + '"><span>' + a[1] + '</span><i><u></u></i></div>').join('') + '</div></div><canvas class="map bx" width="76" height="76" style="padding:0"></canvas><div style="text-align:right"><div class="bx spd"></div><button class="sm" data-x="pause" aria-label="Pause" style="margin-top:6px">II</button></div></div><div class="msg" role="status"></div>' +
       '<div class="side"><button class="sm" data-x="spd" hidden>×1</button><button class="sm" data-x="bot">BOT</button><button class="sm" data-x="pit">PIT</button></div><div class="pad l"><button data-h="l" aria-label="Left">◀</button><button data-h="r" aria-label="Right">▶</button></div><div class="pad r"><button data-h="b">' + T('BRAKE', 'เบรก') + '</button></div>';
     document.body.appendChild(root); cv = $q('canvas.v'); cx = cv.getContext('2d'); size();
-    root.addEventListener('click', (e) => { const l = e.target.closest('[data-l]'), x = e.target.closest('[data-x]'); if (l) { laps = +l.dataset.l; first(); } else if (x) { x.blur(); doit(x.dataset.x); } });
+    root.addEventListener('click', (e) => { const l = e.target.closest('[data-l]'), x = e.target.closest('[data-x]'); const u = e.target.closest('[data-u]'); if (u) { if (buyUp(u.dataset.u)) shop(); } else if (l) { laps = +l.dataset.l; first(); } else if (x) { x.blur(); doit(x.dataset.x); } });
     root.querySelectorAll('[data-h]').forEach(b => { const k = b.dataset.h; b.addEventListener('pointerdown', (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } held[k] = 1; b.classList.add('on'); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { held[k] = 0; b.classList.remove('on'); }); });
     root.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', onKey, true); window.addEventListener('keyup', onKey, true); window.addEventListener('resize', onSize); window.addEventListener('blur', onBlur); document.addEventListener('visibilitychange', onHide);
-    R = null; paused = false; speed = 1; demo(); first(); last = performance.now(); raf = requestAnimationFrame(frame);
+    R = null; paused = false; speed = 1; demo(); if (opt.auto) { const keep = laps; laps = opt.laps; start(true); laps = keep; } else first(); last = performance.now(); raf = requestAnimationFrame(frame);
   }
   function close() {
     cancelAnimationFrame(raf); sound(false); window.removeEventListener('keydown', onKey, true); window.removeEventListener('keyup', onKey, true); window.removeEventListener('resize', onSize); window.removeEventListener('blur', onBlur); document.removeEventListener('visibilitychange', onHide);
-    root.remove(); root = null; R = D = null; Speedway.on = false; if (onExit) onExit();
+    root.remove(); root = null; R = D = null; Speedway.on = false; const f = opt.exit; opt = {}; if (f) f();
   }
-  function sim(n, player) { // a whole race with no picture, for testing
-    const r = newRace(n); r.state = 'run'; r.bot = !player; const inp = { st: 0, brk: 0 }; let i = 0, w = 0; for (; r.state !== 'done' && i < 60 * 3600; i++) { if (player) player(r, inp); step(r, inp, 1 / 60); if (r.me.wall > 0) w++; }
+  function sim(n, player, up) { // a whole race with no picture, for testing
+    const r = newRace(n, up || NONE); r.state = 'run'; r.bot = !player; const inp = { st: 0, brk: 0 }; let i = 0, w = 0; for (; r.state !== 'done' && i < 60 * 3600; i++) { if (player) player(r, inp); step(r, inp, 1 / 60); if (r.me.wall > 0) w++; }
     return { r, t: r.t, pos: standing(r).indexOf(r.me) + 1, best: r.bestLap, stops: r.cars.map(c => c.stops), dmg: r.cars.map(c => +c.dmg.toFixed(2)), wall: w / 60 };
   }
-  return { on: false, open, close, sim, TR, BOT, get race() { return R; }, PRIZE };
+  return { on: false, open, close, sim, TR, BOT, PACE, UPS, UP_COST, ups, buyUp, skip: (s) => { owe += s; }, get race() { return R; }, PRIZE };
 })();
