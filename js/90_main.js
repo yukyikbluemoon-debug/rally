@@ -50,7 +50,7 @@ function loadStage(stageId, carId, paint, opts) {
         if (G.W && G.W !== W) for (const ch of G.W.chunks.values()) ch.cv.width = 0;
         planWeather(W, !opts.attract && opts.mode !== 'quali' && Save.d.set.wxChange !== 0); /* before the rivals pick their tyres */
         G.W = W; G.run = makeRun(W, carId, paint, opts.mode, stage.raid ? raidUp(carId) : undefined); G.run.easy = Save.d.set.ease === 'easy'; G.vsc = 0; G.vscN = 0;
-        { const zk = stage.gp && !opts.attract ? 1.3 : 1; if (V.zoomK !== zk) { V.zoomK = zk; window.dispatchEvent(new Event('resize')); } } /* pull the camera back for the big circuits */
+        { const zk = stage.gp && !opts.attract ? 1.15 : 1; if (V.zoomK !== zk) { V.zoomK = zk; window.dispatchEvent(new Event('resize')); } } /* pull the camera back for the big circuits */
         if (stage.gp) { G.run.plan = gpPlan(LAPS); G.run.cmp = G.run.plan.start; G.run.used = { [G.run.cmp]: 1 }; }
         G.attract = !!opts.attract;
         G.finished = 0; G.rivals = opts.attract || opts.mode === 'quali' ? [] : makeRivals(W, G.run, DIFF[Save.d.set.diff == null ? 1 : Save.d.set.diff], opts.grid);

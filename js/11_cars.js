@@ -80,9 +80,9 @@ CARS.push( /* two raid cars: a light buggy with a small tank, and a big, tough 4
     paints: [{ body: 0xe9e2cf, acc: 0xd9483b, acc2: 0x1d2f6f, style: 'side' }, { body: 0x23262e, acc: 0xf6c42d, style: 'band' }, { body: 0xd9702c, acc: 0xf0ede4, style: 'split' }] });
 ['custom', 'custom2', 'custom3'].forEach(id => CARS.push({ id, paints: [{ body: 0, acc: 0 }] })); /* three workshop slots for cars you build yourself: filled in from your designs by applyCustom */
 /* the spec sheet: top speed (km/h), power (hp) and weight (kg) after the real cars each one is modelled on.
-   The world is drawn small, so speeds on screen are SPD_SHOW times the speed the car really covers ground at;
+   The world is drawn small, so speeds on screen are SPD_SHOW (1.5) times the speed the car really covers ground at;
    top speed and pull come from these numbers, so a faster car on the sheet is faster on the road. */
-const SPD_SHOW = 2;
+const SPD_SHOW = 1.5;
 const CAR_SPEC = { pikku: [175, 90, 900], tuk: [150, 45, 420], volpe: [220, 150, 1000], bushman: [180, 200, 2050], tundra: [190, 300, 2350], hopper: [170, 220, 850], kestrel: [230, 300, 1250], sabre: [250, 480, 900], falco: [330, 700, 1600], formula: [350, 1000, 770], viper: [165, 200, 900], atlas: [170, 360, 2000] };
 for (const c of CARS) { const s = CAR_SPEC[c.id]; if (!s) continue; c.vmax = s[0]; c.hp0 = s[1]; c.kg0 = s[2]; c.top = s[0] / SPD_SHOW / 129.1; c.power = 1.5 * Math.pow(s[1] / s[2], 0.25); c.vol0 = carVol(c); }
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);

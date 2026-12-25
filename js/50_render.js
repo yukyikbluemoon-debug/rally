@@ -439,9 +439,10 @@ function renderFrame(G, dt) {
   for (let k = 0; k < _flash.length; k += 2) { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.fillRect(_flash[k] - 1, _flash[k + 1] - 1, 3, 3); ctx.globalAlpha = 0.5; ctx.fillRect(_flash[k] - 4, _flash[k + 1], 9, 1); ctx.fillRect(_flash[k], _flash[k + 1] - 4, 1, 9); ctx.globalAlpha = 1; } /* camera flashes */
   if (!G.attract) for (const r of [run].concat(rivals)) if (r.svcT > 0) drawCrew(ctx, r);
   drawWeather(ctx, dt, G.time, car);
-  if ((car.bv || 0) > 0.05 && !G.attract) { /* speed lines rush in from the edges toward your car */
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; const n = 32, R = Math.hypot(W, H) * 0.55;
-    for (let k = 0; k < n; k++) { const a = Math.random() * TAU, r0 = R * (0.45 + Math.random() * 0.5), l = (30 + Math.random() * 60) * car.bv; ctx.globalAlpha = (0.3 + 0.4 * Math.random()) * car.bv;
+  const sl = Math.max(car.bv || 0, car.spec ? clamp((car.speed / (269 * car.spec.top) - 0.7) / 0.3, 0, 1) * 0.35 : 0); /* faint lines near top speed, full ones under nitro */
+  if (sl > 0.05 && !G.attract) { /* speed lines rush in from the edges toward your car */
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; const n = Math.round(32 * Math.min(1, sl * 1.6)), R = Math.hypot(W, H) * 0.55;
+    for (let k = 0; k < n; k++) { const a = Math.random() * TAU, r0 = R * (0.45 + Math.random() * 0.5), l = (30 + Math.random() * 60) * sl; ctx.globalAlpha = (0.3 + 0.4 * Math.random()) * sl;
       ctx.beginPath(); ctx.moveTo(csx + Math.cos(a) * r0, csy + Math.sin(a) * r0); ctx.lineTo(csx + Math.cos(a) * (r0 - l), csy + Math.sin(a) * (r0 - l)); ctx.stroke(); }
     ctx.restore();
   }
