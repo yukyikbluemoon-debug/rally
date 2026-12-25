@@ -315,7 +315,7 @@ CIRCUITS.forEach((c, i) => {
 // ---------- Rally Raid: seven long loops in seven countries, one a day against three rivals; the times add up ----------
 const RAID_CARS = ['hopper', 'tundra', 'bushman', 'viper', 'atlas'];
 Object.assign(CAR_BY_ID.hopper, { tankK: 0.85, tough: 0.9 }); Object.assign(CAR_BY_ID.tundra, { tankK: 1.15, tough: 1.25 }); Object.assign(CAR_BY_ID.bushman, { tankK: 1.1, tough: 1.2 });
-const RAID_FEE = 3000, RAID_PRIZE = [20000, 12000, 7000, 3000], RAID_ENGINE = 3, RAID_LAP = 42000, RAID_DNF = 600; /* one loop is about seven rally stages long */
+const RAID_FEE = 3000, RAID_PRIZE = [20000, 12000, 7000, 3000], RAID_ENGINE = 3, RAID_LAP = 30000, RAID_DNF = 600; /* one loop is about five rally stages long: raid cars are capped near 170 km/h, as at the Dakar */
 const RAID_FUEL = 0.42, RAID_PER = 0.0052 * RAID_FUEL / 190; /* raid tanks are big: fuel used per unit of road */
 const RAID = [
   { id: 'r1', name: 'Rub al Khali', cname: 'Saudi Arabia', flag: 'sa', base: 'ma', surf: 'sand', width: 70, tod: 'day', weather: 'clear', clim: 'sand', climName: 'Hot desert', lapK: 1.0, seed: 11,
