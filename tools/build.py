@@ -9,7 +9,13 @@ is dropped here, because the joined script is already strict as a whole.
 import os, re, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(root, 'dist', 'Dustline Rally.html')
-html = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+page = os.path.join(root, 'index.html')
+html = open(page, encoding='utf-8').read()
+# stamp the version on every file name, so a browser never mixes old files with new ones
+ver = re.search(r"VERSION = '([^']+)'", open(os.path.join(root, 'js/65_career.js'), encoding='utf-8').read()).group(1)
+html = re.sub(r'((?:src|href)="(?:js|css)/[^"?]+)(?:\?v=[^"]*)?"', lambda m: m.group(1) + '?v=' + ver + '"', html)
+open(page, 'w', encoding='utf-8').write(html)
+html = re.sub(r'\?v=[^"]*"', '"', html)
 read = lambda p: open(os.path.join(root, p), encoding='utf-8').read()
 link = '<link rel="stylesheet" href="css/style.css">'
 assert html.count(link) == 1
