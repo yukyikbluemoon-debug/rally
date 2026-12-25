@@ -575,7 +575,7 @@ const UI = (() => {
     G.auto = 1; Save.d.seen.help = 1;
     const R = Save.d.raid;
     if (Save.d.credits < 15000 && (AP.oval || 0) < 3) { AP.oval = (AP.oval || 0) + 1; apOval(); return; } /* short of money: the oval pays best. Three at most, then something else. A raid or cup under way is saved and waits */
-    AP.oval = 0;
+    AP.oval = 0; apOvalUp(15000); /* the dear last steps are bought when there is plenty */
     if (R && !R.done && R.day > 0 && !R.mid && RAID_CARS.includes(Save.d.car)) { const c = R.cond, fix = c && (c.susp < 0.6 || c.tyre < 0.5) ? 1 : 0; BotLog.add(fix ? 'ให้ช่างซ่อมก่อนเริ่มวันใหม่: ยางหรือช่วงล่างสึกมาก' : 'ไม่ซ่อม ออกวันใหม่เลย: รถยังดีอยู่', fix ? 'Repairing before the next day: tyres or suspension are badly worn' : 'No repair: the car is still fine'); act('rnext', fix); return; }
     if (R && !R.done) { if (apShop('raid')) { apSay('raid'); act('raidgo'); return; } }
     for (const k of ['cup', 'gp']) { const c = Save.d[k]; if (c && !c.done && c.i > 0) { apShop('circ'); apSay('circ', CUPS[k][c.i]); act('cup', k); return; } }
@@ -587,9 +587,12 @@ const UI = (() => {
     if (k === 7) { apShop('circ'); BotLog.add('เลือกแข่ง Grand Prix ' + CUPS.gp[0].name + ' (ใช้รถ Formula)', 'Next: Grand Prix ' + CUPS.gp[0].name + ' (Formula cars)'); act('cup', 'gp'); return; }
     apShop('rally'); apSay('rally', nextStage()); act('drive', nextStage().id);
   }
-  function apOval() { /* earn money in the Dustline 500 */
+  function apOvalUp(keep) { /* one step on the Dustline 500 car, the least upgraded part first */
     const u = Speedway.ups(), q = ['a', 'e', 's', 'p'].map((id, i) => [id, (u[id] || 0) * 10 + i]).filter(x => (u[x[0]] || 0) < 3).sort((a, b) => a[1] - b[1])[0], price = q && Speedway.UP_COST[u[q[0]] || 0];
-    if (q && Save.d.credits - price >= 1500 && Speedway.buyUp(q[0])) { const g = Speedway.UPS.find(x => x.id === q[0]); BotLog.add('อัป' + g.th + ' รถ Dustline 500 เป็นขั้น ' + u[q[0]] + '/3 (−' + price + ' เครดิต)', 'Upgraded ' + g.en.toLowerCase() + ' on the Dustline 500 car to ' + u[q[0]] + '/3 (−' + price + ' cr)'); }
+    if (q && Save.d.credits - price >= keep && Speedway.buyUp(q[0])) { const g = Speedway.UPS.find(x => x.id === q[0]); BotLog.add('อัป' + g.th + ' รถ Dustline 500 เป็นขั้น ' + u[q[0]] + '/3 (−' + price + ' เครดิต)', 'Upgraded ' + g.en.toLowerCase() + ' on the Dustline 500 car to ' + u[q[0]] + '/3 (−' + price + ' cr)'); }
+  }
+  function apOval() { /* earn money in the Dustline 500 */
+    apOvalUp(1500);
     BotLog.add('เงินเหลือน้อย ไปหาเงินที่ Dustline 500 (10 รอบ)', 'Short of money: racing the Dustline 500 (10 laps)');
     Audio2.suspend(true);
     Speedway.open({ auto: AP.speed, laps: 10, speed: (n) => { AP.speed = n; apBtn(); }, stop: () => apSet(false),
