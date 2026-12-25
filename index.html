@@ -4329,8 +4329,14 @@ const UI = (() => {
   const AP = { on: false, t: 0, cam: 0, camT: 0, snap: null, speed: 1, cam0: null };
   const AP_SPEEDS = [1, 2, 4, 99];
   function apBtn() { const b = $('ap-btn'), sp = $('ap-spd'); b.classList.toggle('on', AP.on); b.setAttribute('aria-pressed', AP.on ? 'true' : 'false'); b.querySelector('span').textContent = AP.on ? 'Auto on' : 'Auto'; sp.hidden = !AP.on; sp.textContent = AP.speed === 99 ? 'Skip' : AP.speed + '×'; }
+  let apLock = null;
+  function apWake(on) { /* keep the screen on while autopilot runs, where the browser allows it */
+    try { if (on && !apLock && navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(l => { apLock = l; l.addEventListener('release', () => { if (apLock === l) apLock = null; }); if (!AP.on) { l.release().catch(() => {}); } }).catch(() => {});
+      else if (!on && apLock) { const l = apLock; apLock = null; l.release().catch(() => {}); } } catch (e) { /* not offered here */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && AP.on) apWake(true); }); /* the lock lapses when you switch away */
   function apSet(on) {
-    if (on === AP.on) return; AP.on = on;
+    if (on === AP.on) return; AP.on = on; apWake(on);
     if (on) {
       AP.t = 0.8; AP.camT = 6; AP.cam0 = set().cam; Save.d.seen.help = 1; G.apWatch = !set().apKeep; AP.snap = set().apKeep ? null : JSON.stringify(Save.d);
       if (G.W && !G.attract) G.auto = 1; toast('Autopilot on');
