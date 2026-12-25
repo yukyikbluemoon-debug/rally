@@ -1,5 +1,5 @@
 'use strict';
-// Speedway 500: a banked oval seen from behind the car. It has its own screen, camera, physics and loop; it shares only the credits and settings.
+// Dustline 500: a banked oval seen from behind the car. It has its own screen, camera, physics and loop; it shares only the credits and settings.
 const Speedway = (() => {
   const W = 18, G0 = 9.8, N_CARS = 16, HALF = 2.4;
   const PRIZE = { 5: [6000, 3600, 2400, 1500, 900, 600, 400, 300], 10: [13000, 8000, 5200, 3200, 2000, 1300, 900, 600], 20: [30000, 18000, 12000, 7500, 4500, 3000, 2000, 1500] };
@@ -232,7 +232,7 @@ const Speedway = (() => {
   const unmenu = () => { const m = $q('.menu'); if (m) m.remove(); root.classList.remove('inmenu'); };
   function first() {
     const best = Save.d.speedway || {}, mins = { 5: 5, 10: 9, 20: 18 };
-    menu('<h2>Speedway 500</h2><p>' + T('Sixteen cars on a banked oval. Sit in the slipstream of the car ahead, wait, then swing out and pass. The low line is shorter; the wall is at the top.', 'รถ 16 คันบนสนามวงรีโค้งเอียง เกาะท้ายคันหน้าให้ลมดูด แล้วค่อยเบี่ยงออกแซง ไลน์ล่างสั้นกว่า ส่วนด้านบนสุดคือกำแพง') + '</p>' +
+    menu('<h2>Dustline 500</h2><p>' + T('Sixteen cars on a banked oval. Sit in the slipstream of the car ahead, wait, then swing out and pass. The low line is shorter; the wall is at the top.', 'รถ 16 คันบนสนามวงรีโค้งเอียง เกาะท้ายคันหน้าให้ลมดูด แล้วค่อยเบี่ยงออกแซง ไลน์ล่างสั้นกว่า ส่วนด้านบนสุดคือกำแพง') + '</p>' +
       '<div class="row">' + [5, 10, 20].map(n => '<button data-l="' + n + '" class="' + (n === laps ? 'on' : '') + '">' + n + ' ' + T('laps', 'รอบ') + '<small>~' + mins[n] + ' ' + T('min', 'นาที') + (best[n] ? ' · ' + T('best P', 'ดีสุดที่ ') + best[n] : '') + '</small></button>').join('') + '</div>' +
       '<p>' + T('First prize', 'รางวัลที่ 1') + ' <b>' + num(PRIZE[laps][0] * (Save.d.set.ease === 'easy' ? 0.8 : 1)) + '</b> ' + T('credits, down to eighth place.', 'เครดิต มีรางวัลถึงอันดับ 8') + ' ' + (laps === 5 ? T('No pit stop needed.', 'ไม่ต้องเข้าพิต') : laps === 10 ? T('Fuel for one stop.', 'ต้องเข้าพิตราว 1 ครั้ง') : T('Fuel for two stops.', 'ต้องเข้าพิตราว 2 ครั้ง')) + ' ' + T('Everyone drives the same car here, so garage upgrades do not count.', 'ทุกคนใช้รถแบบเดียวกัน อัปเกรดจากโรงรถไม่มีผลในโหมดนี้') + '</p>' +
       '<button class="go" data-x="start">' + T('Start race', 'เริ่มแข่ง') + '</button><button class="wide" data-x="exit">' + T('Back', 'กลับ') + '</button>');
