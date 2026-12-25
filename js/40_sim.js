@@ -323,7 +323,7 @@ function botDrive(run, skill, out) {
   out.steer = clamp(err * BOTP.gain / (1 + lag * 6), -1, 1);
   // speed plan
   let allow = 1e9;
-  const B = 135 * (sp.brake || 1), i0 = Math.floor(car.fi);
+  const bk0 = sp.brakeK || 1, B = 135 * (bk0 + ((sp.brake || 1) - bk0) * (BOTP.bup == null ? 0.3 : BOTP.bup)), i0 = Math.floor(car.fi); /* leaning on all of an upgraded brake ran the driver wide */
   const wet = WXS.wet, tyT = tyreGrip(run.tyre, 0, SURFS[0]);
   for (let j = 0; j < 150; j++) {
     const i = i0 + j; if (i >= tr.n - 1) break;
