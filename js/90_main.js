@@ -119,6 +119,7 @@ function stepGame(dt) {
 
 function frame(now) {
   requestAnimationFrame(frame);
+  if (Speedway.on) { G.last = now; return; } // the oval has its own loop
   if (G.film) return; // the trailer tool draws each picture itself (test/film.js)
   const dt = Math.min(0.1, (now - G.last) / 1000 || 0.016); G.last = now;
   G.fps += (1 / Math.max(dt, 0.001) - G.fps) * 0.05;

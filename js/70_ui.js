@@ -146,7 +146,7 @@ const UI = (() => {
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Dustline</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">LEGENDS</span></div>' +
         '<p>Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops, drift contests and twelve cars, plus the ones you build. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
-        '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="raid">Rally Raid</button><button class="btn sm" data-a="driftlist">Drift</button><button class="btn sm" data-a="missions">Missions</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || DEFAULT_LANG) === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
+        '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="raid">Rally Raid</button><button class="btn sm" data-a="driftlist">Drift</button><button class="btn sm" data-a="speedway">Speedway 500</button><button class="btn sm" data-a="missions">Missions</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || DEFAULT_LANG) === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
         '<div class="ver"><span>v' + VERSION + '</span> · <span>A family remix of Dustline Rally</span></div><div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
     },
     driftlist() {
@@ -380,6 +380,7 @@ const UI = (() => {
       case 'circuits': Audio2.click(); show('circuits'); break;
       case 'missions': Audio2.click(); show('missions'); break;
       case 'driftlist': Audio2.click(); show('driftlist'); break;
+      case 'speedway': Audio2.click(); if (AP.on) apSet(false); Audio2.suspend(true); Speedway.open(() => { Audio2.suspend(false); show('title'); }); break;
       case 'drift': Audio2.click(); G.cup = false; startStage(v, 'drift'); break;
       case 'lang': Audio2.click(); set().lang = (set().lang || DEFAULT_LANG) === 'th' ? 'en' : 'th'; Save.store(); window.thaiRefresh(); show('title'); break;
       case 'cup': {
