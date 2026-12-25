@@ -118,7 +118,11 @@ function stepRivals(G, fx) {
 // a robot-driven car that has stopped getting anywhere (knocked into the scenery) is put back on the road
 function unstick(r) {
   if (r.state !== 'run' || r.svcT > 0 || (r.tickS = (r.tickS || 0) + 1) < 360) return;
-  if (r.car.fi - r.lastFi < 8) resetCar(r, 0);
+  if (r.car.fi - r.lastFi < 8) {
+    r.jams = Math.abs(r.car.fi - (r.jamFi == null ? -1e9 : r.jamFi)) < 60 ? (r.jams || 1) + 1 : 1; r.jamFi = r.car.fi;
+    resetCar(r, 0);
+    if (r.jams >= 3) { placeCar(r.W, r.car, Math.min(r.jamFi + 25, r.W.track.finishI - 5)); r.jams = 0; } /* the same spot three times over: set down beyond it */
+  }
   r.lastFi = r.car.fi; r.tickS = 0;
 }
 // ---------- the tow and nitro: close behind another car the air is easier; nitro is a shove that lasts as long as the tank ----------

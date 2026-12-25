@@ -100,7 +100,8 @@ function stepGame(dt) {
     const was = run.state;
     boostCar(run, inp, G.rivals.length ? [run].concat(G.rivals) : null); if (run.boosting && !run._wb) Audio2.whoosh(); run._wb = run.boosting;
     stepRun(run, inp, FX);
-    if (G.rivals.length) { if (was === 'run' && run.state === 'done') run.place = run.place || ++G.finished; if (G.auto) unstick(run); stepRivals(G, FX); for (const r of [run].concat(G.rivals)) markGaps(r, run.t); }
+    if (G.rivals.length) { if (was === 'run' && run.state === 'done') run.place = run.place || ++G.finished; stepRivals(G, FX); for (const r of [run].concat(G.rivals)) markGaps(r, run.t); }
+    if (G.auto && !G.attract) unstick(run); // alone on the track too: qualifying, rally stages, drift
     // bot mode: if the robot stays wedged for 3 seconds, put it back on the road
     if (G.auto && !G.attract && run.state === 'run' && !(run.svcT > 0) && run.car.speed < 4) { run.botStuck = (run.botStuck || 0) + 1; if (run.botStuck > 360) { resetCar(run, 0); run.botStuck = 0; } } else run.botStuck = 0;
     if (G.attract && run.state === 'done' && run.doneT > 2.5) { G.run = makeRun(G.W, run.car.spec.id, 0); debris.length = 0; return; }
