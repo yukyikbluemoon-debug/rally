@@ -270,6 +270,7 @@ function renderChunk(W, cx, cy) {
           if (wet && !deck) { // ford
             col = mixCol(col, th.water[2], 0.62); if (((wx + wy * 2) % 9) === 0 && (hp & 1)) col = 0xeaf4f8;
           }
+          if (kerbs && key === 'tarmac') { const au = Math.abs(u); if (au > half - 3.4 && au < half - 1.4) col = 0xecebe4; } /* the white lines along both edges of a circuit */
           // painted lines
           const dfS = q.fi - startI, dfF = q.fi - finishI;
           if (tr.loop && dfS > -50 && dfS < 0) for (let rw = 0; rw < (gp ? 4 : 2); rw++) { const g = dfS + 9 + rw * 9; if (g < -3.2 || g > 4.2) continue; /* the grid boxes */

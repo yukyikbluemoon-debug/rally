@@ -65,4 +65,4 @@ python3 tools/build.py        # writes dist/Dustline Rally.html
 
 ## Car numbers
 
-Each car's spec sheet (top speed, horsepower, weight) follows a real car of its kind: `CAR_SPEC` in `js/11_cars.js`. The world is drawn small, so the speedometer and the spec sheet show `SPD_SHOW` (1.5) times the speed the car covers ground at in the game. Top speed and pull are worked out from the sheet, so a car that is faster on paper is faster on the road.
+Each car's spec sheet (top speed, horsepower, weight) follows a real car of its kind: `CAR_SPEC` in `js/11_cars.js`. The speedometer shows the speed the car really covers ground at (a car is about 4 m long; 7.5 game pixels make a metre), so the dial and the picture agree. Top speed and pull are worked out from the sheet; braking comes from `CAR_BRAKE`.

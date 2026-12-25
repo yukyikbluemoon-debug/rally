@@ -61,7 +61,7 @@ function updateCam(run, dt, snap) {
     // the car sits on the side of the screen it is coming from, so most of the picture is road ahead
     const f = clamp(car.speed / 140, 0, 1) * (car.vf < 0 ? 0 : 1), phi = -Math.PI / 2 - cam.ang, cs = Math.cos(phi), sn = Math.sin(phi);
     const ux = Math.cos(va), uy = Math.sin(va), dsx = cs * ux - sn * uy, dsy = sn * ux + cs * uy; // travel direction on screen
-    const zk = V.zoomK > 1 ? 1.4 : 1, u = dsx * f * V.W * 0.09 * zk, v = ((V.ay - V.H / 2) + dsy * f * V.H * 0.08 * zk) / SQ; // close to the middle, a little toward where it came from
+    const zk = (V.zoomK > 1 ? 1.4 : 1) * (1 + 0.6 * clamp((car.speed - 300) / 400, 0, 1)), u = dsx * f * V.W * 0.09 * zk, /* look further ahead when very fast */ v = ((V.ay - V.H / 2) + dsy * f * V.H * 0.08 * zk) / SQ; // close to the middle, a little toward where it came from
     tx = cs * u + sn * v; ty = -sn * u + cs * v;
   } else { const la = (V.portrait ? 0.16 : 0.24) * (V.zoomK > 1 ? 1.35 : 1); tx = car.vx * la; ty = car.vy * la; }
   const bv = car.bv || 0; tx *= 1 + 0.6 * bv; ty *= 1 + 0.6 * bv; if (bv > 0.5) cam.shake = Math.max(cam.shake, 0.16 + (G.run && G.run.kick > 0 ? 0.22 : 0)); /* nitro: the camera runs ahead and trembles */
@@ -323,6 +323,15 @@ function renderFrame(G, dt) {
     if (!ch) { if (budget > 0) { budget--; ch = getChunk(world, cx, cy, true); } else continue; }
     ch.used = V.frame;
     ctx.drawImage(ch.cv, ch.x0, ch.y0);
+  }
+  if (run && !G.attract) { /* at speed the ground streaks past: a few faint copies of it, each a little further along */
+    const car = run.car, fr = clamp((car.speed / (269 * car.spec.top) - 0.5) / 0.5, 0, 1);
+    if (fr > 0.02 && car.speed > 120) {
+      const t = 1 / 60, dx = scrX(car.x - car.vx * t, car.y - car.vy * t) - scrX(car.x, car.y), dy = scrY(car.x - car.vx * t, car.y - car.vy * t) - scrY(car.x, car.y);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      for (let k = 1; k <= 2; k++) { ctx.globalAlpha = 0.22 * fr / k; ctx.drawImage(V.cv, -dx * k, -dy * k); }
+      ctx.globalAlpha = 1; ctx.setTransform(cam.a, cam.b, cam.c, cam.d, cam.e, cam.f);
+    }
   }
   if (MK.w !== world) { MK.w = world; MK.n = 0; MK.i = 0; }
   if (run) { drawRoadWeather(ctx, world, run.car, G.time); drawMarks(ctx, G.time); }

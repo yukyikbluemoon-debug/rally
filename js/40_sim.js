@@ -20,10 +20,10 @@ function upGain(carId) { return UP_GAIN * upCount(carId) / (UPGRADES.length * UP
 function halfUp(carId) { const u = carUp(carId), h = {}; for (const g of UPGRADES) h[g.id] = (u[g.id] || 0) / 2; return h; }
 function tunedSpec(carId, up) {
   const base = CAR_BY_ID[carId], u = up || carUp(carId), sp = Object.create(base), f = (k) => (u[k] || 0) / UP_MAX;
-  sp.power = base.power * (1 + 0.15 * f('e')); sp.top = base.top * (1 + 0.07 * f('e'));
+  sp.power = base.power * (1 + 0.15 * f('e')); if (base.pwkg) sp.pwkg = base.pwkg * (1 + 0.15 * f('e')); sp.top = base.top * (1 + 0.07 * f('e'));
   sp.grip = base.grip * (1 + 0.15 * f('t'));
   sp.loose = Math.min(1.1, base.loose * (1 + 0.15 * f('s'))); sp.bumpK = 1 - 0.4 * f('s');
-  sp.brake = 1 + 0.25 * f('b');
+  sp.brake = (base.brakeK || 1) * (1 + 0.25 * f('b'));
   sp.lv = { e: f('e'), t: f('t'), s: f('s') }; // upgrades also slow the wear
   return sp;
 }
@@ -79,7 +79,7 @@ function stepCar(run, car, inp, dt, fx) {
     if (car.thr > 0 && run.state !== 'count') {
       const r = vf / maxV;
       // like a real engine: full shove off the line, then the push falls away as speed builds and the air takes the rest, so the last quarter of the speed takes most of the time
-      vf += (vf < 0 ? 150 : 150 * Math.min(1, 62 / Math.max(vf, 1)) * Math.max(0, 1 - r * r)) * sp.power * (car.powK || 1) * trac * car.thr * dt;
+      vf += (vf < 0 ? 150 * sp.power : (sp.pwkg ? Math.min(110, 40 * sp.pwkg / Math.max(vf, 1)) * Math.max(0, 1 - r * r * r) : 150 * Math.min(1, 62 / Math.max(vf, 1)) * sp.power * Math.max(0, 1 - r * r))) * (car.powK || 1) * trac * car.thr * dt; /* engine power over weight; the pull falls away as the speed rises and the air pushes back */
     }
     if (car.brk > 0) {
       // the brakes bite over a fifth of a second, then slow the car at a rate the surface allows
@@ -309,7 +309,7 @@ function botDrive(run, skill, out) {
   out.steer = clamp(err * BOTP.gain / (1 + lag * 6), -1, 1);
   // speed plan
   let allow = 1e9;
-  const B = 135, i0 = Math.floor(car.fi);
+  const B = 135 * (sp.brake || 1), i0 = Math.floor(car.fi);
   const wet = WXS.wet, tyT = tyreGrip(run.tyre, 0, SURFS[0]);
   for (let j = 0; j < 150; j++) {
     const i = i0 + j; if (i >= tr.n - 1) break;
