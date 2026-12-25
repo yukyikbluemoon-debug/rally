@@ -534,7 +534,7 @@ const UI = (() => {
   function apSet(on) {
     if (on === AP.on) return; AP.on = on; apWake(on, true);
     if (on) {
-      AP.t = 0.8; AP.camT = 6; AP.cam0 = set().cam; Save.d.seen.help = 1; G.apWatch = !set().apKeep; AP.snap = set().apKeep ? null : JSON.stringify(Save.d);
+      AP.t = 0.8; AP.oval = 0; AP.camT = 6; AP.cam0 = set().cam; Save.d.seen.help = 1; G.apWatch = !set().apKeep; AP.snap = set().apKeep ? null : JSON.stringify(Save.d);
       if (G.W && !G.attract) G.auto = 1; toast('Autopilot on');
     } else {
       G.auto = 0; AP.speed = 1; if (AP.cam0) set().cam = AP.cam0; G.apWatch = false;
@@ -574,10 +574,11 @@ const UI = (() => {
   function apNext() { /* rallies, then a cup, then the raid; anything already under way is finished first */
     G.auto = 1; Save.d.seen.help = 1;
     const R = Save.d.raid;
+    if (Save.d.credits < 15000 && (AP.oval || 0) < 3) { AP.oval = (AP.oval || 0) + 1; apOval(); return; } /* short of money: the oval pays best. Three at most, then something else. A raid or cup under way is saved and waits */
+    AP.oval = 0;
+    if (R && !R.done && R.day > 0 && !R.mid && RAID_CARS.includes(Save.d.car)) { const c = R.cond, fix = c && (c.susp < 0.6 || c.tyre < 0.5) ? 1 : 0; BotLog.add(fix ? 'ให้ช่างซ่อมก่อนเริ่มวันใหม่: ยางหรือช่วงล่างสึกมาก' : 'ไม่ซ่อม ออกวันใหม่เลย: รถยังดีอยู่', fix ? 'Repairing before the next day: tyres or suspension are badly worn' : 'No repair: the car is still fine'); act('rnext', fix); return; }
     if (R && !R.done) { if (apShop('raid')) { apSay('raid'); act('raidgo'); return; } }
     for (const k of ['cup', 'gp']) { const c = Save.d[k]; if (c && !c.done && c.i > 0) { apShop('circ'); apSay('circ', CUPS[k][c.i]); act('cup', k); return; } }
-    if (Save.d.credits < 15000 && !AP.oval) { AP.oval = 1; apOval(); return; } /* short of money: the oval pays best, but never twice running */
-    AP.oval = 0;
     const k = Save.d.apk = ((Save.d.apk || 0) + 1) % 10;
     if (k === 2 || k === 5) { apDrift(); return; }
     if (k === 9 && apMission()) return;
@@ -627,7 +628,7 @@ const UI = (() => {
     if ((AP.t -= dt) > 0) return;
     AP.t = 1;
     if (screen === 'quali') { const b = $('ui').querySelector('[data-a=race]'); if (b) act('race', b.dataset.v); return; }
-    if (screen === 'rday') { const R = Save.d.raid; if (R && !R.done) { const c = R.cond, fix = c && (c.susp < 0.6 || c.tyre < 0.5) ? 1 : 0; BotLog.add(fix ? 'ให้ช่างซ่อมก่อนเริ่มวันใหม่: ยางหรือช่วงล่างสึกมาก' : 'ไม่ซ่อม ออกวันใหม่เลย: รถยังดีอยู่', fix ? 'Repairing before the next day: tyres or suspension are badly worn' : 'No repair: the car is still fine'); act('rnext', fix); } else apNext(); return; }
+    if (screen === 'rday') { apNext(); AP.t = 2; return; }
     if (screen === 'tyres') { const b = $('ui').querySelector('.btn.go'); if (b) b.click(); return; }
     if (['results', 'cresults', 'dresults', 'dnf', 'champ'].includes(screen)) { if (AP.seen !== results) { AP.seen = results; AP.t = AP.speed === 99 ? 1.2 : 4; return; } }
     if (AP.laps) { set().laps = AP.laps; AP.laps = 0; } /* back to your own race length */
