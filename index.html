@@ -160,6 +160,9 @@ input[type=range]{width:150px;accent-color:var(--hot);height:32px}
 /* loading */
 #loading{position:absolute;inset:0;background:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--gr) calc(34px + var(--sb)) var(--gl)}
 #loading .ss{color:var(--hot)}
+#l-info{position:absolute;right:var(--gr);top:calc(var(--st, 0px) + 18px);display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:46%}#l-map{width:170px;height:130px;background:rgba(255,255,255,.04);border:2px solid var(--line);border-radius:4px}
+#l-wx{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-family:var(--pix);font-size:11px;color:var(--mute);text-align:right}#l-wx b{color:var(--paper);font-weight:400}
+@media (orientation:portrait){#l-info{left:var(--gl);right:var(--gr);align-items:center;max-width:none}#l-wx{align-items:center;text-align:center}}
 #loading h2{font-family:var(--disp);font-weight:900;font-size:clamp(54px,15vw,110px);line-height:.85;margin:4px 0 8px;text-transform:uppercase}
 #loading p{margin:0 0 18px;font-weight:500;color:var(--mute);max-width:40ch}
 #loading .lbar{height:10px;background:rgba(255,255,255,.1);max-width:520px}#loading .lbar i{display:block;height:100%;width:0;background:var(--hot)}
@@ -272,6 +275,9 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
 .dims .ln{display:flex;align-items:center;gap:6px;width:min(62%,250px)}.dims .ln i{flex:1;height:9px;background:linear-gradient(var(--mute),var(--mute)) center/100% 2px no-repeat}.dims .ln i:first-child{border-left:2px solid var(--mute)}.dims .ln i:last-child{border-right:2px solid var(--mute)}
 .fit{margin:10px 0 4px}.fit .fh{display:block;font-family:var(--pix);font-weight:400;font-size:10px;text-transform:uppercase;color:var(--hot);margin-bottom:2px}.fit .fr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--pix);font-size:10px;text-transform:uppercase;color:var(--mute);margin:4px 0}.fit .pips i{width:12px;height:12px}.fit .note{margin:6px 0 0;font-size:13px;color:var(--mute)}.fit .note b{color:var(--paper)}
 #hud.easy #h-cond,#hud.easy #h-range,#hud.easy #h-svcnote{display:none!important}
+@keyframes rowIn{from{opacity:0;transform:translateX(26px)}}@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.screen.fx .board tr{animation:rowIn .38s both;animation-delay:calc(var(--i, 0) * 60ms + 150ms)}.screen.fx .chip.gold,.screen.fx .chip.silver,.screen.fx .chip.bronze{display:inline-block;animation:pop .6s .45s both}.screen.fx .plate .big{animation:pop .5s both}
+.board td em{font-style:normal;font-size:11px;margin-right:2px}.board .dup{color:#7be04a}.board .ddn{color:#ff6b5b}.set > [hidden]{display:none!important}.set .stabs{margin-bottom:6px;flex-wrap:wrap}.set .stabs button{flex:1;min-width:90px}
 /* phone held upright: steer with both thumbs, left arrow on the left and right arrow on the right, brake (and gas) between them; nitro and the handbrake stacked above the right arrow */
 @media (max-width:420px){
 #touch #t-left{left:calc(var(--gl) + 2px);bottom:calc(var(--sb) + 30px)}
@@ -315,7 +321,7 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
     </div>
   </div>
   <div id="ui"></div>
-  <div id="loading" hidden><div class="pix ss" id="l-ss"></div><h2 id="l-name"></h2><p id="l-blurb"></p><div class="lbar"><i id="l-bar"></i></div><div class="pix lt" id="l-text"></div></div>
+  <div id="loading" hidden><div id="l-info"><canvas id="l-map" width="170" height="130"></canvas><div id="l-wx"></div></div><div class="pix ss" id="l-ss"></div><h2 id="l-name"></h2><p id="l-blurb"></p><div class="lbar"><i id="l-bar"></i></div><div class="pix lt" id="l-text"></div></div>
   <div id="toast"></div>
   <div id="apcatch" hidden><b>Playing on while you were away</b><span id="apc-t"></span><small>Tap to stop</small></div>
   <video id="ap-ns" muted playsinline loop preload="auto" aria-hidden="true" src="data:video/mp4;base64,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"></video>
@@ -3162,6 +3168,45 @@ const scrY = (x, y) => cam.b * x + cam.d * y + cam.f;
 const PMAX = 420;
 const P = { n: 0, x: new Float32Array(PMAX), y: new Float32Array(PMAX), z: new Float32Array(PMAX), vx: new Float32Array(PMAX), vy: new Float32Array(PMAX), vz: new Float32Array(PMAX), life: new Float32Array(PMAX), max: new Float32Array(PMAX), size: new Float32Array(PMAX), grow: new Float32Array(PMAX), col: new Array(PMAX), kind: new Uint8Array(PMAX) };
 // kind 0 puff (fades, grows), 1 chip (solid, falls)
+// ---------- tyre marks: ruts in soft ground, black lines on tarmac when the tyres slide; they fade away ----------
+const MK = { max: 2600, n: 0, i: 0, w: null };
+['x1', 'y1', 'x2', 'y2', 't', 'a'].forEach(k => MK[k] = new Float32Array(MK.max)); MK.c = new Uint8Array(MK.max);
+const MK_COL = ['#16161a', '#4a463f', '#4f2716', '#8f6a3c', '#7f90a8', '#95a9bf', '#2a1d13'];
+const MK_LIFE = [40, 28, 30, 45, 45, 30, 40];
+function markIdx(sf) { return sf === SURF.tarmac || sf === SURF.cobble || sf === SURF.wood ? 0 : sf === SURF.gravel ? 1 : sf === SURF.dirt ? 2 : sf === SURF.sand ? 3 : sf === SURF.snow ? 4 : sf === SURF.ice ? 5 : sf === SURF.mud ? 6 : -1; }
+function addMark(x1, y1, x2, y2, c, a, t) { const i = MK.i; MK.x1[i] = x1; MK.y1[i] = y1; MK.x2[i] = x2; MK.y2[i] = y2; MK.c[i] = c; MK.a[i] = a; MK.t[i] = t; MK.i = (i + 1) % MK.max; MK.n = Math.min(MK.max, MK.n + 1); }
+function markCar(car, t) {
+  if (car.air || car.z > 2 || car.sink > 0.3) { car._mk = null; return; }
+  const ci = markIdx(car.surf), soft = ci >= 1 && ci !== 5, skid = (car.slide || 0) > 0.3 || (car.hb && car.speed > 20) || ((car.brk || 0) > 0.6 && car.speed > 60);
+  const ca = Math.cos(car.a), sa = Math.sin(car.a), bx = car.x - ca * 9, by = car.y - sa * 9, sd = 5.5;
+  const lx = bx - sa * sd, ly = by + ca * sd, rx = bx + sa * sd, ry = by - ca * sd;
+  if (WXS.wet > 0.3 && ci === 0 && car.speed > 50 && Math.random() < WXS.wet * 0.7) for (const [x, y] of [[lx, ly], [rx, ry]]) spawnP(1, x, y, 2, -car.vx * 0.15 + (Math.random() - 0.5) * 40, -car.vy * 0.15 + (Math.random() - 0.5) * 40, 40 + Math.random() * 40, 0.35, 1, 0, Math.random() < 0.5 ? '#dfe9f5' : '#b9cbe0'); /* spray off a wet road */
+  if (ci < 0 || car.speed < 8 || (!soft && !skid)) { car._mk = null; return; }
+  const p = car._mk;
+  if (p) { const d = (lx - p[0]) ** 2 + (ly - p[1]) ** 2; if (d < 9) return; if (d < 900) { const a = skid ? (soft ? 0.5 : 0.55) : ci === 1 || ci === 2 ? 0.22 : 0.38; addMark(p[0], p[1], lx, ly, ci, a, t); addMark(p[2], p[3], rx, ry, ci, a, t); } }
+  car._mk = [lx, ly, rx, ry];
+}
+const _mkB = [];
+function drawMarks(ctx, t) { /* batched by colour and age */
+  if (!MK.n) return;
+  for (let b = 0; b < 28; b++) (_mkB[b] || (_mkB[b] = [])).length = 0;
+  for (let i = 0; i < MK.n; i++) { const c = MK.c[i], f = 1 - (t - MK.t[i]) / MK_LIFE[c]; if (f <= 0) continue; _mkB[c * 4 + Math.min(3, (f * 4) | 0)].push(i); }
+  ctx.lineCap = 'round'; ctx.lineWidth = 2.2;
+  for (let b = 0; b < 28; b++) { const L = _mkB[b]; if (!L.length) continue; const c = b >> 2;
+    ctx.strokeStyle = MK_COL[c]; ctx.globalAlpha = MK.a[L[0]] * ((b & 3) + 0.6) / 4; ctx.beginPath();
+    for (const i of L) { ctx.moveTo(MK.x1[i], MK.y1[i]); ctx.lineTo(MK.x2[i], MK.y2[i]); } ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+function drawRoadWeather(ctx, world, car, t) { /* a wet road shines; settling snow whitens the verges */
+  const tr = world.track, wet = WXS.wet, sn = WXS.snowAcc || 0; if (wet < 0.05 && sn < 0.05) return;
+  const i0 = Math.max(0, Math.floor(car.fi) - 70), i1 = Math.min(tr.x.length - 1, Math.floor(car.fi) + 110);
+  if (wet > 0.05 && tr.surf[Math.floor(car.fi)] === SURF.tarmac) { ctx.lineWidth = 1.5;
+    for (let i = i0 - (i0 % 3); i < i1; i += 3) { const h = hashf(i, 7, 3), a = wet * 0.3 * (0.5 + 0.5 * Math.sin(t * 1.5 + h * 20)); if (h > 0.55 || a < 0.03) continue;
+      const off = (hashf(i, 3, 9) - 0.5) * 1.6 * tr.w[i], an = tr.a[i], nx = -Math.sin(an), ny = Math.cos(an), x = tr.x[i] + nx * off, y = tr.y[i] + ny * off;
+      ctx.strokeStyle = 'rgba(214,228,250,' + a.toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(x - Math.cos(an) * 4, y - Math.sin(an) * 4); ctx.lineTo(x + Math.cos(an) * 4, y + Math.sin(an) * 4); ctx.stroke(); } }
+  if (sn > 0.05) { ctx.strokeStyle = 'rgba(248,251,255,' + (0.6 * sn).toFixed(3) + ')'; ctx.lineWidth = 3 + 5 * sn; ctx.lineCap = 'round';
+    for (const sd of [-1, 1]) { ctx.beginPath(); for (let i = i0 - (i0 % 2); i < i1; i += 2) { const an = tr.a[i], k = sd * tr.w[i] * (1.02 - 0.12 * sn), x = tr.x[i] - Math.sin(an) * k, y = tr.y[i] + Math.cos(an) * k; if (i === i0 - (i0 % 2)) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke(); } }
+}
 function spawnP(kind, x, y, z, vx, vy, vz, life, size, grow, col) {
   let i = P.n < PMAX ? P.n++ : (Math.random() * PMAX) | 0;
   P.kind[i] = kind; P.x[i] = x; P.y[i] = y; P.z[i] = z; P.vx[i] = vx; P.vy[i] = vy; P.vz[i] = vz; P.life[i] = life; P.max[i] = life; P.size[i] = size; P.grow[i] = grow; P.col[i] = col;
@@ -3247,13 +3292,39 @@ function initWeather(kind) {
   wx.kind = kind; wx.n = kind === 'rain' ? 110 : kind === 'snow' ? 120 : kind === 'sand' ? 70 : 0;
   for (let i = 0; i < wx.n; i++) { wx.x[i] = Math.random() * 1000; wx.y[i] = Math.random() * 1000; wx.s[i] = 0.5 + Math.random(); }
 }
+function drawClosing(ctx, car, kind) { /* heavy weather: you see only the road just ahead */
+  const heavy = clamp(kind === 'fog' ? ((WXS.fog || 0) - 0.62) / 0.38 : kind === 'clear' ? 0 : (WXS.int - 0.66) / 0.34, 0, 1); if (heavy < 0.02) return;
+  const W = V.W, H = V.H, sx = scrX(car.x, car.y), sy = scrY(car.x, car.y), vx = car.vx * cam.cs - car.vy * cam.sn, vy = (car.vx * cam.sn + car.vy * cam.cs) * SQ, vl = Math.hypot(vx, vy) || 1;
+  const cx = sx + vx / vl * 46 * clamp(car.speed / 60, 0, 1), cy = sy + vy / vl * 46 * clamp(car.speed / 60, 0, 1), big = Math.hypot(W, H);
+  const r0 = big * 0.75 - (big * 0.75 - 58) * heavy, col = { fog: '214,222,228', rain: '34,44,62', snow: '226,234,244', sand: '204,148,82' }[kind] || '200,200,200';
+  const g = ctx.createRadialGradient(cx, cy, r0 * 0.45, cx, cy, r0 + 70);
+  g.addColorStop(0, 'rgba(' + col + ',0)'); g.addColorStop(1, 'rgba(' + col + ',' + (0.93 * heavy).toFixed(3) + ')');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function drawCrew(ctx, r) { /* the service crew: one on each rear wheel, one swapping a front tyre, one with the fuel hose */
+  const car = r.car, ca = Math.cos(car.a), sa = Math.sin(car.a), T = G.time, el = (r.svcDur || 18) - r.svcT;
+  const at = (f, l) => [scrX(car.x + ca * f - sa * l, car.y + sa * f + ca * l), scrY(car.x + ca * f - sa * l, car.y + sa * f + ca * l)];
+  const man = (x, y, col, carry) => { x = Math.round(x); y = Math.round(y);
+    ctx.fillStyle = '#23262e'; ctx.fillRect(x - 1, y - 2, 1, 2); ctx.fillRect(x + 1, y - 2, 1, 2);
+    ctx.fillStyle = col; ctx.fillRect(x - 1, y - 6, 3, 4); ctx.fillStyle = '#f0c49a'; ctx.fillRect(x - 1, y - 8, 3, 2); ctx.fillStyle = '#f6f2ea'; ctx.fillRect(x - 1, y - 9, 3, 1);
+    if (carry) { ctx.fillStyle = '#16161a'; ctx.fillRect(x + 2, y - 6, 3, 3); ctx.fillStyle = '#7d828c'; ctx.fillRect(x + 3, y - 5, 1, 1); } };
+  const col = r === G.run ? '#ff5a1f' : '#49b8d8';
+  let p = at(-9, 11); man(p[0], p[1] + Math.abs(Math.sin(T * 9)) * -1.5, col);
+  p = at(-9, -11); man(p[0], p[1] + Math.abs(Math.sin(T * 9 + 1)) * -1.5, col);
+  const run = (el * 0.5) % 2, f = run < 1 ? run : 2 - run, a = at(8, 13), b = at(8, 26); /* to the tyre stack and back */
+  man(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, col, run < 1);
+  ctx.fillStyle = '#16161a'; ctx.fillRect(Math.round(b[0]) + 2, Math.round(b[1]) - 5, 3, 2); ctx.fillRect(Math.round(b[0]) + 2, Math.round(b[1]) - 3, 3, 2);
+  const fu = at(-2, -16), tank = at(-4, -6); man(fu[0], fu[1], '#e8c43a');
+  ctx.strokeStyle = '#2b2b30'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(fu[0] + 2, fu[1] - 4); ctx.lineTo(tank[0], tank[1] - 4); ctx.stroke();
+}
 function drawWeather(ctx, dt, t, car) {
   const W = V.W, H = V.H, kind = wx.kind;
+  drawClosing(ctx, car, kind);
   if (kind === 'fog') {
-    const g = ctx.createLinearGradient(0, 0, 0, V.ay);
-    g.addColorStop(0, 'rgba(216,224,228,0.9)'); g.addColorStop(0.55, 'rgba(216,224,228,0.45)'); g.addColorStop(1, 'rgba(216,224,228,0.1)');
+    const g = ctx.createLinearGradient(0, 0, 0, V.ay), fk = 0.55 + 0.6 * (WXS.fog || 0.6);
+    g.addColorStop(0, 'rgba(216,224,228,' + Math.min(0.95, 0.9 * fk).toFixed(2) + ')'); g.addColorStop(0.55, 'rgba(216,224,228,' + (0.45 * fk).toFixed(2) + ')'); g.addColorStop(1, 'rgba(216,224,228,' + (0.1 * fk).toFixed(2) + ')');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, V.ay);
-    ctx.fillStyle = 'rgba(216,224,228,0.1)'; ctx.fillRect(0, V.ay, W, H - V.ay);
+    ctx.fillStyle = 'rgba(216,224,228,' + (0.1 * fk).toFixed(2) + ')'; ctx.fillRect(0, V.ay, W, H - V.ay);
     return;
   }
   if (!wx.n || WXS.int < 0.01) return;
@@ -3287,6 +3358,7 @@ function drawWeather(ctx, dt, t, car) {
 }
 
 // ----- the frame -----
+const _flash = [];
 const _ord = [], _key = new Float32Array(4096), _dx = new Float32Array(4096), _dy = new Float32Array(4096);
 const _item = [];
 function renderFrame(G, dt) {
@@ -3321,7 +3393,11 @@ function renderFrame(G, dt) {
     ch.used = V.frame;
     ctx.drawImage(ch.cv, ch.x0, ch.y0);
   }
+  if (MK.w !== world) { MK.w = world; MK.n = 0; MK.i = 0; }
+  if (run) { drawRoadWeather(ctx, world, run.car, G.time); drawMarks(ctx, G.time); }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (WXS.wet > 0.05) { ctx.fillStyle = 'rgba(16,26,44,' + (0.14 * WXS.wet).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); } /* a wet world is darker */
+  if ((WXS.snowAcc || 0) > 0.05) { ctx.fillStyle = 'rgba(244,248,255,' + (0.16 * WXS.snowAcc).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
   if ((V.frame & 127) === 0) trimChunks(world, V.frame, 260);
   // --- gather sprites ---
   const GC = world.GC;
@@ -3349,6 +3425,7 @@ function renderFrame(G, dt) {
   if (G.ghost) { const g = G.ghost; _item[n] = -2; _dx[n] = scrX(g.x, g.y); _dy[n] = scrY(g.x, g.y); _key[n] = _dy[n] + 3; _ord[n] = n; n++; }
   for (let i = 0; i < debris.length; i++) { const d = debris[i]; _item[n] = -3 - i; _dx[n] = scrX(d.x, d.y); _dy[n] = scrY(d.x, d.y); _key[n] = _dy[n]; _ord[n] = n; n++; }
   const rivals = G.rivals || [];
+  markCar(car, G.time); for (const r of rivals) markCar(r.car, G.time);
   for (let i = 0; i < rivals.length; i++) { const c = rivals[i].car; _item[n] = -1000 - i; _dx[n] = scrX(c.x, c.y); _dy[n] = scrY(c.x, c.y); _key[n] = _dy[n] + 3; _ord[n] = n; n++; }
   _ord.length = n;
   _ord.sort((p, q) => _key[p] - _key[q]);
@@ -3367,6 +3444,7 @@ function renderFrame(G, dt) {
   // --- sprites back to front ---
   const tAnim = G.time * 3;
   const excite = car.speed > 40;
+  const trF = world.track, fi = trF.loop ? trF.startI : trF.finishI, finP = G.attract ? null : { x: trF.x[fi], y: trF.y[fi] }; _flash.length = 0;
   for (let q = 0; q < n; q++) {
     const i = _ord[q], o = _item[i];
     if (o >= 0) {
@@ -3375,7 +3453,11 @@ function renderFrame(G, dt) {
         const dxw = ox[o] - car.x, dyw = oy[o] - car.y;
         if (dxw * dxw + dyw * dyw < 240 * 240 && ((tAnim + world.oph[o] * 0.05) & 1)) m = models[om[o] + 1];
       }
-      drawBaked(ctx, m, _dx[i], _dy[i], world.orot[o] + cam.phi);
+      let jy = 0;
+      if (ofl[o] & OB_ANIM) { const dxw = ox[o] - car.x, dyw = oy[o] - car.y, d2 = dxw * dxw + dyw * dyw;
+        if (excite && d2 < 110 * 110) jy = Math.abs(Math.sin(G.time * 11 + world.oph[o])) * 3.5 * (1 - Math.sqrt(d2) / 110); /* fans jump as you go by */
+        if (finP && Math.random() < 0.006) { const fx = ox[o] - finP.x, fy = oy[o] - finP.y; if (fx * fx + fy * fy < 170 * 170) _flash.push(_dx[i], _dy[i] - 12 - jy); } }
+      drawBaked(ctx, m, _dx[i], _dy[i] - jy, world.orot[o] + cam.phi);
     } else if (o === -1) {
       if (car.sink > 0.2) continue;
       const jig = car.bump > 0.2 && (V.frame & 2) ? 1 : 0;
@@ -3423,6 +3505,8 @@ function renderFrame(G, dt) {
     if (tod.glow) { const g = ctx.createLinearGradient(0, 0, W, H * 0.6); g.addColorStop(0, 'rgba(' + tod.glow[0] + ',' + tod.glow[1] + ',' + tod.glow[2] + ',' + tod.glow[3] + ')'); g.addColorStop(1, 'rgba(255,120,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
     if (tod.lights && tod.dark >= 1 && (world.country.id === 'se' || world.country.id === 'is')) drawAurora(ctx, G.time);
   }
+  for (let k = 0; k < _flash.length; k += 2) { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.95; ctx.fillRect(_flash[k] - 1, _flash[k + 1] - 1, 3, 3); ctx.globalAlpha = 0.5; ctx.fillRect(_flash[k] - 4, _flash[k + 1], 9, 1); ctx.fillRect(_flash[k], _flash[k + 1] - 4, 1, 9); ctx.globalAlpha = 1; } /* camera flashes */
+  if (!G.attract) for (const r of [run].concat(rivals)) if (r.svcT > 0) drawCrew(ctx, r);
   drawWeather(ctx, dt, G.time, car);
   if ((car.bv || 0) > 0.05 && !G.attract) { /* speed lines rush in from the edges toward your car */
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; const n = 32, R = Math.hypot(W, H) * 0.55;
@@ -3868,9 +3952,10 @@ function bankRace(run, G) {
   // the cup: points for each place, over all five circuits in turn
   let cupInfo = null; const ck = G.cup, list = CUPS[ck] || [], cup = ck ? d[ck] : null;
   if (cup && !cup.done && list[cup.i] && list[cup.i].id === stage.id) {
+    const before = Object.keys(cup.pts).sort((a, b) => cup.pts[b] - cup.pts[a] || (b === 'You') - (a === 'You')); /* the standings before this race */
     order.forEach((r, i) => { const n = r === run ? 'You' : r.name; cup.pts[n] = (cup.pts[n] || 0) + [10, 6, 4, 2][i]; });
     cup.i++; G.cup = false; cup.done = cup.i >= list.length;
-    const table = Object.keys(cup.pts).sort((a, b) => cup.pts[b] - cup.pts[a] || (b === 'You') - (a === 'You')).map((n, i) => ({ pos: i + 1, name: n, you: n === 'You', pts: cup.pts[n] }));
+    const table = Object.keys(cup.pts).sort((a, b) => cup.pts[b] - cup.pts[a] || (b === 'You') - (a === 'You')).map((n, i) => ({ pos: i + 1, name: n, you: n === 'You', pts: cup.pts[n], was: before.indexOf(n) + 1 }));
     const place = table.findIndex(r => r.you) + 1, bonus = cup.done ? (ck === 'gp' ? [9000, 4500, 2200, 800] : [6000, 3000, 1500, 500])[place - 1] : 0;
     d.credits += bonus;
     cupInfo = { table, place, bonus, done: cup.done, race: cup.i, key: ck };
@@ -3960,7 +4045,7 @@ function bankRun(run) {
 const UI = (() => {
   const $ = (id) => document.getElementById(id);
   const U = {};
-  let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, garageFrom = 'title', settingsFrom = 'title', guideFrom = 'settings', pendingImp = null, ang = 0, shopId = 'custom';
+  let screen = '', touchMode = false, results = null, curCountry = 0, garageIdx = 0, garageFrom = 'title', settingsFrom = 'title', guideFrom = 'settings', settingsTab = 'game', pendingImp = null, ang = 0, shopId = 'custom';
   let condT = 0, towerT = 0, noteIdx = 0, saidTo = -1, voiced = -1, noteKey = '', countT = 0, toastT = 0, deltaT = 0, surfT = 0, lastSurf = -1, mapBase = null, mapT = 0, lastStage = null, confirmReset = false;
   const keys = {}, tb = { left: 0, right: 0, brake: 0, gas: 0, hb: 0 };
   const set = () => Save.d.set;
@@ -4019,6 +4104,16 @@ const UI = (() => {
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   };
+  function fxResults() { /* rows slide in, places move to where they now stand, medals pop and the winnings count up */
+    const sec = $('ui').querySelector('.screen'); if (!sec) return; sec.classList.add('fx');
+    sec.querySelectorAll('.board tr').forEach((tr, i) => { tr.style.setProperty('--i', i); const w = +tr.dataset.was, p = +tr.dataset.pos;
+      if (w && p && w !== p && tr.animate) tr.animate([{ transform: 'translateY(' + (w - p) * tr.offsetHeight + 'px)', background: 'rgba(255,90,31,.3)' }, { transform: 'none', background: 'transparent' }], { duration: 1000, delay: 750, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); });
+    const wk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT), nodes = [];
+    while (wk.nextNode()) { const n = wk.currentNode, v = n.nodeValue.trim(); if (/^\+?(\d{1,3}(,\d{3})+|\d{3,})$/.test(v) && n.parentElement.closest('.pay,.chip,.credits')) nodes.push([n, v]); }
+    nodes.forEach(([n, v]) => { const plus = v[0] === '+', to = +v.replace(/[^\d]/g, ''), t0 = performance.now(), D = 1100;
+      const step = () => { const k = Math.min(1, (performance.now() - t0 - 300) / D), e = k < 0 ? 0 : 1 - Math.pow(1 - k, 3); n.nodeValue = n.nodeValue.replace(/\+?[\d,]+/, (plus ? '+' : '') + fmtCr(Math.round(to * e))); if (k < 1 && n.isConnected) requestAnimationFrame(step); };
+      step(); });
+  }
   function show(name, arg) {
     screen = name;
     const ui = $('ui');
@@ -4028,12 +4123,13 @@ const UI = (() => {
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
+    if (['results', 'cresults', 'rday', 'quali', 'champ'].includes(name)) fxResults();
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
     if (first && !touchMode) first.focus({ preventScroll: true });
     Audio2.music(name !== 'pause' && name !== 'tyres' && !(name === 'guide' && guideFrom === 'pause'));
   }
   const bar = (title, back, extra) => '<div class="bar"><button class="back" data-a="' + back + '" aria-label="Back">' + ICON_BACK + '</button><h2>' + title + '</h2>' + (extra || '<div class="credits num">' + fmtCr(Save.d.credits) + '<small>CR</small></div>') + '</div>';
-  const boardRows = (rows, timeFmt) => '<table class="board"><tbody>' + rows.map(r => '<tr class="' + (r.you ? 'you' : '') + '"><td>' + r.pos + '</td><td>' + (r.flag ? '<span class="fl">' + flagBand(r.flag) + '</span>' : '<span class="fl"><i style="background:#15171c"></i></span>') + r.name + '</td>' + timeFmt(r) + '</tr>').join('') + '</tbody></table>';
+  const boardRows = (rows, timeFmt) => '<table class="board"><tbody>' + rows.map(r => '<tr class="' + (r.you ? 'you' : '') + '" data-pos="' + r.pos + '"' + (r.was ? ' data-was="' + r.was + '"' : '') + '><td>' + r.pos + '</td><td>' + (r.flag ? '<span class="fl">' + flagBand(r.flag) + '</span>' : '<span class="fl"><i style="background:#15171c"></i></span>') + r.name + '</td>' + timeFmt(r) + '</tr>').join('') + '</tbody></table>';
   const timeCells = (r) => '<td class="t">' + fmtTime(r.t) + '</td><td class="g">' + (r.gap > 0 ? '+' + r.gap.toFixed(2) : '') + '</td>';
 
   const SCREENS = {
@@ -4130,7 +4226,7 @@ const UI = (() => {
     },
     cresults(o) {
       const st = G.W.stage, acts = '<div class="acts">' + (o.cup && !o.cup.done ? '<button class="btn go" data-a="cup" data-v="' + o.cup.key + '">Next race</button>' : '<button class="btn go" data-a="drive" data-v="' + st.id + '">Race again</button>') + '<button class="btn" data-a="circuits">Circuits</button></div>';
-      return '<section class="screen">' + bar('Race over', 'circuits') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">' + st.name + ' · ' + LAPS + ' laps</span><div class="big">P' + o.pos + '</div><div class="sub"><span class="chip">' + fmtTime(o.t) + '</span>' + (o.newBest ? '<span class="chip good">Best time</span>' : '') + '<span class="chip gold">+' + fmtCr(o.credits) + ' CR</span></div></div>' + acts + '<div class="panel side"><h3>Finishing order</h3>' + boardRows(o.rows, r => '<td class="t">' + (r.t != null ? fmtTime(r.t) : 'Lap ' + r.lap) + '</td>') + '</div>' + (o.cup ? '<div class="panel side"><h3>Cup standings</h3>' + boardRows(o.cup.table, r => '<td class="t">' + r.pts + ' pts</td>') + (o.cup.done ? '<p class="note">' + (o.cup.place === 1 ? 'You are the circuit champion' : 'Cup finished') + '</p><p class="note">+' + fmtCr(o.cup.bonus) + ' CR</p>' : '') + '</div>' : '') + '</div></div></section>';
+      return '<section class="screen">' + bar('Race over', 'circuits') + '<div class="scroll"><div class="wrap"><div class="plate rtime"><span class="pix">' + st.name + ' · ' + LAPS + ' laps</span><div class="big">P' + o.pos + '</div><div class="sub"><span class="chip">' + fmtTime(o.t) + '</span>' + (o.newBest ? '<span class="chip good">Best time</span>' : '') + '<span class="chip gold">+' + fmtCr(o.credits) + ' CR</span></div></div>' + acts + '<div class="panel side"><h3>Finishing order</h3>' + boardRows(o.rows, r => '<td class="t">' + (r.t != null ? fmtTime(r.t) : 'Lap ' + r.lap) + '</td>') + '</div>' + (o.cup ? '<div class="panel side"><h3>Cup standings</h3>' + boardRows(o.cup.table, r => '<td class="t">' + (r.was && r.was !== r.pos ? '<em class="' + (r.was > r.pos ? 'dup' : 'ddn') + '">' + (r.was > r.pos ? '▲' : '▼') + Math.abs(r.was - r.pos) + '</em> ' : '') + r.pts + ' pts</td>') + (o.cup.done ? '<p class="note">' + (o.cup.place === 1 ? 'You are the circuit champion' : 'Cup finished') + '</p><p class="note">+' + fmtCr(o.cup.bonus) + ' CR</p>' : '') + '</div>' : '') + '</div></div></section>';
     },
     rally(ci) {
       curCountry = ci;
@@ -4171,7 +4267,7 @@ const UI = (() => {
       if (from) settingsFrom = from;
       const s = set(), seg = (key, opts) => '<div class="seg">' + opts.map(o => '<button data-a="set" data-k="' + key + '" data-v="' + o[0] + '" class="' + (String(s[key]) === String(o[0]) ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
       const auto = s.auto == null ? (touchMode ? 1 : 0) : s.auto;
-      return '<section class="screen">' + bar('Settings', settingsFrom === 'pause' ? 'pause' : 'title', '<span></span>') + '<div class="scroll"><div class="set">' +
+      return '<section class="screen">' + bar('Settings', settingsFrom === 'pause' ? 'pause' : 'title', '<span></span>') + '<div class="scroll"><div class="set"><div class="seg stabs">' + [['game', 'Game'], ['av', 'Picture and sound'], ['data', 'Data']].map(t => '<button data-a="stab" data-v="' + t[0] + '" class="' + (settingsTab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>' +
         '<div class="panel opt"><div><b>Difficulty</b><span>' + (set().ease === 'easy' ? 'Easy: the crew picks tyres and looks after the car. Prizes are 80%' : 'Serious: you pick tyres, watch the gauges and plan your stops') + '</span></div>' + seg('ease', [['easy', 'Easy'], ['pro', 'Serious']]) + '</div>' +
 '<div class="panel opt"><div><b>Autopilot</b><span>' + (set().apKeep ? 'The Auto button at the top: the bot plays every event and spends the winnings. What it wins is kept' : 'The Auto button at the top: the bot plays every event. Just watching: when you stop it, everything goes back to how it was') + '</span></div>' + seg('apKeep', [[1, 'Keep winnings'], [0, 'Just watch']]) + '</div>' +
         '<div class="panel opt"><div><b>Your name</b><span>Shown with the ghosts you share</span></div><input type="text" maxlength="16" id="pname" value="' + (Save.d.name || '') + '" placeholder="Driver"></div>' +
@@ -4233,7 +4329,10 @@ const UI = (() => {
       const nm = $('cname'); nm.addEventListener('change', () => { D.name = nm.value.replace(/[<>"&]/g, '').slice(0, 16); applyCustom(id, D); Save.store(); show('shop'); }); },
     circuits() { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
-    settings() { const v = $('vol'); v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); const pn = $('pname'); pn.addEventListener('change', () => { Save.d.name = pn.value.replace(/[<>"&]/g, '').slice(0, 16); Save.store(); }); },
+    settings() {
+      const TAB = { av: ['Volume', 'Menu music', 'Co-driver voice', 'Camera', 'Speed in', 'Vibration', 'Shadows', 'Full screen'], data: ['Your name', 'Back up progress', 'Restore progress', 'Friend ghost', 'Erase progress'] };
+      document.querySelectorAll('.set > .panel.opt, .set > p.note').forEach(el => { const b = el.querySelector('b'), lab = b ? b.textContent : '', tab = el.tagName === 'P' ? 'data' : TAB.av.includes(lab) ? 'av' : TAB.data.includes(lab) ? 'data' : 'game'; el.hidden = tab !== settingsTab; });
+      const v = $('vol'); if (!v) return; v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); const pn = $('pname'); pn.addEventListener('change', () => { Save.d.name = pn.value.replace(/[<>"&]/g, '').slice(0, 16); Save.store(); }); },
   };
   function nextAfter(st) {
     const c = st.country;
@@ -4275,6 +4374,7 @@ const UI = (() => {
       case 'set': {
         const k = el.dataset.k; set()[k] = isNaN(+v) ? v : +v; Save.store(); applySettings(); Audio2.click(); show('settings'); if (k === 'voice' && +v === 1) Audio2.call(['ready', 'crest', 'lhp']);
       } break;
+      case 'stab': Audio2.click(); settingsTab = v; show('settings'); break;
       case 'askerase': confirmReset = true; show('settings'); break;
       case 'noerase': confirmReset = false; show('settings'); break;
       case 'erase': Save.reset(); confirmReset = false; applySettings(); show('title'); toast('Progress erased'); break;
@@ -4451,6 +4551,10 @@ const UI = (() => {
     show(''); $('hud').hidden = true;
     $('l-ss').textContent = (st.raid ? 'Rally Raid · ' + st.country.name : st.circuit ? st.country.name + ' · ' + LAPS + ' laps' : st.country.rally + ' · SS' + (st.si + 1)) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
+    try { drawMini($('l-map'), st, 12, 3); } catch (e) { /* no map for this one */ }
+    { const wxN = { clear: 'Clear', rain: 'Rain', snow: 'Snow', sand: 'Sandstorm', fog: 'Fog' }, base = st.weather || 'clear', cl = st.clim || CLIM[st.country.id], tyN = { dry: 'Dry tyres', wet: 'Wet tyres', snow: 'Snow tyres' };
+      const ty = condFor({ stage: st }, base === 'rain' ? 'rain' : base === 'snow' ? 'snow' : 'clear'), may = set().wxChange !== 0 && cl && base !== 'fog' && mode !== 'quali';
+      $('l-wx').innerHTML = '<div><span>Surface</span> <b>' + SURFS[SURF[st.country.surf]].name + '</b></div><div><span>Weather</span> <b>' + wxN[base] + '</b></div>' + (may ? '<div><span>' + (base === 'clear' || base === 'fog' ? 'It may turn to' : 'It may clear, or stay') + '</span> <b>' + (base === 'clear' || base === 'fog' ? wxN[cl] : wxN[base]) + '</b></div>' : '') + '<div><span>Suggested tyres</span> <b>' + tyN[ty] + '</b></div>'; }
     Audio2.music(false); Audio2.silence();
     const fg = Save.d.fghost && Save.d.fghost[id], g = set().ghost === 2 && fg ? fg : set().ghost ? Save.ghost(id) : null; /* a friend's ghost when there is one and it is chosen */
     if (g && g === fg && g.design) applyCustom('fcustom', g.design); /* their own car, shaped as they built it */
@@ -4850,9 +4954,11 @@ function raidUp(id) { const u = Object.assign({}, carUp(id)); u.e = Math.min(u.e
 const CLIM = { fi: 'rain', se: 'snow', wa: 'rain', it: 'rain', jp: 'rain', th: 'rain', ke: 'rain', au: 'sand', ma: 'sand', is: 'snow' };
 const WXS = { kind: 'clear', int: 0, tgt: 0, wet: 0, snow: 0, sand: 0, plan: null, fc: 0, fcTo: 'clear', fcAt: 0.5, news: null };
 const TYRES = { dry: [1, 0.86, 0.82], wet: [0.97, 1, 0.88], snow: [0.94, 0.94, 1] }; /* grip on a dry, wet and snowy road */
+function wxPow() { return Math.random() < 0.25 ? 0.86 + Math.random() * 0.14 : 0.3 + Math.random() * 0.5; }
 function planWeather(W, change) {
   const st = W.stage, base = st.weather, cl = st.clim || CLIM[st.country.id], on = base === 'rain' || base === 'snow' || base === 'sand';
-  Object.assign(WXS, { kind: on ? base : base === 'fog' ? 'fog' : 'clear', int: on ? 1 : 0, tgt: on ? 1 : 0, wet: base === 'rain' ? 1 : 0, snow: base === 'snow' ? 1 : 0, sand: base === 'sand' ? 1 : 0, plan: null, news: null });
+  const pw = wxPow(); /* light, steady or heavy: a quarter of the time it is heavy */
+  Object.assign(WXS, { kind: on ? base : base === 'fog' ? 'fog' : 'clear', int: on ? pw : 0, tgt: on ? pw : 0, pow: pw, vt: 25, fog: base === 'fog' ? 0.4 + Math.random() * 0.6 : 0, snowAcc: base === 'snow' ? 0.4 + 0.5 * pw : 0, wet: base === 'rain' ? pw : 0, snow: base === 'snow' ? pw : 0, sand: base === 'sand' ? pw : 0, plan: null, news: null });
   let p = null;
   if (change && cl && base !== 'fog') {
     if (!on && Math.random() < 0.5) p = { to: cl, at: 0.25 + Math.random() * 0.4 };
@@ -4865,11 +4971,13 @@ function planWeather(W, change) {
 function stepWeather(run, dt) {
   const tr = run.W.track, pl = WXS.plan;
   if (pl && !pl.go && run.state === 'run' && (run.car.fi - tr.startI) / (tr.finishI - tr.startI) >= pl.at) {
-    pl.go = 1; WXS.tgt = pl.to === 'clear' ? 0 : 1;
+    pl.go = 1; WXS.pow = wxPow(); WXS.tgt = pl.to === 'clear' ? 0 : WXS.pow;
     if (pl.to !== 'clear' && WXS.kind !== pl.to) { WXS.kind = pl.to; WXS.int = 0; initWeather(pl.to); }
-    WXS.news = { rain: 'Rain is coming', snow: 'Snow is starting', sand: 'Sandstorm ahead', clear: 'Skies clearing' }[pl.to];
+    WXS.news = WXS.pow > 0.85 && pl.to !== 'clear' ? { rain: 'Heavy rain is coming', snow: 'A blizzard is starting', sand: 'A thick sandstorm ahead' }[pl.to] : { rain: 'Rain is coming', snow: 'Snow is starting', sand: 'Sandstorm ahead', clear: 'Skies clearing' }[pl.to];
   }
+  if (WXS.tgt > 0 && (WXS.vt = (WXS.vt || 25) - dt) <= 0) { WXS.vt = 20 + Math.random() * 30; WXS.tgt = clamp((WXS.pow || 0.6) + (Math.random() - 0.5) * 0.5, 0.25, 1); } /* it eases off and comes on harder */
   WXS.int += clamp(WXS.tgt - WXS.int, -dt / 25, dt / 25);
+  WXS.snowAcc = clamp((WXS.snowAcc || 0) + (WXS.kind === 'snow' && WXS.int > 0.3 ? dt / 150 * WXS.int : -dt / 400), 0, 1); /* snow settles on the verges */
   const k = WXS.kind;
   WXS.wet += clamp((k === 'rain' ? WXS.int : 0) - WXS.wet, -dt / 70, dt / 30); /* the road soaks up slowly and dries slower */
   WXS.snow += clamp((k === 'snow' ? WXS.int : 0) - WXS.snow, -dt / 90, dt / 40);
@@ -4997,7 +5105,7 @@ function unblendCar(car) {
     'stages': 'ด่าน', 'medals': 'เหรียญ', 'credits': 'เครดิต', 'This browser is blocking saves': 'เบราว์เซอร์นี้ไม่ยอมให้บันทึก',
     'Championship': 'ชิงแชมป์', 'Bonus ·': 'โบนัส ·', 'Season standings': 'คะแนนรวมฤดูกาล',
     'Finish all three stages of a rally to score points. A top-5 result opens the next country.': 'ขับครบ 3 ด่านของแรลลี่จึงได้คะแนน ติด 5 อันดับแรกเปิดประเทศถัดไป',
-    'Rivals': 'คู่แข่ง', 'Three cars, 3 laps': '3 คัน แข่ง 3 รอบ', 'Laps': 'จำนวนรอบ', 'Screen stays on': 'จอจะไม่ดับ', 'battery saver is on': 'เปิดโหมดประหยัดแบตอยู่', 'not offered by this browser': 'เบราว์เซอร์นี้ไม่รองรับ', 'not allowed here': 'ไม่ได้รับอนุญาต', 'Playing on while you were away': 'กำลังเล่นต่อช่วงที่คุณไม่อยู่', 'Tap to stop': 'แตะเพื่อหยุด', 'Auto': 'ออโต้', 'Auto on': 'ออโต้ทำงาน', 'Skip': 'ข้าม', 'Autopilot': 'ออโต้ทั้งเกม', 'Keep winnings': 'เก็บเงินรางวัล', 'Just watch': 'ดูเล่น', 'The Auto button at the top: the bot plays every event and spends the winnings. What it wins is kept': 'ปุ่มออโต้ด้านบน: บอทเล่นทุกรายการและใช้เงินเอง เงินและรถที่ได้เก็บไว้จริง', 'The Auto button at the top: the bot plays every event. Just watching: when you stop it, everything goes back to how it was': 'ปุ่มออโต้ด้านบน: บอทเล่นทุกรายการ แบบดูเล่น: พอหยุด ทุกอย่างกลับเป็นเหมือนเดิม', 'Autopilot on': 'เปิดออโต้แล้ว', 'Autopilot off: you are driving': 'ปิดออโต้: คุณขับเอง', 'Autopilot off: nothing was kept': 'ปิดออโต้: ไม่ได้เก็บผล', 'Difficulty': 'ระดับความยาก', 'Easy': 'ง่าย', 'Serious': 'จริงจัง', 'Easy: the crew picks tyres and looks after the car. Prizes are 80%': 'ง่าย: ทีมช่างเลือกยางและดูแลรถให้ เงินรางวัล 80%', 'Serious: you pick tyres, watch the gauges and plan your stops': 'จริงจัง: เลือกยางเอง ดูเกจ และวางแผนเข้าจุดซ่อมเอง', 'The crew topped you up': 'ทีมช่างเติมและซ่อมให้แล้ว', 'hp': 'แรงม้า', 'litres': 'ลิตร', 'm': 'ม.', 'kg': 'กก.', 'Weight': 'น้ำหนัก', 'Best suited to': 'เหมาะกับสนาม', 'Tarmac and circuits': 'ลาดยาง/สนามวนรอบ', 'Gravel': 'ลูกรัง', 'Snow and ice': 'หิมะ/น้ำแข็ง', 'Sand and Rally Raid': 'ทราย/แรลลี่เรด', 'No Raid entry': 'ลงเรดไม่ได้', 'Best on:': 'เด่นสุด:', 'Weakest on:': 'อ่อนสุด:', 'Unlock slot': 'ปลดล็อกช่อง', 'An empty workshop slot. Unlock it to build another car of your own.': 'ช่องว่างในอู่ ปลดล็อกเพื่อสร้างรถของคุณอีกคัน', 'Shape': 'รูปทรง', 'Drag a slider to see what changes: green is better, red is worse': 'ลากแถบเพื่อดูว่าเปลี่ยนอะไร: เขียวคือดีขึ้น แดงคือแย่ลง', 'Friend car': 'รถของเพื่อน', 'Workshop': 'อู่สร้างรถ', 'parts': 'ชิ้น', 'Ready to drive': 'พร้อมขับ', 'All five parts are in. It drives!': 'ครบ 5 ชิ้นแล้ว รถวิ่งได้!', 'Buy the parts one by one. The car drives once all five are in.': 'ซื้อชิ้นส่วนทีละชิ้น ครบ 5 ชิ้นรถจะวิ่งได้', 'Chassis': 'โครงรถ', 'Engine': 'เครื่องยนต์', 'Wheels and tyres': 'ล้อและยาง', 'Body panels': 'ตัวถัง', 'Installed': 'ติดตั้งแล้ว', 'Buy': 'ซื้อ', 'Type': 'แบบรถ', 'Sets the drive and the sound. A 4x4, buggy or pickup can enter the Rally Raid': 'กำหนดระบบขับเคลื่อนและเสียง แบบ 4x4 บักกี้ หรือกระบะ ลงแรลลี่เรดได้', 'Hatch': 'แฮทช์', 'Coupe': 'คูเป้', 'Rally': 'แรลลี่', 'Buggy': 'บักกี้', 'Pickup': 'กระบะ', 'Length': 'ความยาว', 'Width': 'ความกว้าง', 'Height': 'ความสูง', 'Spoiler': 'สปอยเลอร์', 'None': 'ไม่มี', 'Lip': 'ลิ้นหลัง', 'Wing': 'ปีก', 'Big wing': 'ปีกใหญ่', 'Roof rack': 'แร็คหลังคา', 'Body colour': 'สีตัวรถ', 'Stripe colour': 'สีลาย', 'Stripes': 'ลาย', 'Side': 'ข้าง', 'Band': 'คาด', 'Centre': 'กลาง', 'Split': 'แบ่งครึ่ง', 'Twin': 'คู่', 'Name': 'ชื่อรถ', 'My car': 'รถของฉัน', 'Built by you, part by part.': 'รถที่คุณสร้างเอง ทีละชิ้น', 'Your car is ready!': 'รถของคุณพร้อมแล้ว!', 'Your name': 'ชื่อของคุณ', 'Shown with the ghosts you share': 'แสดงพร้อมผีรถที่คุณแชร์', 'Driver': 'นักขับ', 'Back up progress': 'สำรองข้อมูล', 'Save everything to a file: credits, cars, upgrades, times and ghosts': 'บันทึกทุกอย่างเป็นไฟล์: เงิน รถ อัปเกรด เวลา และผีรถ', 'Save file': 'บันทึกไฟล์', 'Restore progress': 'นำข้อมูลกลับ', 'This replaces your progress on this device.': 'ข้อมูลในเครื่องนี้จะถูกแทนที่', 'Open a backup file, on this device or another': 'เปิดไฟล์สำรอง ในเครื่องนี้หรือเครื่องอื่น', 'Keep mine': 'เก็บของเดิม', 'Replace': 'แทนที่', 'Open file': 'เปิดไฟล์', 'Friend ghost': 'ผีรถของเพื่อน', 'Open a ghost file a friend sent you, then race it with Ghost car set to Friend': 'เปิดไฟล์ผีรถที่เพื่อนส่งมา แล้วตั้งผีรถเป็น "เพื่อน" เพื่อแข่งด้วย', 'Race your own best run, or a friend\'s': 'แข่งกับสถิติตัวเอง หรือของเพื่อน', 'Mine': 'ของฉัน', 'Friend': 'เพื่อน', 'That is not a Dustline backup': 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของเกม', 'Progress restored': 'นำข้อมูลกลับแล้ว', 'That is not a Dustline ghost': 'ไฟล์นี้ไม่ใช่ไฟล์ผีรถ', 'Share ghost': 'แชร์ผีรถ', 'Car condition': 'สภาพรถ', 'Four gauges under the nitro bar: engine heat, tyres, suspension and fuel.': 'เกจ 4 ตัวใต้แถบไนโตร: ความร้อนเครื่อง ยาง ช่วงล่าง และน้ำมัน', 'Green is fine, yellow is half gone, red and flashing is trouble.': 'เขียวคือปกติ เหลืองคือเหลือครึ่ง แดงกะพริบคือวิกฤต', 'Smoke means the engine is too hot. A car that leans or shakes has broken suspension.': 'มีควันคือเครื่องร้อนเกิน รถเอียงหรือสั่นคือช่วงล่างเสียหาย', 'Out of fuel means out of the race.': 'น้ำมันหมดคือออกจากการแข่ง', 'Service stops': 'จุดซ่อมและจุดเติม', 'Stop inside the yellow box and the crew starts work. Long boxes have four bays.': 'จอดในกรอบเหลือง ช่างจะเริ่มทำงานทันที กรอบยาวมี 4 ช่องจอด', 'A full service takes 18 seconds and fixes everything. A raid refuel stop takes 12 seconds: fuel, tyres and nitro.': 'ซ่อมเต็มใช้ 18 วินาที ซ่อมทุกอย่าง จุดเติมในแรลลี่เรดใช้ 12 วินาที เติมน้ำมัน เปลี่ยนยาง เติมไนโตร', 'The yellow squares on the mini map show where the stops are.': 'สี่เหลี่ยมเหลืองบนมินิแมพคือจุดซ่อมหรือจุดเติม', 'Nitro': 'ไนโตร', 'Use nitro on a straight for a burst of speed.': 'กดไนโตรบนทางตรงเพื่อเร่งความเร็ว', 'Holding it too long overheats the engine, and it loses power until it cools.': 'กดค้างนานเกินไปเครื่องจะร้อนเกิน กำลังตกจนกว่าจะเย็นลง', 'A bigger nitro tank is an upgrade in the garage. A service fills it again.': 'อัปเกรดถังไนโตรได้ที่อู่รถ แวะซ่อมแล้วไนโตรจะเต็มอีกครั้ง', 'Weather and tyres': 'อากาศและยาง', 'Rain, snow or a sandstorm can arrive mid-race. The forecast before the start gives the odds.': 'ฝน หิมะ หรือพายุทรายมาได้ระหว่างแข่ง พยากรณ์ก่อนออกตัวบอกโอกาส', 'Dry tyres are fastest on a dry road. Wet tyres grip in the rain. Snow tyres are for snow and ice.': 'ยางแห้งเร็วสุดบนถนนแห้ง ยางฝนเกาะตอนฝนตก ยางหิมะสำหรับหิมะและน้ำแข็ง', 'The wrong tyres slide more. The crew fits the right ones at a service.': 'ใส่ยางผิดจะลื่นกว่า แวะซ่อมแล้วช่างเปลี่ยนยางให้เหมาะกับอากาศ', 'Seven days in a row. Your times add up.': 'แข่ง 7 วันต่อเนื่อง เวลาทุกวันรวมกัน', 'Two refuel stops a day. If the fuel will not reach the next one, pause and call the mechanic: the further from a stop, the longer it takes.': 'วันละ 2 จุดเติม ถ้าน้ำมันไม่ถึงจุดถัดไป กดหยุดแล้วเรียกช่าง ยิ่งไกลจุดเติมยิ่งเสียเวลา', 'Between days choose a full service, which adds 18 seconds, or keep going with the wear.': 'ระหว่างวันเลือกซ่อมเต็ม (บวก 18 วินาที) หรือไปต่อทั้งสภาพเดิม', 'Progress saves after every day and at each refuel stop.': 'บันทึกทุกครั้งที่จบวัน และทุกครั้งที่ผ่านจุดเติม', 'How to play': 'วิธีเล่น', 'Gauges, service stops, nitro, tyres and the Rally Raid': 'เกจ จุดซ่อม ไนโตร ยาง และแรลลี่เรด', 'Open': 'เปิด', 'Toughness': 'ความทน', 'Fuel tank': 'ถังน้ำมัน', 'Progress saved': 'บันทึกแล้ว', 'Day resumed at the refuel stop': 'เล่นต่อจากจุดเติมที่บันทึกไว้', 'Raids': 'แข่ง', 'Wins': 'ชนะ', 'Podiums': 'โพเดียม', 'Best total': 'เวลารวมดีสุด', 'Best': 'ดีสุด', 'Pit': 'เติม', 'Mech': 'ช่าง', 'Morocco': 'โมร็อกโก', 'Australia': 'ออสเตรเลีย', 'Kenya': 'เคนยา', 'Rally Raid': 'แรลลี่เรด', 'Seven days, seven countries. One long loop a day against three rivals. The times add up.': '7 วัน 7 ประเทศ วันละ 1 สนามวงใหญ่ แข่งกับคู่แข่ง 3 คัน เวลาทุกวันรวมกันเป็นอันดับสุดท้าย', 'Entry fee': 'ค่าสมัคร', 'Prize for the win': 'รางวัลที่ 1', 'Enter the raid': 'สมัครแข่ง', 'Not enough credits': 'เครดิตไม่พอ', 'Choose a raid car': 'เลือกรถสาย Raid', 'Engine upgrades count up to level 3': 'อัปเกรดเครื่องยนต์ใช้ได้ไม่เกินขั้น 3', 'Two refuel stops a day: fuel, tyres and nitro. The mechanic can come out anywhere, but it costs time.': 'วันละ 2 จุดเติม: น้ำมัน ยาง และไนโตร เรียกช่างได้ทุกที่ แต่เสียเวลา', 'Retire': 'ถอนตัว', 'Not raced': 'ยังไม่แข่ง', 'Bivouac': 'ค่ายพัก', 'Full service': 'ซ่อมเต็ม', 'Repairs everything. Adds 18 s to your total': 'ซ่อมทุกอย่าง บวกเวลารวม 18 วินาที', 'Keep going as you are': 'ไปต่อแบบนี้', 'Saves the time, keeps the wear': 'ไม่เสียเวลา แต่สภาพรถเท่าเดิม', 'Day results': 'ผลวันนี้', 'Overall': 'อันดับรวม', 'Day over': 'จบวัน', 'Rally Raid over': 'จบแรลลี่เรด', 'Out of fuel: +10 min': 'น้ำมันหมด: +10 นาที', 'Call the mechanic': 'เรียกช่าง', 'Fuel will not reach the next stop: call the mechanic': 'น้ำมันไม่ถึงจุดเติมถัดไป เรียกช่าง', 'Short cut: +10 s': 'ตัดทาง: +10 วินาที', 'Mechanic on the way': 'ช่างกำลังมา', 'Tap a tyre to start': 'แตะยางเพื่อออกตัว', 'Saudi Arabia': 'ซาอุดีอาระเบีย', 'Mongolia': 'มองโกเลีย', 'Chile': 'ชิลี', 'Kazakhstan': 'คาซัคสถาน', 'Hot desert': 'ทะเลทรายร้อน', 'Rocky desert': 'ทะเลทรายหิน', 'Steppe': 'ทุ่งหญ้าสเตปป์', 'High desert': 'ทะเลทรายที่ราบสูง', 'Outback': 'เอาท์แบ็ก', 'Savanna': 'สะวันนา', 'Snow steppe': 'ทุ่งหิมะ', 'Dunes to the horizon. Keep the momentum and watch the fuel.': 'เนินทรายสุดลูกหูลูกตา รักษาความเร็วและระวังน้ำมัน', 'Rocky piste and soft sand under the mountains.': 'ทางหินและทรายนุ่มใต้เทือกเขา', 'Endless grass, mud after the rain and river crossings.': 'ทุ่งหญ้าไม่สิ้นสุด โคลนหลังฝน และข้ามแม่น้ำ', 'The driest desert on Earth. Start at dusk, finish in the dark on your headlights.': 'ทะเลทรายที่แห้งที่สุดในโลก ออกตัวตอนพลบค่ำ เข้าเส้นชัยตอนมืดด้วยไฟหน้า', 'x-old-atacama': 'ทะเลทรายที่แห้งที่สุดในโลก ถนนแข็งวิ่งเร็ว และข้ามลำน้ำ', 'Red sand ridges and outback dirt.': 'สันทรายแดงและถนนดินเอาท์แบ็ก', 'Herds, rivers and red mud in the rains.': 'ฝูงสัตว์ แม่น้ำ และโคลนแดงหน้าฝน', 'The final day. Packed snow and sheet ice across the steppe.': 'วันสุดท้าย หิมะอัดแน่นและน้ำแข็งทั่วทุ่ง', 'Raid buggy. Fast and light on sand, but a small fuel tank.': 'บักกี้สาย Raid เบาและเร็วบนทราย แต่ถังน้ำมันเล็ก', 'Big raid 4x4. Slower, but tough, with a huge tank.': '4x4 สาย Raid ตัวใหญ่ ช้ากว่าแต่ทนทาน ถังน้ำมันใหญ่', 'Now': 'ตอนนี้', 'Forecast': 'พยากรณ์', 'Rain later': 'ฝนจะตก', 'Snow later': 'หิมะจะตก', 'Sandstorm later': 'พายุทรายจะมา', 'Clearing later': 'ฟ้าจะเปิด', 'No change expected': 'อากาศคงที่', 'Dry tyres': 'ยางแห้ง', 'Wet tyres': 'ยางฝน', 'Snow tyres': 'ยางหิมะ', 'Fastest on a dry road. Slides in the wet': 'เร็วสุดบนถนนแห้ง ลื่นตอนเปียก', 'Grip in the rain. Wear fast when dry': 'เกาะถนนตอนฝนตก สึกเร็วถ้าถนนแห้ง', 'Studs for snow and ice. Slow on tarmac': 'ยางหนามสำหรับหิมะและน้ำแข็ง ช้าบนลาดยาง', 'Recommended': 'แนะนำ', 'Rain is coming': 'ฝนกำลังมา', 'Snow is starting': 'หิมะเริ่มตก', 'Sandstorm ahead': 'พายุทรายกำลังมา', 'Skies clearing': 'ฟ้ากำลังเปิด', 'Wrong tyres: stop at the service': 'ยางไม่เหมาะกับอากาศ แวะจุดซ่อมเพื่อเปลี่ยน', 'Changing weather': 'อากาศเปลี่ยนระหว่างแข่ง', 'Rain, snow or a sandstorm can arrive mid-race, or the sky can clear': 'ฝน หิมะ หรือพายุทรายอาจมาระหว่างแข่ง หรือฟ้าอาจเปิด', 'Bot pit stops': 'บอทแวะซ่อม', 'When the bot drives for you: stop for fuel, tyres, damage, heat or an empty nitro tank': 'ตอนให้บอทขับ แวะเมื่อน้ำมัน ยาง ช่วงล่าง ความร้อน หรือไนโตรเหลือน้อย', 'Smart': 'ตามสภาพรถ', 'Never': 'ไม่แวะ', 'More laps: fuel and tyres run out, so you stop at the pits': 'รอบเยอะ น้ำมันกับยางจะหมด ต้องเข้าพิท', 'Out of fuel': 'น้ำมันหมด', 'The car ran dry. You are out of this race.': 'รถหมดน้ำมัน ออกจากการแข่งขันนี้', 'Try again': 'แข่งใหม่', 'Back': 'กลับ', 'Low fuel': 'น้ำมันใกล้หมด', 'Tyres worn': 'ยางสึกมาก', 'Suspension damaged': 'ช่วงล่างเสียหาย', 'Engine overheating': 'เครื่องร้อนเกิน', 'Service': 'กำลังซ่อม', 'Serviced': 'ซ่อมเสร็จ', 'Service zone ahead: stop in the yellow box': 'จุดซ่อมข้างหน้า จอดในกรอบเหลือง', 'Easy': 'ง่าย', 'Normal': 'ปกติ', 'Hard': 'ยาก', 'Change car or paint': 'เปลี่ยนรถหรือสี', 'Not raced': 'ยังไม่เคยแข่ง', 'Race': 'แข่ง',
+    'Rivals': 'คู่แข่ง', 'Three cars, 3 laps': '3 คัน แข่ง 3 รอบ', 'Laps': 'จำนวนรอบ', 'Game': 'เกม', 'Picture and sound': 'ภาพและเสียง', 'Data': 'ข้อมูล', 'Surface': 'พื้นถนน', 'Weather': 'อากาศ', 'Suggested tyres': 'ยางที่แนะนำ', 'It may turn to': 'อาจเปลี่ยนเป็น', 'It may clear, or stay': 'อาจหยุด หรืออยู่ต่อ', 'Dry tyres': 'ยางแห้ง', 'Wet tyres': 'ยางฝน', 'Snow tyres': 'ยางหิมะ', 'Snow': 'หิมะ', 'Tarmac': 'ลาดยาง', 'Red dirt': 'ดินแดง', 'Sand': 'ทราย', 'Mud': 'โคลน', 'Ice': 'น้ำแข็ง', 'Cobbles': 'หินก้อน', 'Heavy rain is coming': 'ฝนหนักกำลังมา', 'A blizzard is starting': 'พายุหิมะเริ่มแล้ว', 'A thick sandstorm ahead': 'พายุทรายหนาข้างหน้า', 'Screen stays on': 'จอจะไม่ดับ', 'battery saver is on': 'เปิดโหมดประหยัดแบตอยู่', 'not offered by this browser': 'เบราว์เซอร์นี้ไม่รองรับ', 'not allowed here': 'ไม่ได้รับอนุญาต', 'Playing on while you were away': 'กำลังเล่นต่อช่วงที่คุณไม่อยู่', 'Tap to stop': 'แตะเพื่อหยุด', 'Auto': 'ออโต้', 'Auto on': 'ออโต้ทำงาน', 'Skip': 'ข้าม', 'Autopilot': 'ออโต้ทั้งเกม', 'Keep winnings': 'เก็บเงินรางวัล', 'Just watch': 'ดูเล่น', 'The Auto button at the top: the bot plays every event and spends the winnings. What it wins is kept': 'ปุ่มออโต้ด้านบน: บอทเล่นทุกรายการและใช้เงินเอง เงินและรถที่ได้เก็บไว้จริง', 'The Auto button at the top: the bot plays every event. Just watching: when you stop it, everything goes back to how it was': 'ปุ่มออโต้ด้านบน: บอทเล่นทุกรายการ แบบดูเล่น: พอหยุด ทุกอย่างกลับเป็นเหมือนเดิม', 'Autopilot on': 'เปิดออโต้แล้ว', 'Autopilot off: you are driving': 'ปิดออโต้: คุณขับเอง', 'Autopilot off: nothing was kept': 'ปิดออโต้: ไม่ได้เก็บผล', 'Difficulty': 'ระดับความยาก', 'Easy': 'ง่าย', 'Serious': 'จริงจัง', 'Easy: the crew picks tyres and looks after the car. Prizes are 80%': 'ง่าย: ทีมช่างเลือกยางและดูแลรถให้ เงินรางวัล 80%', 'Serious: you pick tyres, watch the gauges and plan your stops': 'จริงจัง: เลือกยางเอง ดูเกจ และวางแผนเข้าจุดซ่อมเอง', 'The crew topped you up': 'ทีมช่างเติมและซ่อมให้แล้ว', 'hp': 'แรงม้า', 'litres': 'ลิตร', 'm': 'ม.', 'kg': 'กก.', 'Weight': 'น้ำหนัก', 'Best suited to': 'เหมาะกับสนาม', 'Tarmac and circuits': 'ลาดยาง/สนามวนรอบ', 'Gravel': 'ลูกรัง', 'Snow and ice': 'หิมะ/น้ำแข็ง', 'Sand and Rally Raid': 'ทราย/แรลลี่เรด', 'No Raid entry': 'ลงเรดไม่ได้', 'Best on:': 'เด่นสุด:', 'Weakest on:': 'อ่อนสุด:', 'Unlock slot': 'ปลดล็อกช่อง', 'An empty workshop slot. Unlock it to build another car of your own.': 'ช่องว่างในอู่ ปลดล็อกเพื่อสร้างรถของคุณอีกคัน', 'Shape': 'รูปทรง', 'Drag a slider to see what changes: green is better, red is worse': 'ลากแถบเพื่อดูว่าเปลี่ยนอะไร: เขียวคือดีขึ้น แดงคือแย่ลง', 'Friend car': 'รถของเพื่อน', 'Workshop': 'อู่สร้างรถ', 'parts': 'ชิ้น', 'Ready to drive': 'พร้อมขับ', 'All five parts are in. It drives!': 'ครบ 5 ชิ้นแล้ว รถวิ่งได้!', 'Buy the parts one by one. The car drives once all five are in.': 'ซื้อชิ้นส่วนทีละชิ้น ครบ 5 ชิ้นรถจะวิ่งได้', 'Chassis': 'โครงรถ', 'Engine': 'เครื่องยนต์', 'Wheels and tyres': 'ล้อและยาง', 'Body panels': 'ตัวถัง', 'Installed': 'ติดตั้งแล้ว', 'Buy': 'ซื้อ', 'Type': 'แบบรถ', 'Sets the drive and the sound. A 4x4, buggy or pickup can enter the Rally Raid': 'กำหนดระบบขับเคลื่อนและเสียง แบบ 4x4 บักกี้ หรือกระบะ ลงแรลลี่เรดได้', 'Hatch': 'แฮทช์', 'Coupe': 'คูเป้', 'Rally': 'แรลลี่', 'Buggy': 'บักกี้', 'Pickup': 'กระบะ', 'Length': 'ความยาว', 'Width': 'ความกว้าง', 'Height': 'ความสูง', 'Spoiler': 'สปอยเลอร์', 'None': 'ไม่มี', 'Lip': 'ลิ้นหลัง', 'Wing': 'ปีก', 'Big wing': 'ปีกใหญ่', 'Roof rack': 'แร็คหลังคา', 'Body colour': 'สีตัวรถ', 'Stripe colour': 'สีลาย', 'Stripes': 'ลาย', 'Side': 'ข้าง', 'Band': 'คาด', 'Centre': 'กลาง', 'Split': 'แบ่งครึ่ง', 'Twin': 'คู่', 'Name': 'ชื่อรถ', 'My car': 'รถของฉัน', 'Built by you, part by part.': 'รถที่คุณสร้างเอง ทีละชิ้น', 'Your car is ready!': 'รถของคุณพร้อมแล้ว!', 'Your name': 'ชื่อของคุณ', 'Shown with the ghosts you share': 'แสดงพร้อมผีรถที่คุณแชร์', 'Driver': 'นักขับ', 'Back up progress': 'สำรองข้อมูล', 'Save everything to a file: credits, cars, upgrades, times and ghosts': 'บันทึกทุกอย่างเป็นไฟล์: เงิน รถ อัปเกรด เวลา และผีรถ', 'Save file': 'บันทึกไฟล์', 'Restore progress': 'นำข้อมูลกลับ', 'This replaces your progress on this device.': 'ข้อมูลในเครื่องนี้จะถูกแทนที่', 'Open a backup file, on this device or another': 'เปิดไฟล์สำรอง ในเครื่องนี้หรือเครื่องอื่น', 'Keep mine': 'เก็บของเดิม', 'Replace': 'แทนที่', 'Open file': 'เปิดไฟล์', 'Friend ghost': 'ผีรถของเพื่อน', 'Open a ghost file a friend sent you, then race it with Ghost car set to Friend': 'เปิดไฟล์ผีรถที่เพื่อนส่งมา แล้วตั้งผีรถเป็น "เพื่อน" เพื่อแข่งด้วย', 'Race your own best run, or a friend\'s': 'แข่งกับสถิติตัวเอง หรือของเพื่อน', 'Mine': 'ของฉัน', 'Friend': 'เพื่อน', 'That is not a Dustline backup': 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของเกม', 'Progress restored': 'นำข้อมูลกลับแล้ว', 'That is not a Dustline ghost': 'ไฟล์นี้ไม่ใช่ไฟล์ผีรถ', 'Share ghost': 'แชร์ผีรถ', 'Car condition': 'สภาพรถ', 'Four gauges under the nitro bar: engine heat, tyres, suspension and fuel.': 'เกจ 4 ตัวใต้แถบไนโตร: ความร้อนเครื่อง ยาง ช่วงล่าง และน้ำมัน', 'Green is fine, yellow is half gone, red and flashing is trouble.': 'เขียวคือปกติ เหลืองคือเหลือครึ่ง แดงกะพริบคือวิกฤต', 'Smoke means the engine is too hot. A car that leans or shakes has broken suspension.': 'มีควันคือเครื่องร้อนเกิน รถเอียงหรือสั่นคือช่วงล่างเสียหาย', 'Out of fuel means out of the race.': 'น้ำมันหมดคือออกจากการแข่ง', 'Service stops': 'จุดซ่อมและจุดเติม', 'Stop inside the yellow box and the crew starts work. Long boxes have four bays.': 'จอดในกรอบเหลือง ช่างจะเริ่มทำงานทันที กรอบยาวมี 4 ช่องจอด', 'A full service takes 18 seconds and fixes everything. A raid refuel stop takes 12 seconds: fuel, tyres and nitro.': 'ซ่อมเต็มใช้ 18 วินาที ซ่อมทุกอย่าง จุดเติมในแรลลี่เรดใช้ 12 วินาที เติมน้ำมัน เปลี่ยนยาง เติมไนโตร', 'The yellow squares on the mini map show where the stops are.': 'สี่เหลี่ยมเหลืองบนมินิแมพคือจุดซ่อมหรือจุดเติม', 'Nitro': 'ไนโตร', 'Use nitro on a straight for a burst of speed.': 'กดไนโตรบนทางตรงเพื่อเร่งความเร็ว', 'Holding it too long overheats the engine, and it loses power until it cools.': 'กดค้างนานเกินไปเครื่องจะร้อนเกิน กำลังตกจนกว่าจะเย็นลง', 'A bigger nitro tank is an upgrade in the garage. A service fills it again.': 'อัปเกรดถังไนโตรได้ที่อู่รถ แวะซ่อมแล้วไนโตรจะเต็มอีกครั้ง', 'Weather and tyres': 'อากาศและยาง', 'Rain, snow or a sandstorm can arrive mid-race. The forecast before the start gives the odds.': 'ฝน หิมะ หรือพายุทรายมาได้ระหว่างแข่ง พยากรณ์ก่อนออกตัวบอกโอกาส', 'Dry tyres are fastest on a dry road. Wet tyres grip in the rain. Snow tyres are for snow and ice.': 'ยางแห้งเร็วสุดบนถนนแห้ง ยางฝนเกาะตอนฝนตก ยางหิมะสำหรับหิมะและน้ำแข็ง', 'The wrong tyres slide more. The crew fits the right ones at a service.': 'ใส่ยางผิดจะลื่นกว่า แวะซ่อมแล้วช่างเปลี่ยนยางให้เหมาะกับอากาศ', 'Seven days in a row. Your times add up.': 'แข่ง 7 วันต่อเนื่อง เวลาทุกวันรวมกัน', 'Two refuel stops a day. If the fuel will not reach the next one, pause and call the mechanic: the further from a stop, the longer it takes.': 'วันละ 2 จุดเติม ถ้าน้ำมันไม่ถึงจุดถัดไป กดหยุดแล้วเรียกช่าง ยิ่งไกลจุดเติมยิ่งเสียเวลา', 'Between days choose a full service, which adds 18 seconds, or keep going with the wear.': 'ระหว่างวันเลือกซ่อมเต็ม (บวก 18 วินาที) หรือไปต่อทั้งสภาพเดิม', 'Progress saves after every day and at each refuel stop.': 'บันทึกทุกครั้งที่จบวัน และทุกครั้งที่ผ่านจุดเติม', 'How to play': 'วิธีเล่น', 'Gauges, service stops, nitro, tyres and the Rally Raid': 'เกจ จุดซ่อม ไนโตร ยาง และแรลลี่เรด', 'Open': 'เปิด', 'Toughness': 'ความทน', 'Fuel tank': 'ถังน้ำมัน', 'Progress saved': 'บันทึกแล้ว', 'Day resumed at the refuel stop': 'เล่นต่อจากจุดเติมที่บันทึกไว้', 'Raids': 'แข่ง', 'Wins': 'ชนะ', 'Podiums': 'โพเดียม', 'Best total': 'เวลารวมดีสุด', 'Best': 'ดีสุด', 'Pit': 'เติม', 'Mech': 'ช่าง', 'Morocco': 'โมร็อกโก', 'Australia': 'ออสเตรเลีย', 'Kenya': 'เคนยา', 'Rally Raid': 'แรลลี่เรด', 'Seven days, seven countries. One long loop a day against three rivals. The times add up.': '7 วัน 7 ประเทศ วันละ 1 สนามวงใหญ่ แข่งกับคู่แข่ง 3 คัน เวลาทุกวันรวมกันเป็นอันดับสุดท้าย', 'Entry fee': 'ค่าสมัคร', 'Prize for the win': 'รางวัลที่ 1', 'Enter the raid': 'สมัครแข่ง', 'Not enough credits': 'เครดิตไม่พอ', 'Choose a raid car': 'เลือกรถสาย Raid', 'Engine upgrades count up to level 3': 'อัปเกรดเครื่องยนต์ใช้ได้ไม่เกินขั้น 3', 'Two refuel stops a day: fuel, tyres and nitro. The mechanic can come out anywhere, but it costs time.': 'วันละ 2 จุดเติม: น้ำมัน ยาง และไนโตร เรียกช่างได้ทุกที่ แต่เสียเวลา', 'Retire': 'ถอนตัว', 'Not raced': 'ยังไม่แข่ง', 'Bivouac': 'ค่ายพัก', 'Full service': 'ซ่อมเต็ม', 'Repairs everything. Adds 18 s to your total': 'ซ่อมทุกอย่าง บวกเวลารวม 18 วินาที', 'Keep going as you are': 'ไปต่อแบบนี้', 'Saves the time, keeps the wear': 'ไม่เสียเวลา แต่สภาพรถเท่าเดิม', 'Day results': 'ผลวันนี้', 'Overall': 'อันดับรวม', 'Day over': 'จบวัน', 'Rally Raid over': 'จบแรลลี่เรด', 'Out of fuel: +10 min': 'น้ำมันหมด: +10 นาที', 'Call the mechanic': 'เรียกช่าง', 'Fuel will not reach the next stop: call the mechanic': 'น้ำมันไม่ถึงจุดเติมถัดไป เรียกช่าง', 'Short cut: +10 s': 'ตัดทาง: +10 วินาที', 'Mechanic on the way': 'ช่างกำลังมา', 'Tap a tyre to start': 'แตะยางเพื่อออกตัว', 'Saudi Arabia': 'ซาอุดีอาระเบีย', 'Mongolia': 'มองโกเลีย', 'Chile': 'ชิลี', 'Kazakhstan': 'คาซัคสถาน', 'Hot desert': 'ทะเลทรายร้อน', 'Rocky desert': 'ทะเลทรายหิน', 'Steppe': 'ทุ่งหญ้าสเตปป์', 'High desert': 'ทะเลทรายที่ราบสูง', 'Outback': 'เอาท์แบ็ก', 'Savanna': 'สะวันนา', 'Snow steppe': 'ทุ่งหิมะ', 'Dunes to the horizon. Keep the momentum and watch the fuel.': 'เนินทรายสุดลูกหูลูกตา รักษาความเร็วและระวังน้ำมัน', 'Rocky piste and soft sand under the mountains.': 'ทางหินและทรายนุ่มใต้เทือกเขา', 'Endless grass, mud after the rain and river crossings.': 'ทุ่งหญ้าไม่สิ้นสุด โคลนหลังฝน และข้ามแม่น้ำ', 'The driest desert on Earth. Start at dusk, finish in the dark on your headlights.': 'ทะเลทรายที่แห้งที่สุดในโลก ออกตัวตอนพลบค่ำ เข้าเส้นชัยตอนมืดด้วยไฟหน้า', 'x-old-atacama': 'ทะเลทรายที่แห้งที่สุดในโลก ถนนแข็งวิ่งเร็ว และข้ามลำน้ำ', 'Red sand ridges and outback dirt.': 'สันทรายแดงและถนนดินเอาท์แบ็ก', 'Herds, rivers and red mud in the rains.': 'ฝูงสัตว์ แม่น้ำ และโคลนแดงหน้าฝน', 'The final day. Packed snow and sheet ice across the steppe.': 'วันสุดท้าย หิมะอัดแน่นและน้ำแข็งทั่วทุ่ง', 'Raid buggy. Fast and light on sand, but a small fuel tank.': 'บักกี้สาย Raid เบาและเร็วบนทราย แต่ถังน้ำมันเล็ก', 'Big raid 4x4. Slower, but tough, with a huge tank.': '4x4 สาย Raid ตัวใหญ่ ช้ากว่าแต่ทนทาน ถังน้ำมันใหญ่', 'Now': 'ตอนนี้', 'Forecast': 'พยากรณ์', 'Rain later': 'ฝนจะตก', 'Snow later': 'หิมะจะตก', 'Sandstorm later': 'พายุทรายจะมา', 'Clearing later': 'ฟ้าจะเปิด', 'No change expected': 'อากาศคงที่', 'Dry tyres': 'ยางแห้ง', 'Wet tyres': 'ยางฝน', 'Snow tyres': 'ยางหิมะ', 'Fastest on a dry road. Slides in the wet': 'เร็วสุดบนถนนแห้ง ลื่นตอนเปียก', 'Grip in the rain. Wear fast when dry': 'เกาะถนนตอนฝนตก สึกเร็วถ้าถนนแห้ง', 'Studs for snow and ice. Slow on tarmac': 'ยางหนามสำหรับหิมะและน้ำแข็ง ช้าบนลาดยาง', 'Recommended': 'แนะนำ', 'Rain is coming': 'ฝนกำลังมา', 'Snow is starting': 'หิมะเริ่มตก', 'Sandstorm ahead': 'พายุทรายกำลังมา', 'Skies clearing': 'ฟ้ากำลังเปิด', 'Wrong tyres: stop at the service': 'ยางไม่เหมาะกับอากาศ แวะจุดซ่อมเพื่อเปลี่ยน', 'Changing weather': 'อากาศเปลี่ยนระหว่างแข่ง', 'Rain, snow or a sandstorm can arrive mid-race, or the sky can clear': 'ฝน หิมะ หรือพายุทรายอาจมาระหว่างแข่ง หรือฟ้าอาจเปิด', 'Bot pit stops': 'บอทแวะซ่อม', 'When the bot drives for you: stop for fuel, tyres, damage, heat or an empty nitro tank': 'ตอนให้บอทขับ แวะเมื่อน้ำมัน ยาง ช่วงล่าง ความร้อน หรือไนโตรเหลือน้อย', 'Smart': 'ตามสภาพรถ', 'Never': 'ไม่แวะ', 'More laps: fuel and tyres run out, so you stop at the pits': 'รอบเยอะ น้ำมันกับยางจะหมด ต้องเข้าพิท', 'Out of fuel': 'น้ำมันหมด', 'The car ran dry. You are out of this race.': 'รถหมดน้ำมัน ออกจากการแข่งขันนี้', 'Try again': 'แข่งใหม่', 'Back': 'กลับ', 'Low fuel': 'น้ำมันใกล้หมด', 'Tyres worn': 'ยางสึกมาก', 'Suspension damaged': 'ช่วงล่างเสียหาย', 'Engine overheating': 'เครื่องร้อนเกิน', 'Service': 'กำลังซ่อม', 'Serviced': 'ซ่อมเสร็จ', 'Service zone ahead: stop in the yellow box': 'จุดซ่อมข้างหน้า จอดในกรอบเหลือง', 'Easy': 'ง่าย', 'Normal': 'ปกติ', 'Hard': 'ยาก', 'Change car or paint': 'เปลี่ยนรถหรือสี', 'Not raced': 'ยังไม่เคยแข่ง', 'Race': 'แข่ง',
     'Long straights and fast sweepers in Italy.': 'อิตาลี ทางตรงยาว โค้งกว้างความเร็วสูง', 'A technical Japanese circuit with S bends.': 'ญี่ปุ่น โค้งตัว S ต้องใช้เทคนิค',
     'A wide, flat-out desert oval in Morocco.': 'โมร็อกโก วงรีกลางทะเลทราย เหยียบยาว', 'Sideways on Australian red dirt.': 'ออสเตรเลีย สไลด์บนดินแดง', 'Night racing under the Icelandic aurora.': 'ไอซ์แลนด์ แข่งกลางคืนใต้แสงเหนือ',
     'Race over': 'จบการแข่ง', 'Best time': 'เวลาดีที่สุด', 'Finishing order': 'ลำดับเข้าเส้นชัย', 'Race again': 'แข่งอีกครั้ง', 'You': 'คุณ',
