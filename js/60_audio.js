@@ -87,12 +87,13 @@ const Audio2 = (() => {
     if (A._eng !== sp.id) { A._eng = sp.id; A._g.forEach((g, k) => g.gain.value = E[1][k]); }
     const f = E[0] * (1 + rpm * E[4]) * (car.shiftT > 0 ? 0.9 : 1) * (boost ? 1.07 : 1);
     o1.frequency.setTargetAtTime(f, t, 0.03); o2.frequency.setTargetAtTime(f * 0.5, t, 0.03); o3.frequency.setTargetAtTime(f * E[2], t, 0.03);
-    engFilt.frequency.setTargetAtTime((260 + rpm * 1500 + car.thr * 900) * E[3] * (boost ? 1.4 : 1), t, 0.05);
+    const tune = (sp.lv && sp.lv.e) || 0; /* a built engine: brighter, louder, a harder edge */
+    engFilt.frequency.setTargetAtTime((260 + rpm * 1500 + car.thr * 900) * E[3] * (boost ? 1.4 : 1) * (1 + 0.45 * tune), t, 0.05);
     nosGain.gain.setTargetAtTime((boost ? 0.13 : 0) * gainM, t, boost ? 0.04 : 0.15); nosFilt.frequency.setTargetAtTime(1300 + car.speed * 6, t, 0.1);
     let nr = null, nd = 1e9; for (const o of (G.rivals || [])) { const d = Math.hypot(o.car.x - car.x, o.car.y - car.y); if (d < nd) { nd = d; nr = o; } }
     if (nr) { const R = ENG[nr.body] || E, rf = R[0] * (1 + nr.car.rpm * R[4]) * (nr.boosting ? 1.07 : 1); rvO.frequency.setTargetAtTime(rf, t, 0.05); rvO2.frequency.setTargetAtTime(rf * 0.5, t, 0.05); rvFilt.frequency.setTargetAtTime((300 + nr.car.rpm * 1200) * R[3], t, 0.1); }
     rvGain.gain.setTargetAtTime(nr ? 0.07 * clamp(1 - nd / 260, 0, 1) * (0.4 + 0.6 * (nr.car.thr || 0)) * gainM : 0, t, 0.08);
-    engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * gainM, t, 0.05);
+    engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * (1 + 0.3 * tune) * gainM, t, 0.05);
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
       skidFilt.frequency.setTargetAtTime(500, t, 0.05); skidFilt.Q.value = 0.7;

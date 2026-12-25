@@ -84,8 +84,14 @@ CARS.push( /* two raid cars: a light buggy with a small tank, and a big, tough 4
    make a metre, so what the eye sees and what the dial says agree. Top speed and pull come from the sheet; brakes from CAR_BRAKE. */
 const SPD_SHOW = 1;
 const CAR_SPEC = { pikku: [175, 90, 900], tuk: [150, 45, 420], volpe: [220, 150, 1000], bushman: [180, 200, 2050], tundra: [190, 300, 2350], hopper: [170, 220, 850], kestrel: [230, 300, 1250], sabre: [250, 480, 900], falco: [330, 700, 1600], formula: [350, 1000, 770], viper: [165, 200, 900], atlas: [170, 360, 2000] };
+/* how far each car can be built up: engine power, top speed, grip, brakes at the top upgrade, as multiples of the stock car.
+   A road car has a long way to go; a racing car is near its limit from the factory. */
+const CAR_UPH = { pikku: [2.2, 1.3, 1.25, 1.3], tuk: [2.0, 1.3, 1.2, 1.3], volpe: [1.85, 1.25, 1.25, 1.3], bushman: [1.6, 1.2, 1.2, 1.3], tundra: [1.5, 1.18, 1.2, 1.3],
+  hopper: [1.4, 1.15, 1.2, 1.25], kestrel: [1.27, 1.12, 1.15, 1.2], sabre: [1.25, 1.1, 1.15, 1.2], falco: [1.2, 1.08, 1.12, 1.15], formula: [1.08, 1.06, 1.1, 1.1],
+  viper: [1.25, 1.08, 1.15, 1.2], atlas: [1.25, 1.08, 1.15, 1.2] };
+const CAR_UPG = { pikku: 0.157, volpe: 0.145, tundra: 0.095, kestrel: 0.083, sabre: 0.085, hopper: 0.086, tuk: 0.15, bushman: 0.104, falco: 0.083, formula: 0.077, viper: 0.07, atlas: 0.068 }; /* stage time saved fully built, measured with the bot over four rally surfaces */
 const CAR_BRAKE = { formula: 2.4, falco: 1.5, sabre: 1.3, kestrel: 1.2, volpe: 1.1, viper: 1.1 }; /* how hard each car can stop: a Formula car brakes at about 4 g */
-for (const c of CARS) { c.brakeK = CAR_BRAKE[c.id] || 1; const s = CAR_SPEC[c.id]; if (!s) continue; c.vmax = s[0]; c.hp0 = s[1]; c.kg0 = s[2]; c.top = s[0] / SPD_SHOW / 129.1; c.power = 1.5 * Math.pow(s[1] / s[2], 0.25); c.pwkg = s[1] * 745.7 / s[2]; c.vol0 = carVol(c); } /* pwkg: watts per kilo, what the car pulls with */
+for (const c of CARS) { c.brakeK = CAR_BRAKE[c.id] || 1; c.upH = CAR_UPH[c.id] || [1.3, 1.12, 1.15, 1.2]; c.upG = CAR_UPG[c.id] || 0.083; const s = CAR_SPEC[c.id]; if (!s) continue; c.vmax = s[0]; c.hp0 = s[1]; c.kg0 = s[2]; c.top = s[0] / SPD_SHOW / 129.1; c.power = 1.5 * Math.pow(s[1] / s[2], 0.25); c.pwkg = s[1] * 745.7 / s[2]; c.vol0 = carVol(c); } /* pwkg: watts per kilo, what the car pulls with */
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);
 
 function buildCarVox(sp, pt, o) {
@@ -283,8 +289,8 @@ const FIT_SURF = [['tar', 'Tarmac and circuits'], ['grav', 'Gravel'], ['snow', '
 function carNums(sp) { /* sp: a tuned spec */
   const n = (v) => clamp(v, 0, 1), mph = typeof Save !== 'undefined' && Save.d.set.mph;
   const u = { pw: n((sp.power - 0.75) / 0.9), tp: n((sp.top - 0.5) / 0.92), gr: n((sp.grip - 0.85) / 0.25), st: n((sp.steer - 0.85) / 0.3), lo: n((sp.loose - 0.85) / 0.47), to: n(((sp.tough || 1) - 0.7) / 0.9), tk: n(((sp.tankK || 1) - 0.6) / 0.8) };
-  const kmh = 129.1 * sp.top * SPD_SHOW, bp = CAR_BY_ID[sp.id] && CAR_BY_ID[sp.id].power;
-  return { u, hp: Math.round(sp.hp0 && bp ? sp.hp0 * sp.power / bp : sp.power * 160), spd: Math.round(mph ? kmh * 0.6214 : kmh), unit: mph ? 'mph' : 'km/h', grip: Math.round(u.gr * 100), steer: Math.round(u.st * 100), loose: Math.round(u.lo * 100), tough: Math.round(u.to * 100), tank: Math.round(55 * (sp.tankK || 1)), kg: carKg(sp), dims: carDims(sp),
+  const kmh = 129.1 * sp.top * SPD_SHOW, bc = CAR_BY_ID[sp.id], bp = bc && (bc.pwkg || bc.power), sv = sp.pwkg || sp.power;
+  return { u, hp: Math.round(sp.hp0 && bp ? sp.hp0 * sv / bp : sp.power * 160), spd: Math.round(mph ? kmh * 0.6214 : kmh), unit: mph ? 'mph' : 'km/h', grip: Math.round(u.gr * 100), steer: Math.round(u.st * 100), loose: Math.round(u.lo * 100), tough: Math.round(u.to * 100), tank: Math.round(55 * (sp.tankK || 1)), kg: carKg(sp), dims: carDims(sp),
     fit: { tar: 0.4 * u.tp + 0.35 * u.gr + 0.25 * u.st, grav: 0.45 * u.lo + 0.25 * u.to + 0.3 * u.pw, snow: 0.35 * u.gr + 0.35 * u.lo + 0.15 * u.st + (sp.drive === 'awd' ? 0.15 : 0), sand: 0.4 * u.lo + 0.25 * u.to + 0.2 * u.tk + 0.15 * u.pw } };
 }
 const fitStars = (v) => v >= 0.56 ? 3 : v >= 0.36 ? 2 : 1;

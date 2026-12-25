@@ -16,14 +16,15 @@ const UPGRADES = [
 const UP_PRICE = [300, 600, 1000, 1500, 2200], UP_MAX = 5, UP_GAIN = 0.07; // UP_GAIN: share of stage time a fully upgraded car saves, measured with the bot
 function carUp(carId) { return (typeof Save !== 'undefined' && Save.d.up && Save.d.up[carId]) || {}; }
 function upCount(carId) { const u = carUp(carId); return UPGRADES.reduce((a, g) => a + (u[g.id] || 0), 0); }
-function upGain(carId) { return UP_GAIN * upCount(carId) / (UPGRADES.length * UP_MAX); }
+function upGain(carId) { const c = CAR_BY_ID[carId]; return ((c && c.upG) || UP_GAIN) * upCount(carId) / (UPGRADES.length * UP_MAX); } /* upG: the share of stage time this car saves fully built, measured with the bot */
 function halfUp(carId) { const u = carUp(carId), h = {}; for (const g of UPGRADES) h[g.id] = (u[g.id] || 0) / 2; return h; }
 function tunedSpec(carId, up) {
   const base = CAR_BY_ID[carId], u = up || carUp(carId), sp = Object.create(base), f = (k) => (u[k] || 0) / UP_MAX;
-  sp.power = base.power * (1 + 0.15 * f('e')); if (base.pwkg) sp.pwkg = base.pwkg * (1 + 0.15 * f('e')); sp.top = base.top * (1 + 0.07 * f('e'));
-  sp.grip = base.grip * (1 + 0.15 * f('t'));
-  sp.loose = Math.min(1.1, base.loose * (1 + 0.15 * f('s'))); sp.bumpK = 1 - 0.4 * f('s');
-  sp.brake = (base.brakeK || 1) * (1 + 0.25 * f('b'));
+  const H = base.upH || [1.3, 1.12, 1.15, 1.2], pm = 1 + (H[0] - 1) * f('e'); /* each car has its own headroom: see CAR_UPH */
+  sp.power = base.power * Math.pow(pm, 0.25); if (base.pwkg) sp.pwkg = base.pwkg * pm; sp.top = base.top * (1 + (H[1] - 1) * f('e'));
+  sp.grip = base.grip * (1 + (H[2] - 1) * f('t'));
+  sp.loose = Math.min(1.6, base.loose * (1 + 0.2 * f('s'))); sp.bumpK = 1 - 0.4 * f('s'); /* better dampers: steadier on loose ground and bumps */
+  sp.brake = (base.brakeK || 1) * (1 + (H[3] - 1) * f('b'));
   sp.lv = { e: f('e'), t: f('t'), s: f('s') }; // upgrades also slow the wear
   return sp;
 }
