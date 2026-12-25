@@ -3,7 +3,7 @@
 // ---------- drift contest: two laps alone, scored on angle, speed and how long the slide is held ----------
 const DRIFT_LAPS = 2, DRIFT_PAY = [0, 500, 1100, 2000];
 const DRIFT_NAMES = ['K. Tsuchida', 'M. Keane', 'R. Vasquez', 'J. Sato', 'A. Novak'];
-const DRIFT_TARGET = { c1: [600, 1800, 3800], c2: [600, 1800, 3800], c3: [500, 1500, 3000], c4: [1500, 4000, 9000], c5: [600, 1800, 3800] }; // bronze, silver, gold: the bot, which slides little, sits near bronze in most cars
+const DRIFT_TARGET = { c1: [1000, 3000, 6500], c2: [1000, 3000, 6500], c3: [800, 2500, 5500], c4: [2500, 6000, 12000], c5: [1000, 3000, 6500] }; // bronze, silver, gold
 function driftTarget(id) { return DRIFT_TARGET[id] || DRIFT_TARGET.c1; }
 function driftCircuits() { return CIRCUITS.filter(c => !c.gp); }
 function driftMedal(id, score) { const t = driftTarget(id); return score >= t[2] ? 3 : score >= t[1] ? 2 : score >= t[0] ? 1 : 0; }

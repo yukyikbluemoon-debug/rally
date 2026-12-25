@@ -114,7 +114,7 @@ function stepCar(run, car, inp, dt, fx) {
     const loose = su.dust || S.surf === SURF.ice ? 1 : (run.wet ? 0.5 : 0);
     let latMax = 640 * lat * sp.grip * (car.gripK || 1) * gripAtSpeed(Math.abs(vf), loose);
     if (car.hb) latMax *= 0.3;
-    if (run.mode === 'drift') latMax *= 1 - 0.3 * clamp(Math.abs(car.steer) * 1.6, 0, 1) * clamp(car.thr + 0.3, 0, 1); // drift contest: show tyres, the tail steps out on the power
+    if (run.mode === 'drift') latMax *= 1 - (sp.drive === 'fwd' ? (BOTP.fw == null ? 0.45 : BOTP.fw) : 0.3) * clamp(Math.abs(car.steer) * 1.6, 0, 1) * clamp(car.thr + 0.3, 0, 1); // drift contest: show tyres, the tail steps out on the power
     car.spin = Math.max(0, car.spin - dt); car.cool = Math.max(0, car.cool - dt);
     if (car.spin > 0) latMax *= 0.3; // just been hit: the tyres have let go
     // once the tyres let go they hold less than they did just before: a slide carries on until the car slows or straightens
@@ -351,13 +351,28 @@ function botDrive(run, skill, out) {
   out.thr = v < allow ? 1 : 0;
   out.brk = v > allow + 8 ? 1 : 0;
   out.hb = false;
-  if (run.mode === 'drift' && v > 90 && Math.abs(out.steer) > 0.45 && !out.brk && Math.abs(err) < 0.8) { out.hb = Math.abs(car.vl) < 60; out.thr = 1; } // the bot flicks the tail out
   if (Math.abs(err) > 0.9 && v > 60) { out.thr = 0.3; }
   // stuck: back up
   car._stuck = (v < 6 && run.state === 'run') ? (car._stuck || 0) + DT : 0;
   if (car._stuck > 1.2) { car._rev = 0.9; car._stuck = 0; }
   if (car._rev > 0) { car._rev -= DT; out.thr = 0; out.brk = 1; out.steer = -out.steer; }
+  else if (run.mode === 'drift' && (!out.brk || Math.abs(car.vl) > 20)) botShowOff(run, out);
   return out;
+}
+// the drift contest: flick the tail out in the corners, and swing from side to side on the straights (numbers found by trial over every drift circuit)
+const SHOW_OFF = {
+  other: { v: 90, th: 0.6, vl: 120, per: 30, duty: 0.15, g: 1.4, wa: 1, wp: 120, wh: 0.12 },
+  fwd: { v: 50, th: 0.9, vl: 40, per: 72, duty: 0.15, g: 2.5, wa: 2, wp: 120, wh: 0.05 }, // front drive needs a harder swing
+};
+function botShowOff(run, out) {
+  const car = run.car, P = car.spec.drive === 'fwd' ? SHOW_OFF.fwd : SHOW_OFF.other, slide = Math.abs(car.vl);
+  if (car.speed <= P.v) return;
+  if (Math.abs(out.steer) > P.th) {
+    if (slide < P.vl) { out.hb = run.tick % P.per < P.per * P.duty; out.steer = clamp(out.steer * P.g, -1, 1); out.thr = 1; }
+  } else {
+    const ph = (run.tick % P.wp) / P.wp;
+    out.steer = clamp(out.steer + (ph < 0.5 ? P.wa : -P.wa), -1, 1); out.hb = ph % 0.5 < P.wh && slide < P.vl; out.thr = 1;
+  }
 }
 function botTime(stage, carId, skill) {
   const W = buildWorld(stage), run = makeRun(W, carId, 0), inp = { steer: 0, thr: 0, brk: 0, hb: false };

@@ -536,6 +536,7 @@ const UI = (() => {
       if (G.W && !G.attract) G.auto = 1; toast('Autopilot on');
     } else {
       G.auto = 0; AP.speed = 1; if (AP.cam0) set().cam = AP.cam0; G.apWatch = false;
+      if (AP.laps) { set().laps = AP.laps; AP.laps = 0; Save.store(); }
       if (AP.snap) { const keep = Save.d.set; Save.merge(JSON.parse(AP.snap)); Save.d.set = keep; AP.snap = null; applyAllCustom(); syncCustom(); Save.store(); show('title'); toast('Autopilot off: nothing was kept'); BotLog.add('ปิดออโต้: คืนค่าเดิม รถที่ซื้อและอัปเกรดระหว่างออโต้ไม่ถูกเก็บ', 'Auto off: everything is as before, purchases and upgrades were not kept'); }
       else toast('Autopilot off: you are driving');
     }
@@ -548,6 +549,7 @@ const UI = (() => {
   }
   const PART_TH = { e: 'เครื่องยนต์', t: 'ยาง', s: 'ช่วงล่าง', b: 'เบรก', n: 'ไนโตร', w: 'ลดน้ำหนัก', u: 'เทอร์โบ', g: 'เกียร์', c: 'ECU' };
   const KIND_TH = { rally: 'ทางแรลลี่', circ: 'สนามวนรอบ', raid: 'ทะเลทรายและทางไกล' }, KIND_EN = { rally: 'rally roads', circ: 'circuits', raid: 'the long raid' };
+  const DRIFT_PICK = ['sabre', 'kestrel', 'volpe', 'falco', 'hopper', 'tuk', 'bushman', 'tundra', 'pikku']; /* best sliders first */
   function apShop(kind) { /* buy a better car when there is money to spare, then upgrade the one that will drive */
     const cur = apCarFor(kind), curF = cur ? apFit(cur.id, kind) : 0, reserve = kind === 'raid' ? RAID_FEE + 500 : 1500;
     const buy = CARS.filter(c => !Save.d.owned[c.id] && !isCustom(c.id) && c.price > 0 && Save.d.credits - c.price >= reserve && (kind !== 'raid' || RAID_CARS.includes(c.id)))
@@ -572,11 +574,28 @@ const UI = (() => {
     const R = Save.d.raid;
     if (R && !R.done) { if (apShop('raid')) { apSay('raid'); act('raidgo'); return; } }
     for (const k of ['cup', 'gp']) { const c = Save.d[k]; if (c && !c.done && c.i > 0) { apShop('circ'); apSay('circ', CUPS[k][c.i]); act('cup', k); return; } }
-    const k = Save.d.apk = ((Save.d.apk || 0) + 1) % 8;
+    const k = Save.d.apk = ((Save.d.apk || 0) + 1) % 10;
+    if (k === 2 || k === 5) { apDrift(); return; }
+    if (k === 9 && apMission()) return;
     if (k === 3) { apShop('circ'); apSay('circ', CUPS.cup[0]); act('cup', 'cup'); return; }
     if (k === 6 && apShop('raid') && Save.d.credits >= RAID_FEE) { apSay('raid'); act('raidgo'); return; }
     if (k === 7) { apShop('circ'); BotLog.add('เลือกแข่ง Grand Prix ' + CUPS.gp[0].name + ' (ใช้รถ Formula)', 'Next: Grand Prix ' + CUPS.gp[0].name + ' (Formula cars)'); act('cup', 'gp'); return; }
     apShop('rally'); apSay('rally', nextStage()); act('drive', nextStage().id);
+  }
+  function apDrift() { /* the drift contest: the circuit with the poorest medal, in the car that slides best */
+    apShop('circ'); Save.d.car = DRIFT_PICK.find(id => Save.d.owned[id]) || Save.d.car;
+    const book = Save.d.drift || {}, list = driftCircuits().slice().sort((a, b) => ((book[a.id] || {}).medal || 0) - ((book[b.id] || {}).medal || 0) || ((book[a.id] || {}).score || 0) - ((book[b.id] || {}).score || 0));
+    const c = list[0], n = CAR_BY_ID[Save.d.car].name;
+    BotLog.add('เลือกแข่งดริฟต์ ' + c.name + ' ใช้ ' + n, 'Next: drift contest at ' + c.name + ' in the ' + n); act('drift', c.id);
+  }
+  function apMission() { /* go after a mission that needs a particular event */
+    const done = Save.d.missions || {};
+    const want = ['harbour', 'long', 'gppod'].filter(id => !done[id]);
+    if (!want.length) return false;
+    const id = want[(Save.d.apm = (Save.d.apm || 0) + 1) % want.length], m = MISSIONS.find(x => x.id === id);
+    if (id === 'long') { apShop('circ'); AP.laps = set().laps || 3; set().laps = 5; BotLog.add('ตามภารกิจ: แข่ง 5 รอบ', 'Mission: ' + m.name + ', a 5-lap race'); act('drive', CUPS.cup[0].id); return true; }
+    const c = CUPS.gp.find(x => x.harbour); apShop('circ');
+    BotLog.add('ตามภารกิจ: แข่งที่ ' + c.name, 'Mission: ' + m.name + ' at ' + c.name); act('drive', c.id); return true;
   }
   function apTick(dt) {
     botWatch();
@@ -596,7 +615,8 @@ const UI = (() => {
     if (screen === 'quali') { const b = $('ui').querySelector('[data-a=race]'); if (b) act('race', b.dataset.v); return; }
     if (screen === 'rday') { const R = Save.d.raid; if (R && !R.done) { const c = R.cond, fix = c && (c.susp < 0.6 || c.tyre < 0.5) ? 1 : 0; BotLog.add(fix ? 'ให้ช่างซ่อมก่อนเริ่มวันใหม่: ยางหรือช่วงล่างสึกมาก' : 'ไม่ซ่อม ออกวันใหม่เลย: รถยังดีอยู่', fix ? 'Repairing before the next day: tyres or suspension are badly worn' : 'No repair: the car is still fine'); act('rnext', fix); } else apNext(); return; }
     if (screen === 'tyres') { const b = $('ui').querySelector('.btn.go'); if (b) b.click(); return; }
-    if (['results', 'cresults', 'dnf', 'champ'].includes(screen)) { if (AP.seen !== results) { AP.seen = results; AP.t = AP.speed === 99 ? 1.2 : 4; return; } }
+    if (['results', 'cresults', 'dresults', 'dnf', 'champ'].includes(screen)) { if (AP.seen !== results) { AP.seen = results; AP.t = AP.speed === 99 ? 1.2 : 4; return; } }
+    if (AP.laps) { set().laps = AP.laps; AP.laps = 0; } /* back to your own race length */
     apNext(); AP.t = 2;
   }
   U.apTick = apTick;
@@ -621,7 +641,8 @@ const UI = (() => {
     r._logSvc = busy;
   }
   function botResult(run, o) { /* how the bot's event ended and what it paid */
-    if (!(G.auto || AP.on) || !o || run.mode === 'quali' || run.mode === 'drift') return;
+    if (!(G.auto || AP.on) || !o || run.mode === 'quali') return;
+    if (o.drifted) { BotLog.add('จบดริฟต์ ' + run.W.stage.name + ' ได้ ' + o.score + ' แต้ม (+' + o.credits + ' เครดิต)', 'Drift at ' + run.W.stage.name + ': ' + o.score + ' points (+' + o.credits + ' cr)'); return; }
     const pos = o.pos || run.place, cr = o.raid ? o.prize : o.credits;
     BotLog.add('จบ ' + run.W.stage.name + (pos ? ' อันดับ ' + pos : '') + (cr ? ' ได้ ' + cr + ' เครดิต' : ''), 'Finished ' + run.W.stage.name + (pos ? ' in P' + pos : '') + (cr ? ', +' + cr + ' cr' : ''));
   }
@@ -799,7 +820,7 @@ const UI = (() => {
     else { e.textContent = run.W.stage.circuit ? 'Lap ' + (i + 2) + ' of ' + LAPS : 'Split ' + (i + 1); e.className = 'neu'; }
     e.hidden = false; deltaT = 3.2;
   };
-  U.finish = (run) => { if (G.attract) return; if (run.mode === 'drift') { results = bankDrift(run); results.missions = checkMissions(run, results); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call(['done_ok']); return; } if (run.mode === 'quali') { results = qualiResult(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Lap done'); Audio2.call(['done_ok']); return; } if (run.W.stage.circuit) { run.place = run.place || ++G.finished; results = run.W.stage.raid ? bankRaid(run, G) : bankRace(run, G); results.missions = checkMissions(run, results); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.pos === 1 ? 'done_gold' : 'done_ok']); return; } results = bankRun(run); results.missions = checkMissions(run, results); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
+  U.finish = (run) => { if (G.attract) return; if (run.mode === 'drift') { results = bankDrift(run); results.missions = checkMissions(run, results); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call(['done_ok']); botResult(run, results); return; } if (run.mode === 'quali') { results = qualiResult(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Lap done'); Audio2.call(['done_ok']); return; } if (run.W.stage.circuit) { run.place = run.place || ++G.finished; results = run.W.stage.raid ? bankRaid(run, G) : bankRace(run, G); results.missions = checkMissions(run, results); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.pos === 1 ? 'done_gold' : 'done_ok']); return; } results = bankRun(run); results.missions = checkMissions(run, results); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
   U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };
