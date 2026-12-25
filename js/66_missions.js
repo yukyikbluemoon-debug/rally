@@ -1,0 +1,34 @@
+'use strict';
+// ==== 66_missions.js ====
+// ---------- missions: one-time goals, paid in credits and sometimes a free upgrade step ----------
+const MISSIONS = [
+  { id: 'first', name: 'First flag', tag: 'Finish any race or stage', cr: 300, ok: () => true },
+  { id: 'clean', name: 'Not a scratch', tag: 'Finish without hitting anything or resetting', cr: 600, ok: (r) => r.hits === 0 && r.resets === 0 },
+  { id: 'win', name: 'Circuit winner', tag: 'Win a circuit race', cr: 800, ok: (r, o) => !!o.race && o.pos === 1 },
+  { id: 'drift', name: 'Sideways', tag: 'Drift for 6 seconds in total in one run', cr: 700, part: 't', ok: (r) => r.driftT >= 6 },
+  { id: 'air', name: 'Flying start', tag: 'Spend 3 seconds in the air in one run', cr: 600, part: 's', ok: (r) => r.airT >= 3 },
+  { id: 'gold', name: 'Golden stage', tag: 'Take a gold medal on a rally stage', cr: 1000, part: 'e', ok: (r, o) => o.medal === 3 },
+  { id: 'storm', name: 'All weathers', tag: 'Finish in rain or snow without a reset', cr: 800, part: 'b', ok: (r) => r.resets === 0 && (r.W.stage.weather === 'rain' || r.W.stage.weather === 'snow') },
+  { id: 'harbour', name: 'King of the harbour', tag: 'Win at Harbour Grand Prix', cr: 1200, part: 'u', ok: (r, o) => !!o.race && o.pos === 1 && !!r.W.stage.harbour },
+  { id: 'gppod', name: 'On the podium', tag: 'Finish top 3 in a Grand Prix race', cr: 1500, part: 'w', ok: (r, o) => !!o.race && o.pos <= 3 && !!r.W.stage.gp },
+  { id: 'long', name: 'Long haul', tag: 'Win a race of 5 laps or more', cr: 1200, part: 'g', ok: (r, o) => !!o.race && o.pos === 1 && LAPS >= 5 },
+  { id: 'raid', name: 'Desert hand', tag: 'Finish a Rally Raid day in the top 3', cr: 1200, part: 's', ok: (r, o) => !!o.raid && o.pos <= 3 && !o.dnf },
+  { id: 'perfect', name: 'Flawless victory', tag: 'Win a circuit race without a single hit or reset', cr: 1500, part: 'c', ok: (r, o) => !!o.race && o.pos === 1 && r.hits === 0 && r.resets === 0 },
+];
+function missionReward(m) { const g = m.part && UPGRADES.find(x => x.id === m.part); return { cr: m.cr, part: g ? g.name : null }; }
+// after a finished run: pay every mission it completes, and put the free part on the car that did it
+function checkMissions(run, out) {
+  const d = Save.d, done = d.missions || (d.missions = {}), won = [];
+  for (const m of MISSIONS) {
+    if (done[m.id] || !m.ok(run, out)) continue;
+    done[m.id] = 1; let cr = m.cr, part = null;
+    if (m.part) {
+      const id = run.car.spec.id, up = d.up || (d.up = {}), u = up[id] || (up[id] = {});
+      if ((u[m.part] || 0) < UP_MAX) { part = UPGRADES.find(x => x.id === m.part).name; u[m.part] = (u[m.part] || 0) + 1; }
+      else cr += UP_PRICE[0]; // that part is already full on this car
+    }
+    d.credits += cr; won.push({ name: m.name, cr, part });
+  }
+  if (won.length) Save.store();
+  return won;
+}

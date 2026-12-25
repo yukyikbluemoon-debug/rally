@@ -130,6 +130,7 @@ const UI = (() => {
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
+    if (['results', 'cresults', 'rday'].includes(name) && arg && arg.missions && arg.missions.length) { const w = ui.querySelector('.wrap'); if (w) w.insertAdjacentHTML('afterbegin', arg.missions.map(m => '<div class="news mwon"><span>Mission complete</span> <b>' + m.name + '</b> <span>+' + fmtCr(m.cr) + ' CR</span>' + (m.part ? ' <span>Free upgrade:</span> <b>' + m.part + '</b>' : '') + '</div>').join('')); }
     if (['results', 'cresults', 'rday', 'quali', 'champ'].includes(name)) fxResults();
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
     if (first && !touchMode) first.focus({ preventScroll: true });
@@ -145,8 +146,12 @@ const UI = (() => {
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Dustline</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
         '<p>Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops and twelve cars, plus the ones you build. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
-        '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="raid">Rally Raid</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || 'th') === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
+        '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="raid">Rally Raid</button><button class="btn sm" data-a="missions">Missions</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || 'th') === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
+    },
+    missions() {
+      const done = Save.d.missions || {}, n = MISSIONS.filter(m => done[m.id]).length;
+      return '<section class="screen">' + bar('Missions', 'title') + '<div class="scroll"><div class="set"><p class="note">' + n + ' / ' + MISSIONS.length + '</p>' + MISSIONS.map(m => { const r = missionReward(m); return '<div class="panel opt mis' + (done[m.id] ? ' done' : '') + '"><div><b>' + m.name + '</b><span>' + m.tag + '</span></div><div class="rw"><b>+' + fmtCr(r.cr) + ' CR</b>' + (r.part ? '<span><span>' + r.part + '</span> +1</span>' : '') + (done[m.id] ? '<span class="chip good">Done</span>' : '') + '</div></div>'; }).join('') + '<p class="note">Free upgrades go on the car that completes the mission.</p></div></div></section>';
     },
     rallies() {
       const sb = seasonBoard();
@@ -362,6 +367,7 @@ const UI = (() => {
       case 'title': Audio2.back(); show('title'); break;
       case 'rallies': Audio2.click(); show('rallies'); break;
       case 'circuits': Audio2.click(); show('circuits'); break;
+      case 'missions': Audio2.click(); show('missions'); break;
       case 'lang': Audio2.click(); set().lang = (set().lang || 'th') === 'th' ? 'en' : 'th'; Save.store(); window.thaiRefresh(); show('title'); break;
       case 'cup': {
         Audio2.click(); const k = v === 'gp' ? 'gp' : 'cup'; if (!Save.d[k] || Save.d[k].done) { Save.d[k] = { i: 0, pts: {} }; Save.store(); }
@@ -778,7 +784,7 @@ const UI = (() => {
     else { e.textContent = run.W.stage.circuit ? 'Lap ' + (i + 2) + ' of ' + LAPS : 'Split ' + (i + 1); e.className = 'neu'; }
     e.hidden = false; deltaT = 3.2;
   };
-  U.finish = (run) => { if (G.attract) return; if (run.mode === 'quali') { results = qualiResult(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Lap done'); Audio2.call(['done_ok']); return; } if (run.W.stage.circuit) { run.place = run.place || ++G.finished; results = run.W.stage.raid ? bankRaid(run, G) : bankRace(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.pos === 1 ? 'done_gold' : 'done_ok']); return; } results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
+  U.finish = (run) => { if (G.attract) return; if (run.mode === 'quali') { results = qualiResult(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Lap done'); Audio2.call(['done_ok']); return; } if (run.W.stage.circuit) { run.place = run.place || ++G.finished; results = run.W.stage.raid ? bankRaid(run, G) : bankRace(run, G); results.missions = checkMissions(run, results); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.pos === 1 ? 'done_gold' : 'done_ok']); return; } results = bankRun(run); results.missions = checkMissions(run, results); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
   U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };
