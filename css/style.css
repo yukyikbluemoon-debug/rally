@@ -47,7 +47,7 @@ button:focus-visible,.swatch:focus-visible{outline:3px solid var(--sun);outline-
 .logo h1{font-family:var(--disp);font-weight:900;font-size:clamp(76px,25vw,190px);line-height:.78;margin:0;text-transform:uppercase;transform:skewX(-9deg);transform-origin:left bottom;letter-spacing:-.01em;text-shadow:0 4px 0 rgba(0,0,0,.35)}
 .logo .dust{display:flex;align-items:center;gap:10px;margin-top:10px;transform:skewX(-9deg);transform-origin:left top}
 .logo .dust i{display:block;height:10px;background:var(--hot)}
-.logo .dust i:nth-child(1){width:clamp(120px,36vw,300px)} .logo .dust i:nth-child(2){width:26px;opacity:.75} .logo .dust i:nth-child(3){width:12px;opacity:.5} .logo .dust i:nth-child(4){width:6px;opacity:.3}
+.logo .dust i:nth-child(1){width:clamp(80px,24vw,300px)} .logo .dust i:nth-child(2){width:26px;opacity:.75} .logo .dust i:nth-child(3){width:12px;opacity:.5} .logo .dust i:nth-child(4){width:6px;opacity:.3}
 .logo .plate{font-family:var(--disp);font-weight:900;font-size:clamp(26px,7vw,44px);line-height:1;padding:6px 22px 7px;margin-left:8px;letter-spacing:.12em}
 .logo p{margin:14px 0 0;font-weight:500;font-size:17px;max-width:30ch;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .tmenu{padding:0 var(--gr) calc(22px + var(--sb)) var(--gl);display:flex;flex-direction:column;gap:10px;max-width:520px;width:100%;box-sizing:border-box}
@@ -320,3 +320,4 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
 .nums{display:flex;flex-wrap:wrap;gap:4px 14px}
 .panel.ecumap{flex-direction:column;align-items:stretch;gap:8px}.ecumap .seg{display:flex;flex-wrap:wrap}.ecumap .seg button{flex:1 1 30%}
 .mis .rw{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}.mis.done{opacity:.6}.mwon{display:flex;gap:6px;flex-wrap:wrap}
+.ver{text-align:center;font-size:12px;color:var(--mute);margin-top:4px}.spl{flex-direction:column;align-items:stretch;gap:4px}.spl p{margin:0;opacity:.5}.spl p.got{opacity:1;color:var(--sun)}#h-drift{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);text-align:center;font-family:var(--disp);font-weight:800;text-shadow:0 2px 6px #000}#h-drift b{display:block;font-size:34px}#h-drift span{font-size:24px;color:var(--sun)}

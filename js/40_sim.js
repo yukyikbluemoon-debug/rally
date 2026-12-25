@@ -37,6 +37,11 @@ function tunedSpec(carId, up) {
   sp.top *= (1 + 0.04 * k * f('u')) * (1 + 0.02 * k * f('g')) * (1 + 0.025 * map);
   sp.brake *= 1 + 0.07 * f('w'); sp.grip *= 1 + 0.02 * f('w'); sp.steer = base.steer * (1 + 0.04 * f('w'));
   sp.shift = 0.12 - 0.07 * f('g');
+  if (!up || up.sp) { /* special parts, won in missions: the player's cars only */
+    if (missionSpecial('exhaust')) { sp.power *= Math.pow(1.05, 0.25); if (sp.pwkg) sp.pwkg *= 1.05; }
+    if (missionSpecial('slicks')) sp.grip *= 1.04;
+    if (missionSpecial('carbon')) { sp.kgK *= 0.96; sp.power *= Math.pow(1 / 0.96, 0.25); if (sp.pwkg) sp.pwkg /= 0.96; }
+  }
   sp.lv = { e: f('e'), t: f('t'), s: f('s'), u: f('u') }; // upgrades also slow the wear
   return sp;
 }
@@ -109,6 +114,7 @@ function stepCar(run, car, inp, dt, fx) {
     const loose = su.dust || S.surf === SURF.ice ? 1 : (run.wet ? 0.5 : 0);
     let latMax = 640 * lat * sp.grip * (car.gripK || 1) * gripAtSpeed(Math.abs(vf), loose);
     if (car.hb) latMax *= 0.3;
+    if (run.mode === 'drift') latMax *= 1 - 0.3 * clamp(Math.abs(car.steer) * 1.6, 0, 1) * clamp(car.thr + 0.3, 0, 1); // drift contest: show tyres, the tail steps out on the power
     car.spin = Math.max(0, car.spin - dt); car.cool = Math.max(0, car.cool - dt);
     if (car.spin > 0) latMax *= 0.3; // just been hit: the tyres have let go
     // once the tyres let go they hold less than they did just before: a slide carries on until the car slows or straightens
@@ -276,12 +282,13 @@ function stepRun(run, inp, fx) {
     if (car.speed > run.topSpeed) run.topSpeed = car.speed;
     if (car.air) run.airT += dt;
     if (car.slip > 45 && car.speed > 60) run.driftT += dt;
+    if (run.mode === 'drift') driftStep(run, dt);
     // splits
     if (run.split < tr.splits.length && car.fi >= tr.splits[run.split]) {
       run.splitT.push(run.t + run.penalty); run.split++;
       if (fx) fx.split(run, run.split - 1);
     }
-    const fin = run.mode === 'quali' ? tr.startI + tr.lap : tr.finishI; // qualifying is a single lap
+    const fin = run.mode === 'quali' ? tr.startI + tr.lap : run.mode === 'drift' ? tr.startI + tr.lap * DRIFT_LAPS : tr.finishI; // qualifying is a single lap
     if (car.fi >= fin) {
       const f = car.fi - pfi > 1e-6 ? (fin - pfi) / (car.fi - pfi) : 1;
       run.finishT = run.t - dt * (1 - clamp(f, 0, 1)) + run.penalty;
@@ -344,6 +351,7 @@ function botDrive(run, skill, out) {
   out.thr = v < allow ? 1 : 0;
   out.brk = v > allow + 8 ? 1 : 0;
   out.hb = false;
+  if (run.mode === 'drift' && v > 90 && Math.abs(out.steer) > 0.45 && !out.brk && Math.abs(err) < 0.8) { out.hb = Math.abs(car.vl) < 60; out.thr = 1; } // the bot flicks the tail out
   if (Math.abs(err) > 0.9 && v > 60) { out.thr = 0.3; }
   // stuck: back up
   car._stuck = (v < 6 && run.state === 'run') ? (car._stuck || 0) + DT : 0;
