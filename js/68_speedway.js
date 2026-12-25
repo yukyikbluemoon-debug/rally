@@ -57,7 +57,7 @@ const Speedway = (() => {
       lane: g & 1 ? 11 : 5, think: 1 + Math.random() * 3, pace: id ? speeds[id - 1] - (easy ? 0.014 : 0) : PACE.me, up: id ? NONE : Object.assign({ e: 0, a: 0, s: 0, p: 0 }, up || ups()), fin: 0, at: 0.13 + Math.random() * 0.12 }; });
     return { laps, cars, me: cars[0], t: 0, bot: false, state: 'count', cd: 3, over: 0, lapT: 0, bestLap: 0, last: 0, pos: 12 };
   }
-  const BOT = { pace: 1.018, think: 2 }; /* your robot looks for a gap more often than the rivals do */
+  const BOT = { pace: 1.021, think: 2, top: 12 }; /* your robot looks for a gap more often than the rivals do */
   const NONE = { e: 0, a: 0, s: 0, p: 0 }, PACE = { lo: 0.976, hi: 1.024, me: 1.004 };
   const LANES = [2.5, 6.5, 10.5, 14.5];
   const gapTo = (a, b) => b.s - a.s; /* race distance; lapped cars are handled with the wrap below */
@@ -71,6 +71,7 @@ const Speedway = (() => {
     if (c.think <= 0 || (blocked && c.think < (c.id ? 1.6 : 9))) {
       c.think = c.id ? 2.2 + Math.random() * 2.4 : BOT.think + Math.random() * 0.5; let best = 1e9, bl = c.lane;
       for (const l of LANES) {
+        if (!c.id && l > BOT.top) continue; /* your robot stays off the wall */
         let cost = Math.abs(l - c.u) * 0.25 + l * 0.16 + Math.random() * 1.2;
         for (const q of r.cars) { if (q === c || q.pit > 1 || Math.abs(q.u - l) > 2.6) continue; const g = near(c, q);
           if (g > -8 && g < 9) cost += 9; else if (g >= 9 && g < 45) cost += q.v < c.v - 1 ? 5 : -1.6; } /* a tow is worth having, a slow car is not */

@@ -593,7 +593,7 @@ const UI = (() => {
     if (q && Save.d.credits - price >= keep && Speedway.buyUp(q[0])) { const g = Speedway.UPS.find(x => x.id === q[0]); ovalNote = (set().lang || DEFAULT_LANG) === 'th' ? 'เพิ่งซื้อ' + g.th + ' −' + price : 'Bought ' + g.en.toLowerCase() + ' −' + price; BotLog.add('อัป' + g.th + ' รถ Dustline 500 เป็นขั้น ' + u[q[0]] + '/3 (−' + price + ' เครดิต)', 'Upgraded ' + g.en.toLowerCase() + ' on the Dustline 500 car to ' + u[q[0]] + '/3 (−' + price + ' cr)'); }
   }
   function apOval() { /* earn money in the Dustline 500 */
-    apOvalUp(1500);
+    apOvalUp(0); /* the oval has no entry fee, so everything can go into the car */
     BotLog.add('เงินเหลือน้อย ไปหาเงินที่ Dustline 500 (10 รอบ)', 'Short of money: racing the Dustline 500 (10 laps)');
     Audio2.suspend(true);
     Speedway.open({ note: ovalNote, auto: AP.speed, laps: 10, speed: (n) => { AP.speed = n; apBtn(); }, stop: () => apSet(false),
