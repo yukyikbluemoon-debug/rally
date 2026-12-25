@@ -2,6 +2,7 @@
 // ==== 65_career.js ====
 // ---------- saved progress and championship rules ----------
 const VERSION = '2.0';
+const DEFAULT_LANG = /^th/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'th' : 'en';
 const SAVE_KEY = 'dustline.save.v1', GHOST_KEY = 'dustline.ghost.';
 const MEDAL_NAMES = ['', 'Bronze', 'Silver', 'Gold'];
 const MEDAL_PAY = [0, 450, 1050, 1800];
@@ -19,7 +20,7 @@ const Save = {
   load() {
     try {
       const s = localStorage.getItem(SAVE_KEY);
-      if (s) this.merge(JSON.parse(s));
+      if (s) { this.merge(JSON.parse(s)); if (!this.d.set.lang) this.d.set.lang = 'th'; } /* players from before stay in Thai */
     } catch (e) { this.ok = false; }
   },
   merge(o) {

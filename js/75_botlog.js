@@ -5,7 +5,7 @@ const BotLog = (() => {
   const KEY = 'dustline.botlog', MAX = 80;
   let list = [], shown = [], timer = 0;
   try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(a)) list = a; } catch (e) { /* no saved log */ }
-  const th = () => (Save.d.set.lang || 'th') === 'th';
+  const th = () => (Save.d.set.lang || DEFAULT_LANG) === 'th';
   const el = (tag, id, cls) => { const e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; return e; };
   const stage = document.getElementById('stage');
   const pop = el('div', 'bl-pop'), btn = el('button', 'bl-btn'), panel = el('div', 'bl-panel');
