@@ -55,13 +55,61 @@ const UI = (() => {
     if (['none', 'lip', 'wing', 'bigwing', 'rack'].includes(d.spoiler)) o.spoiler = d.spoiler; if (['side', 'band', 'center', 'split', 'twin'].includes(d.style)) o.style = d.style;
     o.body = (d.body | 0) % CUSTOM_COLS.length; o.acc = (d.acc | 0) % CUSTOM_COLS.length; o.name = String(d.name || '').replace(/[<>"&]/g, '').slice(0, 16); delete o.parts; return o; };
   const pickFile = (cb) => { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = () => { const r = new FileReader(); r.onload = () => { let o = null; try { o = JSON.parse(r.result); } catch (e) { /* not ours */ } cb(o); }; if (f.files[0]) r.readAsText(f.files[0]); }; f.click(); };
-  const shareFile = (name, obj) => { /* the phone's share sheet where there is one (send it on LINE), otherwise a download */
-    const txt = JSON.stringify(obj), file = new File([txt], name, { type: 'application/json' });
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(() => {}); return; } } catch (e) { /* fall back to a download */ }
-    if (window.claude && window.claude.use && !shareFile.plain) { /* inside Claude the viewer confirms each save */
-      window.claude.use('downloads').then(dl => { if (dl) dl.save({ filename: name, data: txt }).catch(() => {}); else { shareFile.plain = 1; shareFile(name, obj); } }).catch(() => { shareFile.plain = 1; shareFile(name, obj); }); return;
+  /* a save as one line of text, for copying to another computer: gzip then base64 where the browser can, plain JSON otherwise */
+  const packText = async (obj) => {
+    const txt = JSON.stringify(obj); if (!window.CompressionStream) return txt;
+    const u8 = new Uint8Array(await new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+    let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return 'DR1:' + btoa(s);
+  };
+  const unpackText = async (str) => {
+    try {
+      let s = String(str).trim();
+      if (s.startsWith('DR1:')) { const u8 = Uint8Array.from(atob(s.slice(4).replace(/\s+/g, '')), c => c.charCodeAt(0)); s = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+      return JSON.parse(s);
+    } catch (e) { return null; }
+  };
+  const savePack = () => { const gh = {}; for (const s of STAGES) { const g = Save.ghost(s.id); if (g) gh[s.id] = g; } return { app: 'dustline', kind: 'save', v: 1, at: Date.now(), save: Save.d, ghosts: gh }; };
+  function textBox(text, onOk) { /* a box to copy the save out of, or to paste it into */
+    const isTh = (set().lang || 'th') === 'th', paste = !!onOk, wrap = document.createElement('div'), box = document.createElement('div'), title = document.createElement('p'), ta = document.createElement('textarea'), row = document.createElement('div'), ok = document.createElement('button'), close = document.createElement('button');
+    wrap.id = 'sv-box'; box.className = 'bl-box'; row.className = 'bl-head'; ta.value = text; ta.readOnly = !paste; ta.spellcheck = false;
+    title.textContent = paste ? (isTh ? 'วางข้อมูลเซฟที่คัดลอกมา (Ctrl+V) แล้วกดตกลง' : 'Paste the copied save data (Ctrl+V), then press OK') : (isTh ? 'ข้อมูลเซฟของคุณ เก็บข้อความนี้ทั้งหมดไว้ แล้วนำไปวางในเกมที่อีกเครื่อง' : 'Your save data. Keep all of this text and paste it into the game on the other computer');
+    ok.textContent = paste ? (isTh ? 'ตกลง' : 'OK') : (isTh ? 'คัดลอก' : 'Copy'); close.textContent = isTh ? 'ปิด' : 'Close';
+    const copy = () => { ta.select(); const done = () => toast('Copied'), no = () => { let did = false; try { did = document.execCommand('copy'); } catch (e) { /* by hand then */ } toast(did ? 'Copied' : 'Press Ctrl+C to copy'); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, no); else no(); };
+    ok.addEventListener('click', () => { if (paste) { const v = ta.value; wrap.remove(); onOk(v); } else copy(); });
+    close.addEventListener('click', () => wrap.remove());
+    wrap.addEventListener('keydown', (e) => e.stopPropagation()); /* typing here must not drive the car or close menus */
+    row.append(close, ok); box.append(title, ta, row); wrap.appendChild(box); $('stage').appendChild(wrap);
+    ta.focus(); if (!paste) ta.select();
+  }
+  function notice(ok, head, body) { /* the result of a save: stays up until it is closed */
+    const old = $('sv-box'); if (old) old.remove();
+    const wrap = document.createElement('div'), box = document.createElement('div'), h = document.createElement('p'), t = document.createElement('p'), row = document.createElement('div'), close = document.createElement('button');
+    wrap.id = 'sv-box'; box.className = 'bl-box'; row.className = 'bl-head'; h.className = ok ? 'sv-ok' : 'sv-no'; h.textContent = head; t.textContent = body; close.textContent = (set().lang || 'th') === 'th' ? 'ตกลง' : 'OK';
+    close.addEventListener('click', () => wrap.remove()); row.append(close); box.append(h, t, row); wrap.appendChild(box); $('stage').appendChild(wrap); close.focus();
+  }
+  const shareFile = (name, obj) => { /* phones: the share sheet; computers: a "save as" window where the browser has one, otherwise a download. The player is always told what happened */
+    const txt = JSON.stringify(obj), file = new File([txt], name, { type: 'application/json' }), th = (set().lang || 'th') === 'th';
+    const saved = (where) => notice(true, th ? '✔ บันทึกแล้ว' : '✔ Saved', name + '\n' + where);
+    const cancelled = () => notice(false, th ? 'ยังไม่ได้บันทึก' : 'Not saved', th ? 'คุณยกเลิกการบันทึก' : 'You cancelled the save');
+    const failed = () => { textBox(txt); const p = $('sv-box') && $('sv-box').querySelector('p'); if (p) p.textContent = th ? '✖ บันทึกไฟล์ไม่สำเร็จ คัดลอกข้อความนี้ไปเก็บแทนได้' : '✖ The file was not saved. Copy this text and keep it instead'; };
+    const stopped = (e) => /abort|cancel|denied|declin/i.test(String(e && (e.name + ' ' + e.code + ' ' + e.message) || ''));
+    const download = () => {
+      if (window.claude && window.claude.use) { /* inside Claude the viewer confirms each save */
+        window.claude.use('downloads').then(dl => dl ? dl.save({ filename: name, data: txt }).then(() => saved(th ? 'ดูในโฟลเดอร์ดาวน์โหลด' : 'Look in your Downloads folder'), (e) => stopped(e) ? cancelled() : failed()) : failed()).catch(failed); return;
+      }
+      try {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        notice(true, th ? 'ส่งให้เบราว์เซอร์ดาวน์โหลดแล้ว' : 'Sent to the browser to download', name + '\n' + (th ? 'ปกติอยู่ในโฟลเดอร์ Downloads (บน PC กด Ctrl+J เพื่อดู) ถ้าไม่มีไฟล์ ให้ใช้ปุ่มคัดลอกข้อมูล' : 'It is normally in your Downloads folder (Ctrl+J on a computer). If it is not there, use Copy data'));
+      } catch (e) { failed(); }
+    };
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+      try { if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).then(() => saved(th ? 'ส่งต่อไปยังแอปที่คุณเลือกแล้ว' : 'Passed to the app you chose'), (e) => e && e.name === 'AbortError' ? cancelled() : download()); return; } } catch (e) { /* download instead */ }
+    } else if (window.showSaveFilePicker && !(window.claude && window.claude.use)) {
+      showSaveFilePicker({ suggestedName: name, types: [{ description: 'Dustline', accept: { 'application/json': ['.json'] } }] })
+        .then(async (h) => { try { const w = await h.createWritable(); await w.write(txt); await w.close(); notice(true, th ? '✔ บันทึกแล้ว' : '✔ Saved', h.name + '\n' + (th ? 'อยู่ในโฟลเดอร์ที่คุณเลือก' : 'In the folder you chose')); } catch (e) { failed(); } }, (e) => e && e.name === 'AbortError' ? cancelled() : download()); return;
     }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    download();
   };
   function fxResults() { /* rows slide in, places move to where they now stand, medals pop and the winnings count up */
     const sec = $('ui').querySelector('.screen'); if (!sec) return; sec.classList.add('fx');
@@ -234,6 +282,7 @@ const UI = (() => {
 '<div class="panel opt"><div><b>Autopilot</b><span>' + (set().apKeep ? 'The Auto button at the top: the bot plays every event and spends the winnings. What it wins is kept' : 'The Auto button at the top: the bot plays every event. Just watching: when you stop it, everything goes back to how it was') + '</span></div>' + seg('apKeep', [[1, 'Keep winnings'], [0, 'Just watch']]) + '</div>' +
         '<div class="panel opt"><div><b>Your name</b><span>Shown with the ghosts you share</span></div><input type="text" maxlength="16" id="pname" value="' + (Save.d.name || '') + '" placeholder="Driver"></div>' +
         '<div class="panel opt"><div><b>Back up progress</b><span>Save everything to a file: credits, cars, upgrades, times and ghosts</span></div><button class="btn sm" data-a="exp">Save file</button></div>' +
+        '<div class="panel opt"><div><b>Move to another computer</b><span>Copy your progress as text, then paste it into the game there</span></div><button class="btn sm" data-a="copysave">Copy data</button><button class="btn sm" data-a="pastesave">Paste data</button></div>' +
         '<div class="panel opt"><div><b>Restore progress</b><span>' + (pendingImp ? 'This replaces your progress on this device.' : 'Open a backup file, on this device or another') + '</span></div>' + (pendingImp ? '<button class="btn sm" data-a="impno">Keep mine</button><button class="btn sm go" data-a="impyes">Replace</button>' : '<button class="btn sm" data-a="imp">Open file</button>') + '</div>' +
         '<div class="panel opt"><div><b>Friend ghost</b><span>Open a ghost file a friend sent you, then race it with Ghost car set to Friend</span></div><button class="btn sm" data-a="gimp">Open file</button></div>' +
         '<div class="panel opt"><div><b>How to play</b><span>Gauges, service stops, nitro, tyres and the Rally Raid</span></div><button class="btn sm" data-a="guide" data-v="settings">Open</button></div>' +
@@ -293,7 +342,7 @@ const UI = (() => {
     circuits() { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     settings() {
-      const TAB = { av: ['Volume', 'Menu music', 'Co-driver voice', 'Camera', 'Speed in', 'Vibration', 'Shadows', 'Full screen'], data: ['Your name', 'Back up progress', 'Restore progress', 'Friend ghost', 'Erase progress'] };
+      const TAB = { av: ['Volume', 'Menu music', 'Co-driver voice', 'Camera', 'Speed in', 'Vibration', 'Shadows', 'Full screen'], data: ['Your name', 'Back up progress', 'Move to another computer', 'Restore progress', 'Friend ghost', 'Erase progress'] };
       document.querySelectorAll('.set > .panel.opt, .set > p.note').forEach(el => { const b = el.querySelector('b'), lab = b ? b.textContent : '', tab = el.tagName === 'P' ? 'data' : TAB.av.includes(lab) ? 'av' : TAB.data.includes(lab) ? 'data' : 'game'; el.hidden = tab !== settingsTab; });
       const v = $('vol'); if (!v) return; v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); const pn = $('pname'); pn.addEventListener('change', () => { Save.d.name = pn.value.replace(/[<>"&]/g, '').slice(0, 16); Save.store(); }); },
   };
@@ -368,8 +417,10 @@ const UI = (() => {
         if (!p || D.parts[v] || i !== customDone(shopId) || Save.d.credits < p[2]) { Audio2.deny(); break; }
         Save.d.credits -= p[2]; D.parts[v] = 1; if (customDone(shopId) >= 5) { Save.d.owned[shopId] = 1; toast('Your car is ready!'); } Audio2.buy(); Save.store(); show('shop'); } break;
       case 'cdrive': Audio2.click(); if (Save.d.owned[shopId]) { Save.d.car = shopId; Save.store(); } show('shop'); break;
-      case 'exp': { Audio2.click(); const gh = {}; for (const s of STAGES) { const g = Save.ghost(s.id); if (g) gh[s.id] = g; }
-        const nw = new Date(), p2 = (n) => String(n).padStart(2, '0'), day = nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate()) + '-' + p2(nw.getHours()) + p2(nw.getMinutes()); shareFile('dustline-save-' + day + '.json', { app: 'dustline', kind: 'save', v: 1, at: Date.now(), save: Save.d, ghosts: gh }); } break;
+      case 'exp': { Audio2.click();
+        const nw = new Date(), p2 = (n) => String(n).padStart(2, '0'), day = nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate()) + '-' + p2(nw.getHours()) + p2(nw.getMinutes()); shareFile('dustline-save-' + day + '.json', savePack()); } break;
+      case 'copysave': Audio2.click(); packText(savePack()).then(t => textBox(t)); break;
+      case 'pastesave': Audio2.click(); textBox('', (v) => unpackText(v).then(o => { if (!o || o.app !== 'dustline' || o.kind !== 'save' || !o.save) { toast('That is not a Dustline backup'); return; } pendingImp = o; show('settings'); })); break;
       case 'imp': Audio2.click(); pickFile((o) => { if (!o || o.app !== 'dustline' || o.kind !== 'save' || !o.save) { toast('That is not a Dustline backup'); return; } pendingImp = o; show('settings'); }); break;
       case 'impno': Audio2.click(); pendingImp = null; show('settings'); break;
       case 'impyes': { const o = pendingImp; pendingImp = null; if (!o) break; Save.merge(o.save); for (const id in (o.ghosts || {})) if (!(STAGE_BY_ID[id] && STAGE_BY_ID[id].gp && !(o.save && o.save.gpV >= 2))) Save.setGhost(id, o.ghosts[id]); applyAllCustom(); syncCustom(); Save.store(); applySettings(); Audio2.buy(); show('title'); toast('Progress restored'); } break;
