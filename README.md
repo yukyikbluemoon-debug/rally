@@ -27,3 +27,7 @@
 ---
 
 *English:* A family, non-commercial remix of **[Dustline Rally](https://claude.ai/artifact/LBxDPoTQBmTgztAWUWUQBp)**, a browser rally game originally made and shared as a Claude artifact by its original author, who keeps all rights to the original work. If you are the original author and would like the credit changed or this copy taken down, please open an issue.
+
+## Grand Prix track shapes
+
+The eight Grand Prix layouts are traced from real circuit outlines in [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT licence, © Tomislav Bacinger), then scaled to 1.9–4.2 km and reshaped for the game's cars (tighter corners, a minimum radius, room between the parts of the track).
