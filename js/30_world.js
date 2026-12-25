@@ -39,6 +39,7 @@ function buildWorld(stage) {
     rv.index = new PolyIndex(rv.x, rv.y, rv.n, 60, 64);
     m.river = rv; W.rivers.push(rv);
   }
+  if (th.harbour) W.coast = buildCoast(tr);
   placeScenery(W);
   if (loop) { W.ground = loop.ground; W.track = loop.race; }
   { // service stops: one in the middle of a rally stage; on a circuit, just past the line on every lap but the first
@@ -52,6 +53,40 @@ function buildWorld(stage) {
     }
   }
   return W;
+}
+
+// ----- harbour: one long quay north of the whole circuit, open sea beyond it -----
+const COAST_BIN = 48, PIER_GAP = 420, PIER_LEN = 130, PIER_W = 15;
+function buildCoast(tr) { // the quay follows the northernmost road in each strip, always well clear of it
+  let x0 = 1e9, x1 = -1e9;
+  for (let i = 0; i < tr.n; i++) { x0 = Math.min(x0, tr.x[i]); x1 = Math.max(x1, tr.x[i]); }
+  x0 -= 960; x1 += 960;
+  const n = Math.ceil((x1 - x0) / COAST_BIN) + 1, top = new Float64Array(n).fill(1e9);
+  for (let i = 0; i < tr.n; i++) { const b = Math.round((tr.x[i] - x0) / COAST_BIN); top[b] = Math.min(top[b], tr.y[i] - tr.w[i]); }
+  const spread = (a, r, f) => a.map((_, i) => f(a.slice(Math.max(0, i - r), i + r + 1)));
+  const low = spread(top, 3, s => Math.min(...s));
+  let last = low.find(v => v < 1e9);
+  for (let i = 0; i < n; i++) { if (low[i] >= 1e9) low[i] = last; else last = low[i]; }
+  return { x0, n, y: spread(low, 2, s => s.reduce((p, v) => p + v, 0) / s.length - 76) };
+}
+function coastY(C, x) { const f = clamp((x - C.x0) / COAST_BIN, 0, C.n - 1.001), i = f | 0; return C.y[i] + (C.y[i + 1] - C.y[i]) * (f - i); }
+const pierAt = (x) => Math.abs((((x % PIER_GAP) + PIER_GAP) % PIER_GAP) - PIER_GAP / 2); /* distance from the middle of the nearest pier */
+function harbourColour(C, wx, wy, hp, dth, col) { // sea, piers and the stone quay; anything further inland keeps its own colour
+  const d = coastY(C, wx) - wy; /* > 0 out at sea */
+  if (d < -46) return col;
+  if (d > 0) {
+    const pd = pierAt(wx);
+    if (d < PIER_LEN && pd < PIER_W) return pd > PIER_W - 2 ? 0x4a3526 : ((d | 0) % 6 === 0 ? 0x5e432c : (hp & 7) ? 0x9a7450 : 0x86643f);
+    if (d < PIER_LEN + 6 && pd < PIER_W + 5) return 0x1d4258; /* the pier's shadow */
+    if (d < 5) return 0x173446; /* under the quay wall */
+    if (d < 9 + dth * 3) return 0xd8ecf0;
+    const wave = (wx + ((hash2(wx >> 5, wy >> 3, 9) & 31)) + 4096) % 29;
+    if ((wy & 7) === 0 && wave < 7) return d < 150 ? 0x7fb4c4 : 0x5c93ad;
+    return d < 40 + dth * 30 ? 0x2f86b4 : d < 170 + dth * 60 ? 0x21709e : 0x1a5c88;
+  }
+  if (d > -4) return ((wx / 8) | 0) & 1 ? 0xf6c62c : 0x23262e; /* the painted lip */
+  if (d > -10) return (wx % 16 === 0) ? 0x77756e : 0xc9c7c0;
+  return (wx % 24 === 0 || ((d | 0) % 18) === 0) ? 0x807d76 : (hp & 7) ? 0x989489 : 0x8d897f; /* quay stones */
 }
 
 // ----- water -----
@@ -297,6 +332,7 @@ function renderChunk(W, cx, cy) {
           }
         }
       }
+      if (W.coast && !(ti >= 0 && ad < half + 10)) col = harbourColour(W.coast, wx, wy, hp, dth, col);
       const p = (py * S + px) * 4;
       data[p] = col >> 16; data[p + 1] = (col >> 8) & 255; data[p + 2] = col & 255; data[p + 3] = 255;
     }
@@ -469,7 +505,7 @@ function placeScenery(W) {
     for (let i = tr.startI + 50; i < L; i++) {
       const st = curvAt(i) < 1 / 400;
       if (st && r0 < 0) r0 = i;
-      if ((!st || i === L - 1) && r0 >= 0) { if (i - r0 > 24) for (let j = r0 + 6; j < i - 10; j += 13) { at(j, -pit * (hw(j) + 40)); add('gp_stand', P.x, P.y, faceRoad(-pit, P.a) + Math.PI, {}); } r0 = -1; }
+      if ((!st || i === L - 1) && r0 >= 0) { if (i - r0 > 24) for (let j = r0 + 6; j < i - 10; j += 13) { at(j, -pit * (hw(j) + 40)); if (!(W.coast && P.y < coastY(W.coast, P.x) + 24)) add('gp_stand', P.x, P.y, faceRoad(-pit, P.a) + Math.PI, {}); } r0 = -1; }
     }
     for (let i = tr.startI - 30; i < L; i += 9) { if (curvAt(i) > 1 / 200) continue; const sd = ((i / 9) | 0) & 1 ? 1 : -1; at(i, sd * (hw(i) + 13)); add('gp_board' + (((i / 9) | 0) % 4), P.x, P.y, faceRoad(sd, P.a), {}); }
     for (const n of tr.notes) if (n.kind === 'turn' && n.sev <= 4 && n.i < L) { const out = -n.dir; for (let i = n.i - 4; i <= n.i1 + 4; i += 2) { at(i, out * (hw(i) + 36)); add(((i >> 1) & 1) ? 'tyres_red' : 'tyres', P.x, P.y, P.a, {}); } }
@@ -477,8 +513,27 @@ function placeScenery(W) {
     at(tr.startI + 2, 0); add('gp_gantry', P.x, P.y, P.a, { force: 1, col: 0 }); /* the start lights over the grid */
     if (th.street) { /* walls on both sides, the city behind them */
       for (let i = tr.startI - 30; i < L; i += 4) for (const sd of [-1, 1]) { if (sd === pit && i > tr.startI - 40 && i < tr.startI + 75) continue; at(i, sd * (hw(i) + 8)); add('gp_wall', P.x, P.y, P.a, { force: 1 }); }
-      for (let i = tr.startI + 80; i < L - 10; i += 12) for (const sd of [-1, 1]) { if (rnd() < 0.25) continue; at(i, sd * (hw(i) + 52 + rnd() * 20)); add('gp_block' + ((rnd() * 3) | 0), P.x, P.y, faceRoad(sd, P.a), {}); }
+      for (let i = tr.startI + 80; i < L - 10; i += 12) for (const sd of [-1, 1]) { if (rnd() < 0.25) continue; at(i, sd * (hw(i) + 52 + rnd() * 20)); const nm = 'gp_block' + ((rnd() * 3) | 0); if (!(W.coast && P.y < coastY(W.coast, P.x) + 48)) add(nm, P.x, P.y, faceRoad(sd, P.a), {}); }
     }
+  }
+  if (W.coast) { // the port: cranes and containers on the quay, boats at the piers, ships further out
+    const C = W.coast, Q2 = { i: -1, fi: 0, d: 0, ad: 1e9 };
+    const clear = (x, y, m) => { trackQuery(tr, x, y, Q2); return Q2.i < 0 || Q2.ad - tr.w[Q2.i] > m; };
+    const first = Math.floor(C.x0 / PIER_GAP), lastK = Math.ceil((C.x0 + C.n * COAST_BIN) / PIER_GAP);
+    for (let k = first; k <= lastK; k++) {
+      const px = k * PIER_GAP + PIER_GAP / 2, cy = coastY(C, px);
+      for (const sd of [-1, 1]) for (let j = 0; j < 3; j++) { /* small boats tied up along both sides of the pier */
+        if (rnd() < 0.3) continue;
+        const bx = px + sd * (PIER_W + 14), by = coastY(C, bx) - 30 - j * 38;
+        add('boat' + ((rnd() * 3) | 0), bx, by, Math.PI / 2 + (rnd() - 0.5) * 0.2, {});
+      }
+      const sx = px + PIER_GAP / 2, sy = coastY(C, sx);
+      add('ship' + (((k % 2) + 2) % 2), sx + (rnd() - 0.5) * 60, sy - 150 - rnd() * 90, (rnd() - 0.5) * 0.5, {});
+      if (((k % 2) + 2) % 2 === 0 && clear(sx - 90, sy + 22, 30)) add('crane', sx - 90, sy + 22, -Math.PI / 2, {});
+      for (let j = 0; j < 7; j++) { const x = sx - 40 + j * 26, y = coastY(C, x) + 26 + (rnd() < 0.3 ? 16 : 0); if (rnd() < 0.7 && clear(x, y, 24)) add('container' + ((rnd() * 4) | 0), x, y, 0, {}); }
+      add('bollard', px - 60, coastY(C, px - 60) + 7, 0, {}); add('bollard', px + 60, coastY(C, px + 60) + 7, 0, {});
+    }
+    for (let x = C.x0; x < C.x0 + C.n * COAST_BIN; x += 230) { const y = coastY(C, x) - 290 - rnd() * 240; add(rnd() < 0.5 ? 'boat' + ((rnd() * 3) | 0) : 'ship' + ((rnd() * 2) | 0), x + rnd() * 120, y, rnd() * TAU, {}); }
   }
   // biome scatter
   const R = 520, F = th.forest, O = th.open, SD = th.side;

@@ -321,6 +321,28 @@ def('gp_pits', { N: 32, col: [27, 15] }, () => { // a block of pit garages, team
 });
 def('gp_tower', { N: 32, col: [9, 9] }, () => { const v = new Vox(18, 18, 40); v.box(3, 3, 0, 15, 15, 30, 0x3a3d46); v.box(0, 0, 30, 18, 18, 38, (x, y, z) => z < 36 && (x === 0 || y === 0 || x === 17 || y === 17) ? 0x8fd0ff : 0xe4e4ea); v.box(0, 0, 38, 18, 18, 40, 0xd9372e); return v; });
 [0xd9372e, 0x2f74c0, 0xf6c62c, 0x46d98a].forEach((c, k) => def('gp_board' + k, { N: 32, col: [12, 1.5] }, () => { const v = new Vox(24, 2, 8); v.box(0, 0, 0, 24, 2, 8, (x, y, z) => z < 2 ? 0x2b2b33 : (x + z * 2) % 9 < 3 ? 0xf0ede4 : c); return v; }));
+// ---------- the harbour ----------
+[[0xf0ede4, 0xd9372e], [0x2f74c0, 0xf0ede4], [0xf6c62c, 0x23262e]].forEach((c, k) => def('boat' + k, { N: 32, col: [13, 6], shadow: false }, () => { /* a small launch */
+  const v = new Vox(28, 12, 14);
+  for (let x = 0; x < 28; x++) { const h = x > 18 ? Math.max(1, Math.round((28 - x) * 0.6)) : 6; v.box(x, 6 - h, 0, x + 1, 6 + h, 4, c[0]); v.box(x, 6 - h, 2, x + 1, 6 + h, 3, c[1]); }
+  v.box(5, 2, 4, 15, 10, 8, 0xf5f1e6); v.box(5, 2, 5, 15, 10, 7, 0x3c4a5c); v.box(6, 3, 8, 13, 9, 9, c[1]); v.box(9, 5, 9, 10, 7, 14, 0x8d9099);
+  return v; }));
+[0x23262e, 0x8a2f28].forEach((hull, k) => def('ship' + k, { N: 32, col: [48, 14], shadow: false }, () => { /* a cargo ship */
+  const v = new Vox(100, 28, 34), box = [0xd9372e, 0x2f74c0, 0xf6c62c, 0x46d98a, 0xff8a3c, 0xd8d2c0];
+  for (let x = 0; x < 100; x++) { const h = x > 80 ? Math.max(2, Math.round((100 - x) * 0.7)) : 14; v.box(x, 14 - h, 0, x + 1, 14 + h, 9, hull); v.box(x, 14 - h, 2, x + 1, 14 + h, 4, 0xf0ede4); }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { const top = 14 + ((hashf(i, j, k + 3) * 2) | 0) * 5; for (let z = 9; z < top; z += 5) v.box(24 + i * 14, 3 + j * 8, z, 36 + i * 14, 10 + j * 8, z + 5, shadeCol(box[(hashf(i + z, j, k) * box.length) | 0], z % 10 === 9 ? 1 : 0.86)); }
+  v.box(4, 4, 9, 18, 24, 24, 0xf0ede4); v.box(4, 4, 19, 18, 24, 22, 0x3c4a5c); v.box(7, 10, 24, 13, 18, 33, 0xd9372e); v.box(7, 10, 30, 13, 18, 33, 0x23262e);
+  return v; }));
+[0xc6562e, 0x2f74c0, 0x3d8b5a, 0xf2b134].forEach((c, k) => def('container' + k, { N: 32, col: [11, 6] }, () => {
+  const v = new Vox(22, 11, 10), rib = shadeCol(c, 0.78); v.box(0, 0, 0, 22, 11, 10, (x, y, z) => x % 3 === 0 && z > 0 && z < 9 ? rib : c); return v; }));
+def('crane', { N: 32, col: [12, 12] }, () => { /* a dock crane: four legs, a cab, and a jib reaching over the water (+x) */
+  const v = new Vox(96, 24, 66), y0 = 0xf2b134, dk = 0x3a3d46;
+  for (const x of [24, 44]) for (const y of [2, 20]) v.box(x, y, 0, x + 3, y + 2, 46, (a, b, z) => z < 3 ? dk : y0);
+  v.box(24, 2, 44, 47, 22, 48, y0); v.box(28, 6, 48, 42, 18, 56, 0xf0ede4); v.box(41, 6, 50, 42, 18, 54, 0x3c4a5c);
+  v.box(2, 10, 56, 94, 14, 59, y0); v.box(2, 8, 50, 14, 16, 56, dk); v.box(33, 11, 59, 36, 13, 66, y0); v.line(34, 12, 65, 92, 12, 59, dk); v.line(34, 12, 65, 6, 12, 59, dk);
+  v.box(84, 11, 24, 85, 12, 56, dk); v.box(78, 8, 18, 91, 15, 24, 0xc6562e);
+  return v; });
+def('bollard', { N: 8, col: 2 }, () => { const v = new Vox(5, 5, 6); v.cyl(2.5, 2.5, 0, 5, 1.6, 0x23262e); v.cyl(2.5, 2.5, 4, 6, 2.4, 0x3a3d46); return v; });
 def('service', { N: 48, col: [11, 9] }, () => { // service awning with tool chests
   const v = new Vox(24, 20, 14);
   for (const [x, y] of [[1, 1], [22, 1], [1, 18], [22, 18]]) v.box(x, y, 0, x + 1, y + 1, 11, 0xd8d8de);
