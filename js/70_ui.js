@@ -587,15 +587,16 @@ const UI = (() => {
     if (k === 7) { apShop('circ'); BotLog.add('เลือกแข่ง Grand Prix ' + CUPS.gp[0].name + ' (ใช้รถ Formula)', 'Next: Grand Prix ' + CUPS.gp[0].name + ' (Formula cars)'); act('cup', 'gp'); return; }
     apShop('rally'); apSay('rally', nextStage()); act('drive', nextStage().id);
   }
-  function apOvalUp(keep) { /* one step on the Dustline 500 car, the least upgraded part first */
+  let ovalNote = '';
+  function apOvalUp(keep) { ovalNote = ''; /* one step on the Dustline 500 car, the least upgraded part first */
     const u = Speedway.ups(), q = ['a', 'e', 's', 'p'].map((id, i) => [id, (u[id] || 0) * 10 + i]).filter(x => (u[x[0]] || 0) < 3).sort((a, b) => a[1] - b[1])[0], price = q && Speedway.UP_COST[u[q[0]] || 0];
-    if (q && Save.d.credits - price >= keep && Speedway.buyUp(q[0])) { const g = Speedway.UPS.find(x => x.id === q[0]); BotLog.add('อัป' + g.th + ' รถ Dustline 500 เป็นขั้น ' + u[q[0]] + '/3 (−' + price + ' เครดิต)', 'Upgraded ' + g.en.toLowerCase() + ' on the Dustline 500 car to ' + u[q[0]] + '/3 (−' + price + ' cr)'); }
+    if (q && Save.d.credits - price >= keep && Speedway.buyUp(q[0])) { const g = Speedway.UPS.find(x => x.id === q[0]); ovalNote = (set().lang || DEFAULT_LANG) === 'th' ? 'เพิ่งซื้อ' + g.th + ' −' + price : 'Bought ' + g.en.toLowerCase() + ' −' + price; BotLog.add('อัป' + g.th + ' รถ Dustline 500 เป็นขั้น ' + u[q[0]] + '/3 (−' + price + ' เครดิต)', 'Upgraded ' + g.en.toLowerCase() + ' on the Dustline 500 car to ' + u[q[0]] + '/3 (−' + price + ' cr)'); }
   }
   function apOval() { /* earn money in the Dustline 500 */
     apOvalUp(1500);
     BotLog.add('เงินเหลือน้อย ไปหาเงินที่ Dustline 500 (10 รอบ)', 'Short of money: racing the Dustline 500 (10 laps)');
     Audio2.suspend(true);
-    Speedway.open({ auto: AP.speed, laps: 10, speed: (n) => { AP.speed = n; apBtn(); }, stop: () => apSet(false),
+    Speedway.open({ note: ovalNote, auto: AP.speed, laps: 10, speed: (n) => { AP.speed = n; apBtn(); }, stop: () => apSet(false),
       keep: (dt) => { if (!apLock && (apRetry -= dt) <= 0) { apRetry = 15; apWake(true); } },
       done: (p, pr, r) => BotLog.add('จบ Dustline 500 อันดับ ' + p + (pr ? ' ได้ ' + pr + ' เครดิต' : '') + ' เข้าพิต ' + r.me.stops + ' ครั้ง', 'Finished the Dustline 500 in P' + p + (pr ? ', +' + pr + ' cr' : '') + ', pit stops: ' + r.me.stops),
       exit: () => { Audio2.suspend(false); show('title'); AP.t = 2; } });
