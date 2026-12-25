@@ -36,7 +36,7 @@ function gpStep(r, inp, all) { /* each step of a grand prix car: DRS, the pit li
     let best = 1e9; for (const o of all) { if (o === r) continue; const d = (o.car.fi - car.fi) * STEP; if (d > 0 && d < best) best = d; }
     if (best / Math.max(car.speed, 60) < 1) { r.drs = z[1]; r.drsA = z[0]; } }
   r.lim = 0; const sv = tr.svc && tr.svc.find((q, j) => !(r.svcSeen && r.svcSeen[j]) && car.fi > q.i - 45 && car.fi < q.i + (q.n || 1) * 12 + 8);
-  if (sv && car.d * sv.side > tr.w[sv.i | 0] * 0.3) { r.lim = 1; inp.nos = false; if (car.speed > 84) { const k = 84 / car.speed; car.vx *= k; car.vy *= k; } } /* 80 km/h in the pit lane */
+  if (sv && car.d * sv.side > tr.w[sv.i | 0] * 0.3) { r.lim = 1; inp.nos = false; if (car.speed > 111) { const k = 111 / car.speed; car.vx *= k; car.vy *= k; } } /* 80 km/h in the pit lane */
   if (r.tyre !== 'dry') r.wetUsed = 1;
   if (gpRule(r.W) && !r.gpPen && !r.wetUsed && lap >= LAPS - 1 && r.tyre === 'dry' && Object.keys(r.used || {}).length < 2) { r.gpPen = 1; r.penalty += 20; if (me && hasUI) UI.toast('Tyre rule: +20 s'); }
   if (me && gpRule(r.W) && lap === LAPS - 2 && !r._gpWarn && !r.wetUsed && r.tyre === 'dry' && Object.keys(r.used || {}).length < 2) { r._gpWarn = 1; if (hasUI) UI.toast('Pit this lap for another compound'); }
