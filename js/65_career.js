@@ -9,7 +9,7 @@ const UNLOCK_POS = 5;
 function defaultSave() {
   return {
     v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 4, gpV: 2, open: 0, up: {},
-    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, apKeep: 1, quali: 1, botPit: 'smart', wxChange: 1, ease: 'pro', steer: 'buttons', assist: 1 },
+    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, apKeep: 1, quali: 1, botPit: 'smart', botKeys: 1, wxChange: 1, ease: 'pro', steer: 'buttons', assist: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 }, stamp: 0,
   };
 }

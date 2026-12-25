@@ -157,7 +157,7 @@ const UI = (() => {
       return '<section class="screen">' + bar(o.done ? 'Rally Raid over' : 'Day over', 'raid') + '<div class="scroll"><div class="wrap">' + head + acts + '<div class="panel side"><h3>Day results</h3>' + boardRows(o.rows, r => '<td class="t">' + fmtTime(r.t) + '</td>') + '</div><div class="panel side"><h3>Overall</h3>' + boardRows(o.table, r => '<td class="t">' + fmtTime(r.t) + '</td>') + '</div></div></div></section>';
     },
     guide() { /* how the newer systems work, from the pause menu or the settings */
-      const G2 = [['Car condition', ['Four gauges under the nitro bar: engine heat, tyres, suspension and fuel.', 'Green is fine, yellow is half gone, red and flashing is trouble.', 'Smoke means the engine is too hot. A car that leans or shakes has broken suspension.', 'Out of fuel means out of the race.']], ['Service stops', ['Stop inside the yellow box and the crew starts work. Long boxes have four bays.', 'A full service takes 18 seconds and fixes everything. A raid refuel stop takes 12 seconds: fuel, tyres and nitro.', 'The yellow squares on the mini map show where the stops are.']], ['Nitro', ['Use nitro on a straight for a burst of speed.', 'Holding it too long overheats the engine, and it loses power until it cools.', 'A bigger nitro tank is an upgrade in the garage. A service fills it again.']], ['Weather and tyres', ['Rain, snow or a sandstorm can arrive mid-race. The forecast before the start gives the odds.', 'Dry tyres are fastest on a dry road. Wet tyres grip in the rain. Snow tyres are for snow and ice.', 'The wrong tyres slide more. The crew fits the right ones at a service.']], ['Rally Raid', ['Seven days in a row. Your times add up.', 'Two refuel stops a day. If the fuel will not reach the next one, pause and call the mechanic: the further from a stop, the longer it takes.', 'Between days choose a full service, which adds 18 seconds, or keep going with the wear.', 'Progress saves after every day and at each refuel stop.']]];
+      const G2 = [['Car condition', ['Four gauges under the nitro bar: engine heat, tyres, suspension and fuel.', 'Green is fine, yellow is half gone, red and flashing is trouble.', 'Smoke means the engine is too hot. A car that leans or shakes has broken suspension.', 'Out of fuel means out of the race.']], ['Service stops', ['Stop inside the yellow box and the crew starts work. Long boxes have four bays.', 'A full service takes 18 seconds and fixes everything. A raid refuel stop takes 12 seconds: fuel, tyres and nitro.', 'The yellow squares on the mini map show where the stops are.']], ['Nitro', ['Use nitro on a straight for a burst of speed.', 'Holding it too long overheats the engine, and it loses power until it cools.', 'A bigger nitro tank is an upgrade in the garage. A service fills it again.']], ['Weather and tyres', ['Rain, snow or a sandstorm can arrive mid-race. The forecast before the start gives the odds.', 'Pick tyres for the ground: road, gravel, sand, mud or snow. Wet tyres are for rain on a hard road.', 'The screen before the start shows what the road is made of and marks the best tyre.', 'The wrong tyres slide more. The crew fits the right ones at a service.']], ['Watching the bot', ['The Auto button lets the bot play. Messages say what it buys, upgrades, races and fits.', 'The Bot log button lists everything it has done.', 'The lit keys or buttons show what it is pressing. A turn button that is partly filled means a gentle turn.']], ['Rally Raid', ['Seven days in a row. Your times add up.', 'Two refuel stops a day. If the fuel will not reach the next one, pause and call the mechanic: the further from a stop, the longer it takes.', 'Between days choose a full service, which adds 18 seconds, or keep going with the wear.', 'Progress saves after every day and at each refuel stop.']]];
       return '<section class="screen">' + bar('How to play', 'guideback', '<span></span>') + '<div class="scroll"><div class="wrap">' + G2.map(s => '<div class="panel side"><h3>' + s[0] + '</h3>' + s[1].map(r => '<p class="note">' + r + '</p>').join('') + '</div>').join('') + '</div></div></section>';
     },
     shop() { /* the workshop: buy the parts in turn, shape and paint the body */
@@ -243,6 +243,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
+        '<div class="panel opt"><div><b>Show what the bot presses</b><span>While the bot drives, the keys or buttons it uses light up</span></div>' + seg('botKeys', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Bot pit stops</b><span>When the bot drives for you: stop for fuel, tyres, damage, heat or an empty nitro tank</span></div>' + seg('botPit', [['smart', 'Smart'], ['never', 'Never']]) + '</div>' +
         '<div class="panel opt"><div><b>Changing weather</b><span>Rain, snow or a sandstorm can arrive mid-race, or the sky can clear</span></div>' + seg('wxChange', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Qualifying lap</b><span>One lap alone before each circuit race sets the grid</span></div>' + seg('quali', [[1, 'On'], [0, 'Off']]) + '</div>' +
@@ -387,6 +388,18 @@ const UI = (() => {
       case 'champ': Audio2.medal(3); show('champ'); break;
     }
   }
+  const KEY_EL = { left: 't-left', right: 't-right', up: 't-gas', down: 't-brake', hb: 't-hb', nos: 't-nos' }, keyHold = {};
+  let keysShown = false;
+  function botKeys(dt) { /* light the keys or buttons the bot is using; a short tap stays lit long enough to see */
+    if (!keysShown || !G.auto || G.attract) return;
+    const i = G.input, st = i.steer || 0;
+    const v = { left: st < -0.06 ? Math.min(1, -st) : 0, right: st > 0.06 ? Math.min(1, st) : 0, up: i.thr > 0 ? i.thr : 0, down: i.brk > 0 ? 1 : 0, hb: i.hb ? 1 : 0, nos: i.nos ? 1 : 0 };
+    for (const k in v) {
+      const h = keyHold[k] || (keyHold[k] = { t: 0, f: 0 });
+      if (v[k]) { h.t = 0.15; h.f = v[k]; } else h.t -= dt;
+      for (const e of [$(KEY_EL[k]), $('h-keys').querySelector('[data-k=' + k + ']')]) { e.classList.toggle('on', h.t > 0); e.style.setProperty('--f', Math.round(h.f * 100) + '%'); }
+    }
+  }
   function applySettings() {
     const s = set();
     Audio2.setVol(s.vol); Audio2.setMusic(s.music); Audio2.setVoice(s.voice);
@@ -394,7 +407,13 @@ const UI = (() => {
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
-    $('touch').hidden = !touchMode || !!G.auto;
+    const show = !!G.auto && s.botKeys !== 0; /* while the bot drives: show what it is pressing */
+    $('touch').hidden = !touchMode || (!!G.auto && !show);
+    $('touch').classList.toggle('ghost', show);
+    $('h-keys').hidden = touchMode || !show;
+    $('stage').classList.toggle('botkeys', show && touchMode);
+    if (keysShown && !show) for (const e of $('stage').querySelectorAll('#touch .on, #h-keys .on')) e.classList.remove('on');
+    keysShown = show;
     $('h-reset').hidden = !touchMode;
     const bot = $('h-bot'); bot.textContent = G.auto ? 'Bot on' : 'Bot off'; bot.classList.toggle('on', !!G.auto); bot.setAttribute('aria-pressed', String(!!G.auto));
   }
@@ -603,6 +622,7 @@ const UI = (() => {
   }
   U.hud = (G, dt) => {
     apTick(dt);
+    botKeys(dt);
     ang += dt * 0.9;
     const tc = $('turn');
     if (tc) { if (screen === 'champ') { const m = getModel('trophy'); bakeModel(m, 96); const c = tc.getContext('2d'); c.clearRect(0, 0, 96, 72); drawBaked(c, m, 48, 52, ang); } else drawCar(tc, CARS[garageIdx].id, Save.d.paint[CARS[garageIdx].id] || 0, ang); }
