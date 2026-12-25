@@ -80,11 +80,12 @@ CARS.push( /* two raid cars: a light buggy with a small tank, and a big, tough 4
     paints: [{ body: 0xe9e2cf, acc: 0xd9483b, acc2: 0x1d2f6f, style: 'side' }, { body: 0x23262e, acc: 0xf6c42d, style: 'band' }, { body: 0xd9702c, acc: 0xf0ede4, style: 'split' }] });
 ['custom', 'custom2', 'custom3'].forEach(id => CARS.push({ id, paints: [{ body: 0, acc: 0 }] })); /* three workshop slots for cars you build yourself: filled in from your designs by applyCustom */
 /* the spec sheet: top speed (km/h), power (hp) and weight (kg) after the real cars each one is modelled on.
-   The world is drawn small, so speeds on screen are SPD_SHOW (1.5) times the speed the car really covers ground at;
-   top speed and pull come from these numbers, so a faster car on the sheet is faster on the road. */
-const SPD_SHOW = 1.5;
+   Speeds on screen are the speeds the cars really cover ground at (SPD_SHOW is 1): a car is 4 m long and 7.5 game pixels
+   make a metre, so what the eye sees and what the dial says agree. Top speed and pull come from the sheet; brakes from CAR_BRAKE. */
+const SPD_SHOW = 1;
 const CAR_SPEC = { pikku: [175, 90, 900], tuk: [150, 45, 420], volpe: [220, 150, 1000], bushman: [180, 200, 2050], tundra: [190, 300, 2350], hopper: [170, 220, 850], kestrel: [230, 300, 1250], sabre: [250, 480, 900], falco: [330, 700, 1600], formula: [350, 1000, 770], viper: [165, 200, 900], atlas: [170, 360, 2000] };
-for (const c of CARS) { const s = CAR_SPEC[c.id]; if (!s) continue; c.vmax = s[0]; c.hp0 = s[1]; c.kg0 = s[2]; c.top = s[0] / SPD_SHOW / 129.1; c.power = 1.5 * Math.pow(s[1] / s[2], 0.25); c.vol0 = carVol(c); }
+const CAR_BRAKE = { formula: 2.4, falco: 1.5, sabre: 1.3, kestrel: 1.2, volpe: 1.1, viper: 1.1 }; /* how hard each car can stop: a Formula car brakes at about 4 g */
+for (const c of CARS) { c.brakeK = CAR_BRAKE[c.id] || 1; const s = CAR_SPEC[c.id]; if (!s) continue; c.vmax = s[0]; c.hp0 = s[1]; c.kg0 = s[2]; c.top = s[0] / SPD_SHOW / 129.1; c.power = 1.5 * Math.pow(s[1] / s[2], 0.25); c.pwkg = s[1] * 745.7 / s[2]; c.vol0 = carVol(c); } /* pwkg: watts per kilo, what the car pulls with */
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);
 
 function buildCarVox(sp, pt, o) {
@@ -271,7 +272,7 @@ function applyCustom(id, d) { /* the shape comes from the sliders, the handling 
   car.top *= 1 + sp[0]; car.grip *= 1 + sp[1];
   car.tankK = (tpl.tankK || 1) * (1 + 0.1 * k(c.L)); car.tough = (tpl.tough || 1) * (1 + 0.1 * k(c.H) + 0.05 * k(c.W));
   const m = carKg(car) / carKg(tpl); /* heavier than its type: pulls away slower, takes knocks better */
-  car.power = tpl.power * Math.pow(1 / m, 0.6); car.tough *= Math.pow(m, 0.5);
+  car.power = tpl.power * Math.pow(1 / m, 0.6); car.pwkg = tpl.pwkg * Math.pow(1 / m, 0.6); car.tough *= Math.pow(m, 0.5);
   car.paints = [{ body: CUSTOM_COLS[(c.body | 0) % CUSTOM_COLS.length], acc: CUSTOM_COLS[(c.acc | 0) % CUSTOM_COLS.length], style: c.style }];
   for (const key in _carModelCache) if (key.indexOf(id + ':') === 0) delete _carModelCache[key];
 }

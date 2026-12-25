@@ -36,7 +36,7 @@ function gpStep(r, inp, all) { /* each step of a grand prix car: DRS, the pit li
     let best = 1e9; for (const o of all) { if (o === r) continue; const d = (o.car.fi - car.fi) * STEP; if (d > 0 && d < best) best = d; }
     if (best / Math.max(car.speed, 60) < 1) { r.drs = z[1]; r.drsA = z[0]; } }
   r.lim = 0; const sv = tr.svc && tr.svc.find((q, j) => !(r.svcSeen && r.svcSeen[j]) && car.fi > q.i - 45 && car.fi < q.i + (q.n || 1) * 12 + 8);
-  if (sv && car.d * sv.side > tr.w[sv.i | 0] * 0.3) { r.lim = 1; inp.nos = false; if (car.speed > 111) { const k = 111 / car.speed; car.vx *= k; car.vy *= k; } } /* 80 km/h in the pit lane */
+  if (sv && car.d * sv.side > tr.w[sv.i | 0] * 0.3) { r.lim = 1; inp.nos = false; if (car.speed > 167) { const k = 167 / car.speed; car.vx *= k; car.vy *= k; } } /* 80 km/h in the pit lane */
   if (r.tyre !== 'dry') r.wetUsed = 1;
   if (gpRule(r.W) && !r.gpPen && !r.wetUsed && lap >= LAPS - 1 && r.tyre === 'dry' && Object.keys(r.used || {}).length < 2) { r.gpPen = 1; r.penalty += 20; if (me && hasUI) UI.toast('Tyre rule: +20 s'); }
   if (me && gpRule(r.W) && lap === LAPS - 2 && !r._gpWarn && !r.wetUsed && r.tyre === 'dry' && Object.keys(r.used || {}).length < 2) { r._gpWarn = 1; if (hasUI) UI.toast('Pit this lap for another compound'); }
@@ -258,7 +258,7 @@ function condStep(r, inp) {
   const hT = (0.3 + 0.3 * (car.thr || 0) * (hard ? 1 : 0.5) + (r.boosting ? 0.85 : 0)) * (1 - 0.2 * lv.e); /* the engine settles at a working heat; long bursts of nitro push it over */
   c.heat = clamp(c.heat + (hT - c.heat) * (hT > c.heat ? (r.boosting ? 0.07 : 0.03) : 0.05) * dt, 0, 1);
   if (c.heat > 0.92) c.hot = true; else if (c.heat < 0.7) c.hot = false;
-  c.tyre = Math.max(0, c.tyre - (r.cmp && r.tyre === 'dry' ? CMP[r.cmp].wear : 1) * (r.W.stage.gp ? 0.42 : 1) * (0.0016 * clamp(sp / 200, 0, 1.3) + 0.012 * (car.slide || 0) + (car.hb ? 0.02 : 0) + (car.on ? 0 : 0.008)) * (1 - 0.35 * lv.t) * (car.tyreX || 1) * (tr.raid ? 0.75 : 1) * dt);
+  c.tyre = Math.max(0, c.tyre - (r.cmp && r.tyre === 'dry' ? CMP[r.cmp].wear : 1) * (r.W.stage.gp ? 0.55 : 1) * (0.0016 * clamp(sp / 200, 0, 1.3) + 0.012 * (car.slide || 0) + (car.hb ? 0.02 : 0) + (car.on ? 0 : 0.008)) * (1 - 0.35 * lv.t) * (car.tyreX || 1) * (tr.raid ? 0.75 : 1) * dt);
   const rk = tr.raid ? 0.65 : 1; /* raid cars are built for rough roads */
   if (r.hits !== (r._hits || 0)) { c.susp = Math.max(0, c.susp - 0.07 * rk * (r.hits - (r._hits || 0)) * (1 - 0.4 * lv.s) / (car.spec.tough || 1)); r._hits = r.hits; }
   if (car.squash > 0.75 && !r._sq) { c.susp = Math.max(0, c.susp - (car.squash - 0.65) * 0.12 * rk * (1 - 0.4 * lv.s) / (car.spec.tough || 1)); r._sq = true; } else if (car.squash < 0.3) r._sq = false;
