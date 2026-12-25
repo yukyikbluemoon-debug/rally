@@ -317,3 +317,5 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
 #sv-box p.sv-ok{color:#7ee08a;font-weight:700}
 #sv-box p.sv-no{color:#ffb35c;font-weight:700}
 #sv-box .bl-head button:only-child{margin-left:auto}
+.nums{display:flex;flex-wrap:wrap;gap:4px 14px}
+.panel.ecumap{flex-direction:column;align-items:stretch;gap:8px}.ecumap .seg{display:flex;flex-wrap:wrap}.ecumap .seg button{flex:1 1 30%}

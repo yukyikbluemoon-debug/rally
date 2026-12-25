@@ -267,10 +267,12 @@ const UI = (() => {
     tune() {
       const c = CARS[garageIdx], u = carUp(c.id);
       return '<section class="screen">' + bar('Upgrades', 'gback') + '<div class="scroll"><div class="set"><div class="panel opt"><div><b>' + c.name + '</b><span>Upgrades stay with this car</span></div></div>' +
+        (() => { const N = carNums(tunedSpec(c.id)), B = carNums(c); return '<div class="panel opt"><div><b>This car now</b></div><div class="nums">' + [['Power', N.hp, B.hp, 'hp'], ['Top speed', N.spd, B.spd, N.unit], ['Weight', N.kg, B.kg, 'kg']].map(r => '<span><span>' + r[0] + '</span> <b>' + grp(r[1]) + '</b> <small>' + r[3] + '</small>' + dlt(r[1], r[2], r[0] === 'Weight') + '</span>').join('') + '</div></div>'; })() +
         UPGRADES.map(g => {
           const lv = u[g.id] || 0, pr = UP_PRICE[lv], can = lv < UP_MAX && Save.d.credits >= pr;
           return '<div class="panel opt"><div><b>' + g.name + '</b><span>' + g.tag + '</span></div><div class="pips">' + [0, 1, 2, 3, 4].map(i => '<i' + (i < lv ? ' class="on"' : '') + '></i>').join('') + '</div>' +
-            (lv < UP_MAX ? '<button class="btn sm' + (can ? ' go' : '') + '" data-a="upbuy" data-v="' + g.id + '"' + (can ? '' : ' disabled') + '>Upgrade<small>' + fmtCr(pr) + ' credits</small></button>' : '<button class="btn sm" disabled>Max</button>') + '</div>';
+            (lv < UP_MAX ? '<button class="btn sm' + (can ? ' go' : '') + '" data-a="upbuy" data-v="' + g.id + '"' + (can ? '' : ' disabled') + '>Upgrade<small>' + fmtCr(pr) + ' credits</small></button>' : '<button class="btn sm" disabled>Max</button>') + '</div>' +
+            (g.id === 'c' && lv ? '<div class="panel opt ecumap"><div><b>ECU map</b><span>Free to change at any time</span></div><div class="seg">' + [[-2, 'Pull ++'], [-1, 'Pull +'], [0, 'Balanced'], [1, 'Speed +'], [2, 'Speed ++']].map(o => '<button data-a="ecumap" data-v="' + o[0] + '" class="' + ((u.map || 0) === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' : '');
         }).join('') + '</div></div></section>';
     },
     settings(from) {
@@ -380,6 +382,7 @@ const UI = (() => {
         if (lv < UP_MAX && Save.d.credits >= UP_PRICE[lv]) { Save.d.credits -= UP_PRICE[lv]; u[v] = lv + 1; Save.store(); Audio2.buy(); } else Audio2.deny();
         show('tune');
       } break;
+      case 'ecumap': { const id = CARS[garageIdx].id, up = Save.d.up || (Save.d.up = {}), u = up[id] || (up[id] = {}); u.map = +v; Save.store(); Audio2.click(); show('tune'); } break;
       case 'gselect': Audio2.click(); Save.d.car = CARS[garageIdx].id; Save.store(); show('garage'); break;
       case 'gbuy': { const c = CARS[garageIdx]; if (Save.d.credits >= c.price) { Save.d.credits -= c.price; Save.d.owned[c.id] = 1; Save.d.car = c.id; Save.store(); Audio2.buy(); show('garage'); } else Audio2.deny(); } break;
       case 'settings': Audio2.click(); confirmReset = false; show('settings', v || 'title'); break;
@@ -524,7 +527,7 @@ const UI = (() => {
     const own = CARS.filter(c => Save.d.owned[c.id] && (kind !== 'raid' || RAID_CARS.includes(c.id)) && (!isCustom(c.id) || customDone(c.id) >= 5));
     own.sort((a, b) => apFit(b.id, kind) - apFit(a.id, kind)); return own[0];
   }
-  const PART_TH = { e: 'เครื่องยนต์', t: 'ยาง', s: 'ช่วงล่าง', b: 'เบรก', n: 'ไนโตร' };
+  const PART_TH = { e: 'เครื่องยนต์', t: 'ยาง', s: 'ช่วงล่าง', b: 'เบรก', n: 'ไนโตร', w: 'ลดน้ำหนัก', u: 'เทอร์โบ', g: 'เกียร์', c: 'ECU' };
   const KIND_TH = { rally: 'ทางแรลลี่', circ: 'สนามวนรอบ', raid: 'ทะเลทรายและทางไกล' }, KIND_EN = { rally: 'rally roads', circ: 'circuits', raid: 'the long raid' };
   function apShop(kind) { /* buy a better car when there is money to spare, then upgrade the one that will drive */
     const cur = apCarFor(kind), curF = cur ? apFit(cur.id, kind) : 0, reserve = kind === 'raid' ? RAID_FEE + 500 : 1500;
@@ -532,10 +535,10 @@ const UI = (() => {
       .map(c => [c, apFit(c.id, kind)]).filter(x => x[1] > curF + 0.06).sort((a, b) => b[1] - a[1])[0];
     if (buy) { Save.d.credits -= buy[0].price; Save.d.owned[buy[0].id] = 1; BotLog.add('ซื้อรถ ' + buy[0].name + ' (−' + buy[0].price + ' เครดิต) เหมาะกับ' + KIND_TH[kind] + 'กว่าคันเดิม', 'Bought ' + buy[0].name + ' (−' + buy[0].price + ' cr): better on ' + KIND_EN[kind]); }
     const car = apCarFor(kind); if (!car) return null; Save.d.car = car.id;
-    const order = kind === 'raid' ? ['s', 'e', 't', 'n', 'b'] : kind === 'circ' ? ['e', 't', 'b', 'n', 's'] : ['e', 's', 't', 'b', 'n'];
+    const order = kind === 'raid' ? ['s', 'e', 't', 'w', 'n', 'u', 'b', 'g', 'c'] : kind === 'circ' ? ['e', 't', 'u', 'w', 'b', 'g', 'n', 'c', 's'] : ['e', 's', 't', 'u', 'w', 'b', 'g', 'n', 'c'];
     const up = Save.d.up || (Save.d.up = {}), u = up[car.id] || (up[car.id] = {});
     for (let k = 0; k < 2; k++) {
-      const p = order.map((id, i) => [id, (u[id] || 0) * 5 + i]).filter(x => (u[x[0]] || 0) < UP_MAX).sort((a, b) => a[1] - b[1])[0];
+      const p = order.map((id, i) => [id, (u[id] || 0) * 10 + i]).filter(x => (u[x[0]] || 0) < UP_MAX).sort((a, b) => a[1] - b[1])[0];
       if (!p) break; const pr = UP_PRICE[u[p[0]] || 0]; if (Save.d.credits - pr < reserve) break;
       Save.d.credits -= pr; u[p[0]] = (u[p[0]] || 0) + 1;
       const g = UPGRADES.find(x => x.id === p[0]);

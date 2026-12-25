@@ -94,6 +94,11 @@ const Audio2 = (() => {
     if (nr) { const R = ENG[nr.body] || E, rf = R[0] * (1 + nr.car.rpm * R[4]) * (nr.boosting ? 1.07 : 1); rvO.frequency.setTargetAtTime(rf, t, 0.05); rvO2.frequency.setTargetAtTime(rf * 0.5, t, 0.05); rvFilt.frequency.setTargetAtTime((300 + nr.car.rpm * 1200) * R[3], t, 0.1); }
     rvGain.gain.setTargetAtTime(nr ? 0.07 * clamp(1 - nd / 260, 0, 1) * (0.4 + 0.6 * (nr.car.thr || 0)) * gainM : 0, t, 0.08);
     engGain.gain.setTargetAtTime((0.045 + car.thr * 0.075 + rpm * 0.03) * (1 + 0.3 * tune) * gainM, t, 0.05);
+    const boostLv = (sp.lv && sp.lv.u) || 0; /* turbo: a whistle that climbs with the revs, and a sigh at each gear change */
+    if (!A._turbo) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; g.gain.value = 0; o.connect(g); g.connect(master); o.start(); A._turbo = { o, g, gear: 1 }; }
+    A._turbo.o.frequency.setTargetAtTime(1500 + rpm * 2600, t, 0.12); A._turbo.g.gain.setTargetAtTime(0.022 * boostLv * car.thr * rpm * gainM, t, 0.12);
+    if (boostLv && car.gear > A._turbo.gear && !quiet) burst(t, 0.18, 0.05 * boostLv + 0.02, 'highpass', 3200, 0.8, 1400);
+    A._turbo.gear = car.gear;
     const su = SURFS[car.surf] || SURFS[0], slide = car.air ? 0 : clamp((car.slip - 18) / 90, 0, 1);
     if (su.dust) {
       skidFilt.frequency.setTargetAtTime(500, t, 0.05); skidFilt.Q.value = 0.7;
