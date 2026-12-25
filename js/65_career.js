@@ -180,7 +180,7 @@ function bankRaid(run, G) {
 function raidSnap(run, G) { /* save the day at a refuel stop, so it can go on from here */
   const R = Save.d.raid; if (!R || R.done || RAID[R.day] !== run.W.stage) return;
   const one = (r) => ({ name: r === run ? 'You' : r.name, fi: r.car.fi, t: r.t, pen: r.penalty, stopT: r.stopT || 0, cond: Object.assign({}, r.cond), tyre: r.tyre, nos: r.nos, seen: Object.assign({}, r.svcSeen), state: r.state, finishT: r.finishT, place: r.place, hits: r.hits, called: r.called || 0, cuts: r.cuts || 0 });
-  R.mid = { day: R.day, cars: [run].concat(G.rivals).map(one), wx: { kind: WXS.kind, int: WXS.int, tgt: WXS.tgt, wet: WXS.wet, snow: WXS.snow, sand: WXS.sand, plan: WXS.plan, fc: WXS.fc, fcTo: WXS.fcTo, fcAt: WXS.fcAt }, fin: G.finished };
+  R.mid = { day: R.day, cars: [run].concat(G.rivals).map(one), wx: { kind: WXS.kind, int: WXS.int, tgt: WXS.tgt, wet: WXS.wet, snow: WXS.snow, sand: WXS.sand, fog: WXS.fog, fogT: WXS.fogT, plan: WXS.plan, fc: WXS.fc, fcTo: WXS.fcTo, fcAt: WXS.fcAt }, fin: G.finished };
   Save.store();
 }
 function raidResume(G, M) { /* put every car back where the day was saved */

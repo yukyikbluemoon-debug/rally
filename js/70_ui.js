@@ -188,7 +188,7 @@ const UI = (() => {
     },
     tyres() { // before the start: the forecast, and which tyres to fit
       const st = G.W.stage, adv = tyreAdvice(G.W), now = WXS.int > 0.5 ? WXS.kind : (WXS.kind === 'fog' ? 'fog' : 'clear');
-      const later = WXS.fc ? { rain: 'Rain later', snow: 'Snow later', sand: 'Sandstorm later', clear: 'Clearing later' }[WXS.fcTo] : 'No change expected';
+      const later = WXS.fc ? { rain: 'Rain later', snow: 'Snow later', sand: 'Sandstorm later', fog: 'Fog later', clear: 'Clearing later' }[WXS.fcTo] : 'No change expected';
       const tip = '<p class="wxl" style="color:var(--hot)">Tap a tyre to start</p>';
       const TY = [['dry', st.gp ? 'Dry tyres' : 'Road tyres', 'Fastest on a dry road. Slides in the wet'], ...(st.gp ? [] : [['gravel', 'Gravel tyres', 'Bite on gravel and dirt'], ['sand', 'Sand tyres', 'Float over sand. Poor on tarmac'], ['mud', 'Mud tyres', 'Deep tread for mud. Poor on tarmac']]), ['wet', 'Wet tyres', 'Grip in the rain. Wear fast when dry'], ['snow', 'Snow tyres', 'Studs for snow and ice. Slow on tarmac']];
       const pl = G.run.plan, cseg = (k) => '<div class="seg">' + [['S', 'Soft (S)'], ['M', 'Medium (M)'], ['H', 'Hard (H)']].map(o => '<button data-a="gpc" data-k="' + k + '" data-v="' + o[0] + '" class="cmp' + o[0] + (pl && pl[k] === o[0] ? ' on' : '') + '">' + o[1] + '</button>').join('') + '</div>';

@@ -218,12 +218,12 @@ function initWeather(kind) {
   for (let i = 0; i < wx.n; i++) { wx.x[i] = Math.random() * 1000; wx.y[i] = Math.random() * 1000; wx.s[i] = 0.5 + Math.random(); }
 }
 function drawClosing(ctx, car, kind) { /* heavy weather: you see only the road just ahead */
-  const heavy = clamp(kind === 'fog' ? ((WXS.fog || 0) - 0.62) / 0.38 : kind === 'clear' ? 0 : (WXS.int - 0.66) / 0.34, 0, 1); if (heavy < 0.02) return;
+  const heavy = wxBlind(); if (heavy < 0.02) return;
   const W = V.W, H = V.H, sx = scrX(car.x, car.y), sy = scrY(car.x, car.y), vx = car.vx * cam.cs - car.vy * cam.sn, vy = (car.vx * cam.sn + car.vy * cam.cs) * SQ, vl = Math.hypot(vx, vy) || 1;
-  const cx = sx + vx / vl * 46 * clamp(car.speed / 60, 0, 1), cy = sy + vy / vl * 46 * clamp(car.speed / 60, 0, 1), big = Math.hypot(W, H);
-  const r0 = big * 0.75 - (big * 0.75 - 58) * heavy, col = { fog: '214,222,228', rain: '34,44,62', snow: '226,234,244', sand: '204,148,82' }[kind] || '200,200,200';
-  const g = ctx.createRadialGradient(cx, cy, r0 * 0.45, cx, cy, r0 + 70);
-  g.addColorStop(0, 'rgba(' + col + ',0)'); g.addColorStop(1, 'rgba(' + col + ',' + (0.93 * heavy).toFixed(3) + ')');
+  const cx = sx + vx / vl * 58 * clamp(car.speed / 60, 0, 1), cy = sy + vy / vl * 58 * clamp(car.speed / 60, 0, 1), big = Math.hypot(W, H);
+  const r0 = big * 0.75 - (big * 0.75 - 58) * heavy, col = { fog: '214,222,228', rain: '72,86,108', snow: '226,234,244', sand: '204,148,82' }[kind] || '200,200,200';
+  const g = ctx.createRadialGradient(cx, cy, r0 * 0.5, cx, cy, r0 + 34);
+  g.addColorStop(0, 'rgba(' + col + ',0)'); g.addColorStop(1, 'rgba(' + col + ',' + (0.96 * heavy).toFixed(3) + ')');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
 function drawCrew(ctx, r) { /* the service crew: one on each rear wheel, one swapping a front tyre, one with the fuel hose */
@@ -246,7 +246,7 @@ function drawWeather(ctx, dt, t, car) {
   const W = V.W, H = V.H, kind = wx.kind;
   drawClosing(ctx, car, kind);
   if (kind === 'fog') {
-    const g = ctx.createLinearGradient(0, 0, 0, V.ay), fk = 0.55 + 0.6 * (WXS.fog || 0.6);
+    const g = ctx.createLinearGradient(0, 0, 0, V.ay), f = WXS.fog || 0, fk = (0.55 + 0.6 * f) * clamp(f / 0.35, 0, 1);
     g.addColorStop(0, 'rgba(216,224,228,' + Math.min(0.95, 0.9 * fk).toFixed(2) + ')'); g.addColorStop(0.55, 'rgba(216,224,228,' + (0.45 * fk).toFixed(2) + ')'); g.addColorStop(1, 'rgba(216,224,228,' + (0.1 * fk).toFixed(2) + ')');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, V.ay);
     ctx.fillStyle = 'rgba(216,224,228,' + (0.1 * fk).toFixed(2) + ')'; ctx.fillRect(0, V.ay, W, H - V.ay);
