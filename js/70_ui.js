@@ -95,7 +95,7 @@ const UI = (() => {
     title() {
       const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Dustline</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">RALLY</span></div>' +
-        '<p>Ten countries, thirty stages, five circuits, ten cars. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
+        '<p>Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops and twelve cars, plus the ones you build. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="raid">Rally Raid</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || 'th') === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
         '<div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
@@ -580,7 +580,7 @@ const UI = (() => {
     if (!G.run || $('hud').hidden) return;
     const run = G.run, car = run.car, tr = G.W.track;
     $('h-time').textContent = fmtTime(run.state === 'done' ? run.finishT : run.t + run.penalty);
-    const kmh = car.speed / 7.5 * 3.6;
+    const kmh = car.speed / 7.5 * 3.6 * SPD_SHOW;
     $('h-speed').textContent = Math.round(set().mph ? kmh * 0.621 : kmh);
     $('h-gear').textContent = car.vf < -2 ? 'R' : car.gear;
     $('h-prog').firstElementChild.style.width = clamp((car.fi - tr.startI) / ((run.mode === 'quali' ? tr.startI + tr.lap : tr.finishI) - tr.startI) * 100, 0, 100) + '%';

@@ -79,6 +79,12 @@ CARS.push( /* two raid cars: a light buggy with a small tank, and a big, tough 4
     power: 1.06, top: 0.95, grip: 1.04, steer: 0.9, loose: 1.22, drive: 'awd',
     paints: [{ body: 0xe9e2cf, acc: 0xd9483b, acc2: 0x1d2f6f, style: 'side' }, { body: 0x23262e, acc: 0xf6c42d, style: 'band' }, { body: 0xd9702c, acc: 0xf0ede4, style: 'split' }] });
 ['custom', 'custom2', 'custom3'].forEach(id => CARS.push({ id, paints: [{ body: 0, acc: 0 }] })); /* three workshop slots for cars you build yourself: filled in from your designs by applyCustom */
+/* the spec sheet: top speed (km/h), power (hp) and weight (kg) after the real cars each one is modelled on.
+   The world is drawn small, so speeds on screen are SPD_SHOW times the speed the car really covers ground at;
+   top speed and pull come from these numbers, so a faster car on the sheet is faster on the road. */
+const SPD_SHOW = 2;
+const CAR_SPEC = { pikku: [175, 90, 900], tuk: [150, 45, 420], volpe: [220, 150, 1000], bushman: [180, 200, 2050], tundra: [190, 300, 2350], hopper: [170, 220, 850], kestrel: [230, 300, 1250], sabre: [250, 480, 900], falco: [330, 700, 1600], formula: [350, 1000, 770], viper: [165, 200, 900], atlas: [170, 360, 2000] };
+for (const c of CARS) { const s = CAR_SPEC[c.id]; if (!s) continue; c.vmax = s[0]; c.hp0 = s[1]; c.kg0 = s[2]; c.top = s[0] / SPD_SHOW / 129.1; c.power = 1.5 * Math.pow(s[1] / s[2], 0.25); c.vol0 = carVol(c); }
 const CAR_BY_ID = {}; CARS.forEach(c => CAR_BY_ID[c.id] = c);
 
 function buildCarVox(sp, pt, o) {
@@ -248,7 +254,8 @@ function customDone(id) { const p = ((Save.d[id || 'custom']) || {}).parts || {}
 function slotNo(id) { return CUSTOM_IDS.indexOf(id) + 1; }
 function slotOpen(id) { return slotNo(id) <= (Save.d.cslots || 1); }
 function carDims(sp) { return { L: sp.L * 0.14, W: sp.W * 0.115, H: (sp.roof + (sp.lift ? 2 : 0) + 5) * 0.11 }; } /* voxels to metres */
-function carKg(sp) { const d = carDims(sp), k = sp.buggy ? 0.62 : sp.raid ? 1.25 : sp.wide ? 1.15 : 1; return Math.round(d.L * d.W * d.H * 135 * k / 10) * 10; }
+function carVol(sp) { const d = carDims(sp), k = sp.buggy ? 0.62 : sp.raid ? 1.25 : sp.wide ? 1.15 : 1; return d.L * d.W * d.H * k; }
+function carKg(sp) { return Math.round((sp.kg0 && sp.vol0 ? sp.kg0 * carVol(sp) / sp.vol0 : carVol(sp) * 135) / 10) * 10; } /* the sheet weight, scaled by size for a car you build */
 function applyCustom(id, d) { /* the shape comes from the sliders, the handling from the shape and its weight */
   if (typeof id !== 'string') { d = id; id = 'custom'; }
   const c = Object.assign(customDef(), d || {}), tpl = CAR_BY_ID[CUSTOM_TPL[c.type] || 'kestrel'], k = (v) => (v - 0.5) * 2, car = CAR_BY_ID[id] || (CAR_BY_ID[id] = { id });
@@ -274,9 +281,9 @@ CUSTOM_IDS.concat('fcustom').forEach(id => applyCustom(id, null));
 const FIT_SURF = [['tar', 'Tarmac and circuits'], ['grav', 'Gravel'], ['snow', 'Snow and ice'], ['sand', 'Sand and Rally Raid']];
 function carNums(sp) { /* sp: a tuned spec */
   const n = (v) => clamp(v, 0, 1), mph = typeof Save !== 'undefined' && Save.d.set.mph;
-  const u = { pw: n((sp.power - 0.7) / 0.55), tp: n((sp.top - 0.75) / 0.38), gr: n((sp.grip - 0.85) / 0.25), st: n((sp.steer - 0.85) / 0.3), lo: n((sp.loose - 0.85) / 0.47), to: n(((sp.tough || 1) - 0.7) / 0.9), tk: n(((sp.tankK || 1) - 0.6) / 0.8) };
-  const kmh = 129.1 * sp.top;
-  return { u, hp: Math.round(sp.power * 160), spd: Math.round(mph ? kmh * 0.6214 : kmh), unit: mph ? 'mph' : 'km/h', grip: Math.round(u.gr * 100), steer: Math.round(u.st * 100), loose: Math.round(u.lo * 100), tough: Math.round(u.to * 100), tank: Math.round(55 * (sp.tankK || 1)), kg: carKg(sp), dims: carDims(sp),
+  const u = { pw: n((sp.power - 0.75) / 0.9), tp: n((sp.top - 0.5) / 0.92), gr: n((sp.grip - 0.85) / 0.25), st: n((sp.steer - 0.85) / 0.3), lo: n((sp.loose - 0.85) / 0.47), to: n(((sp.tough || 1) - 0.7) / 0.9), tk: n(((sp.tankK || 1) - 0.6) / 0.8) };
+  const kmh = 129.1 * sp.top * SPD_SHOW, bp = CAR_BY_ID[sp.id] && CAR_BY_ID[sp.id].power;
+  return { u, hp: Math.round(sp.hp0 && bp ? sp.hp0 * sp.power / bp : sp.power * 160), spd: Math.round(mph ? kmh * 0.6214 : kmh), unit: mph ? 'mph' : 'km/h', grip: Math.round(u.gr * 100), steer: Math.round(u.st * 100), loose: Math.round(u.lo * 100), tough: Math.round(u.to * 100), tank: Math.round(55 * (sp.tankK || 1)), kg: carKg(sp), dims: carDims(sp),
     fit: { tar: 0.4 * u.tp + 0.35 * u.gr + 0.25 * u.st, grav: 0.45 * u.lo + 0.25 * u.to + 0.3 * u.pw, snow: 0.35 * u.gr + 0.35 * u.lo + 0.15 * u.st + (sp.drive === 'awd' ? 0.15 : 0), sand: 0.4 * u.lo + 0.25 * u.to + 0.2 * u.tk + 0.15 * u.pw } };
 }
 const fitStars = (v) => v >= 0.56 ? 3 : v >= 0.36 ? 2 : 1;

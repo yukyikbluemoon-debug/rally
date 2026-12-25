@@ -4,7 +4,7 @@
 (() => {
   const T = {
     'Start rally': 'เริ่มแรลลี่', 'Continue': 'เล่นต่อ', 'Rallies': 'แรลลี่', 'Circuits': 'สนามวนรอบ', 'Garage': 'อู่รถ', 'Settings': 'ตั้งค่า',
-    'Ten countries, thirty stages, five circuits, ten cars. Every tree, house and car is a stack of flat pixel slices.': '10 ประเทศ 30 ด่าน 5 สนามวนรอบ รถ 10 คัน',
+    'Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops and twelve cars, plus the ones you build. Every tree, house and car is a stack of flat pixel slices.': '10 ประเทศ 30 ด่าน 13 สนามวนรอบ แรลลี่เรด 7 เส้นทาง รถ 12 คัน และรถที่สร้างเอง',
     'stages': 'ด่าน', 'medals': 'เหรียญ', 'credits': 'เครดิต', 'This browser is blocking saves': 'เบราว์เซอร์นี้ไม่ยอมให้บันทึก',
     'Championship': 'ชิงแชมป์', 'Bonus ·': 'โบนัส ·', 'Season standings': 'คะแนนรวมฤดูกาล',
     'Finish all three stages of a rally to score points. A top-5 result opens the next country.': 'ขับครบ 3 ด่านของแรลลี่จึงได้คะแนน ติด 5 อันดับแรกเปิดประเทศถัดไป',
