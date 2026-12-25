@@ -4619,7 +4619,7 @@ const UI = (() => {
       if (st.raid && Save.d.raid && Save.d.raid.cond) { const c = Save.d.raid.cond; G.run.cond = { heat: 0, tyre: c.tyre, susp: c.susp, fuel: 1, hot: false, pull: 1 }; } /* yesterday's wear, if the crew did not service the car */
       const M = st.raid && Save.d.raid && Save.d.raid.mid && Save.d.raid.mid.day === Save.d.raid.day ? Save.d.raid.mid : null;
       if (M) { raidResume(G, M); toast('Day resumed at the refuel stop'); }
-      if (mode !== 'quali' && !G.auto && !M && set().ease !== 'easy') { G.state = 'paused'; show('tyres'); } /* pick tyres before the start; in easy mode the crew picks */
+      if (mode !== 'quali' && !M && !AP.on && (st.gp || (!G.auto && set().ease !== 'easy'))) { G.state = 'paused'; show('tyres'); } /* pick tyres before the start; in easy mode the crew picks, but a grand prix strategy is always yours (autopilot picks its own) */
     };
     const gpCar = st.gp ? 'formula' : Save.d.car; /* a grand prix is raced in Formula cars */
     loadStage(id, gpCar, Save.d.paint[gpCar] || 0, { ghost: g && (!st.gp || g.car === 'formula') ? g : null, mode, grid: mode === 'race' ? G.grid : null }).then(done);
