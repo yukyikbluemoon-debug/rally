@@ -3410,6 +3410,12 @@ function renderFrame(G, dt) {
   }
   V.frame++;
   camMatrix();
+  if (run && !G.attract) { /* keep your car in the open part of the screen, clear of the gauges at the bottom, however far ahead the camera looks */
+    const c = run.car, sx = scrX(c.x, c.y), sy = scrY(c.x, c.y), yb = V.H * 0.64, yt = V.H * 0.2, xl = V.W * 0.14, xr = V.W * 0.86;
+    const ex = sx < xl ? sx - xl : sx > xr ? sx - xr : 0, ey = sy > yb ? sy - yb : sy < yt ? sy - yt : 0;
+    if (ex || ey) { const a = scrX(c.x + 1, c.y) - sx, b = scrX(c.x, c.y + 1) - sx, cc = scrY(c.x + 1, c.y) - sy, d = scrY(c.x, c.y + 1) - sy, det = a * d - b * cc;
+      if (Math.abs(det) > 1e-6) { const dx = (d * ex - b * ey) / det, dy = (-cc * ex + a * ey) / det; cam.x += dx; cam.y += dy; cam.lx += dx; cam.ly += dy; camMatrix(); } }
+  }
   const th = world.theme;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = cssCol(th.ground[1]); ctx.fillRect(0, 0, W, H);
@@ -4448,7 +4454,7 @@ const UI = (() => {
         Save.d.credits -= p[2]; D.parts[v] = 1; if (customDone(shopId) >= 5) { Save.d.owned[shopId] = 1; toast('Your car is ready!'); } Audio2.buy(); Save.store(); show('shop'); } break;
       case 'cdrive': Audio2.click(); if (Save.d.owned[shopId]) { Save.d.car = shopId; Save.store(); } show('shop'); break;
       case 'exp': { Audio2.click(); const gh = {}; for (const s of STAGES) { const g = Save.ghost(s.id); if (g) gh[s.id] = g; }
-        const day = new Date().toISOString().slice(0, 10); shareFile('dustline-save-' + day + '.json', { app: 'dustline', kind: 'save', v: 1, at: Date.now(), save: Save.d, ghosts: gh }); } break;
+        const nw = new Date(), p2 = (n) => String(n).padStart(2, '0'), day = nw.getFullYear() + '-' + p2(nw.getMonth() + 1) + '-' + p2(nw.getDate()) + '-' + p2(nw.getHours()) + p2(nw.getMinutes()); shareFile('dustline-save-' + day + '.json', { app: 'dustline', kind: 'save', v: 1, at: Date.now(), save: Save.d, ghosts: gh }); } break;
       case 'imp': Audio2.click(); pickFile((o) => { if (!o || o.app !== 'dustline' || o.kind !== 'save' || !o.save) { toast('That is not a Dustline backup'); return; } pendingImp = o; show('settings'); }); break;
       case 'impno': Audio2.click(); pendingImp = null; show('settings'); break;
       case 'impyes': { const o = pendingImp; pendingImp = null; if (!o) break; Save.merge(o.save); for (const id in (o.ghosts || {})) Save.setGhost(id, o.ghosts[id]); applyAllCustom(); syncCustom(); Save.store(); applySettings(); Audio2.buy(); show('title'); toast('Progress restored'); } break;
