@@ -347,6 +347,7 @@ function botDrive(run, skill, out) {
     const va = Math.sqrt(vc * vc + 2 * B * Math.min(1, lat + 0.2) * 0.82 * Math.max(0, d - v * 0.12));
     if (va < allow) allow = va;
   }
+  allow *= 1 - 0.1 * wxBlind(); /* easing off when it is hard to see */
   if (run.state === 'done') allow = 0;
   out.thr = v < allow ? 1 : 0;
   out.brk = v > allow + 8 ? 1 : 0;

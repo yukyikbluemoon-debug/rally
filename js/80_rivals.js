@@ -221,14 +221,16 @@ function groundTyre(W) { /* the tyre for the ground that covers most of the road
   return !best || best === 'road' ? 'dry' : best;
 }
 const tyreWrong = (r, W) => { const want = condTyre(W), wx = (t) => t === 'wet' || t === 'snow'; return r.tyre !== want && (wx(r.tyre) || wx(want)); }; /* only the weather makes a tyre wrong enough to stop for */
-function wxPow() { return Math.random() < 0.25 ? 0.86 + Math.random() * 0.14 : 0.3 + Math.random() * 0.5; }
+function wxPow() { return Math.random() < 0.4 ? 0.82 + Math.random() * 0.18 : 0.3 + Math.random() * 0.45; }
+// how little can be seen, 0 to 1: beyond this the weather closes in and only the road just ahead shows
+function wxBlind() { return clamp(WXS.kind === 'fog' ? ((WXS.fog || 0) - 0.5) / 0.45 : WXS.kind === 'clear' ? 0 : (WXS.int - 0.55) / 0.42, 0, 1); }
 function planWeather(W, change) {
   const st = W.stage, base = st.weather, cl = st.clim || CLIM[st.country.id], on = base === 'rain' || base === 'snow' || base === 'sand';
   const pw = wxPow(); /* light, steady or heavy: a quarter of the time it is heavy */
-  Object.assign(WXS, { kind: on ? base : base === 'fog' ? 'fog' : 'clear', int: on ? pw : 0, tgt: on ? pw : 0, pow: pw, vt: 25, fog: base === 'fog' ? 0.4 + Math.random() * 0.6 : 0, snowAcc: base === 'snow' ? 0.4 + 0.5 * pw : 0, wet: base === 'rain' ? pw : 0, snow: base === 'snow' ? pw : 0, sand: base === 'sand' ? pw : 0, plan: null, news: null });
+  Object.assign(WXS, { kind: on ? base : base === 'fog' ? 'fog' : 'clear', int: on ? pw : 0, tgt: on ? pw : 0, pow: pw, vt: 25, fog: base === 'fog' ? 0.4 + Math.random() * 0.6 : 0, fogT: 0, snowAcc: base === 'snow' ? 0.4 + 0.5 * pw : 0, wet: base === 'rain' ? pw : 0, snow: base === 'snow' ? pw : 0, sand: base === 'sand' ? pw : 0, plan: null, news: null });
   let p = null;
   if (change && cl && base !== 'fog') {
-    if (!on && Math.random() < 0.5) p = { to: cl, at: 0.25 + Math.random() * 0.4 };
+    if (!on && Math.random() < 0.5) p = { to: cl === 'rain' && Math.random() < 0.35 ? 'fog' : cl, at: 0.25 + Math.random() * 0.4 };
     else if (on && Math.random() < 0.35) p = { to: 'clear', at: 0.35 + Math.random() * 0.35 };
   }
   WXS.plan = p; /* the forecast is right more often than not */
@@ -238,12 +240,17 @@ function planWeather(W, change) {
 function stepWeather(run, dt) {
   const tr = run.W.track, pl = WXS.plan;
   if (pl && !pl.go && run.state === 'run' && (run.car.fi - tr.startI) / (tr.finishI - tr.startI) >= pl.at) {
-    pl.go = 1; WXS.pow = wxPow(); WXS.tgt = pl.to === 'clear' ? 0 : WXS.pow;
+    pl.go = 1; WXS.pow = wxPow(); WXS.tgt = pl.to === 'clear' || pl.to === 'fog' ? 0 : WXS.pow;
+    if (pl.to === 'fog') { WXS.fog = 0.01; WXS.fogT = 0.5 + Math.random() * 0.5; }
     if (pl.to !== 'clear' && WXS.kind !== pl.to) { WXS.kind = pl.to; WXS.int = 0; initWeather(pl.to); }
-    WXS.news = WXS.pow > 0.85 && pl.to !== 'clear' ? { rain: 'Heavy rain is coming', snow: 'A blizzard is starting', sand: 'A thick sandstorm ahead' }[pl.to] : { rain: 'Rain is coming', snow: 'Snow is starting', sand: 'Sandstorm ahead', clear: 'Skies clearing' }[pl.to];
+    WXS.news = pl.to === 'fog' ? 'Fog is rolling in' : WXS.pow > 0.81 && pl.to !== 'clear' ? { rain: 'Heavy rain is coming', snow: 'A blizzard is starting', sand: 'A thick sandstorm ahead' }[pl.to] : { rain: 'Rain is coming', snow: 'Snow is starting', sand: 'Sandstorm ahead', clear: 'Skies clearing' }[pl.to];
   }
-  if (WXS.tgt > 0 && (WXS.vt = (WXS.vt || 25) - dt) <= 0) { WXS.vt = 20 + Math.random() * 30; WXS.tgt = clamp((WXS.pow || 0.6) + (Math.random() - 0.5) * 0.5, 0.25, 1); } /* it eases off and comes on harder */
-  WXS.int += clamp(WXS.tgt - WXS.int, -dt / 25, dt / 25);
+  if (WXS.tgt > 0 && (WXS.vt = (WXS.vt || 25) - dt) <= 0) { WXS.vt = 12 + Math.random() * 20; WXS.tgt = clamp((WXS.pow || 0.6) + (Math.random() - 0.5) * 0.7, 0.25, 1); } /* it eases off and comes on harder */
+  WXS.int += clamp(WXS.tgt - WXS.int, -dt / 14, dt / 14);
+  if (WXS.kind === 'fog') { /* banks of fog: thick, then thin again */
+    if ((WXS.vt = (WXS.vt || 20) - dt) <= 0) { WXS.vt = 12 + Math.random() * 20; WXS.fogT = 0.3 + Math.random() * 0.7; }
+    WXS.fog += clamp((WXS.fogT || WXS.fog) - WXS.fog, -dt / 14, dt / 14);
+  }
   WXS.snowAcc = clamp((WXS.snowAcc || 0) + (WXS.kind === 'snow' && WXS.int > 0.3 ? dt / 150 * WXS.int : -dt / 400), 0, 1); /* snow settles on the verges */
   const k = WXS.kind;
   WXS.wet += clamp((k === 'rain' ? WXS.int : 0) - WXS.wet, -dt / 70, dt / 30); /* the road soaks up slowly and dries slower */
