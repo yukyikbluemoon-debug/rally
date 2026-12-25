@@ -192,7 +192,7 @@ function syncCustom() { /* a 4x4, buggy or pickup you build can enter the raid; 
   }
 }
 function raidCall(r) { if (r.svcT > 0 || r.callT) return; r.callT = raidCallTime(r); r.called = (r.called || 0) + 1; r.wantPit = false; }
-function raidUp(id) { const u = Object.assign({}, carUp(id)); u.e = Math.min(u.e || 0, RAID_ENGINE); return u; } /* engine upgrades count up to level 3 in a raid */
+function raidUp(id) { const u = Object.assign({}, carUp(id)); u.e = Math.min(u.e || 0, RAID_ENGINE); u.u = Math.min(u.u || 0, RAID_ENGINE); return u; } /* engine and turbo upgrades count up to level 3 in a raid */
 // ---------- changing weather: a stage can turn wet, snowy or stormy partway through, or clear up; the tyres decide how much it hurts ----------
 const CLIM = { fi: 'rain', se: 'snow', wa: 'rain', it: 'rain', jp: 'rain', th: 'rain', ke: 'rain', au: 'sand', ma: 'sand', is: 'snow' };
 const WXS = { kind: 'clear', int: 0, tgt: 0, wet: 0, snow: 0, sand: 0, plan: null, fc: 0, fcTo: 'clear', fcAt: 0.5, news: null };

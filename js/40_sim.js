@@ -5,18 +5,23 @@ const DT = 1 / 120;
 const GRAV = 520;
 const _S = { fi: 0, d: 0, ad: 0, i: 0, half: 0, on: false, edge: 0, water: 0, surf: 0, shoulder: false };
 
-// ---------- upgrades: five steps each for engine, tyres, suspension and brakes, bought for each car ----------
+// ---------- upgrades: five steps for each part, bought for each car ----------
 const UPGRADES = [
   { id: 'e', name: 'Engine', tag: 'Pulls harder and runs faster' },
   { id: 't', name: 'Tyres', tag: 'More grip in the corners' },
   { id: 's', name: 'Suspension', tag: 'Steadier on gravel, sand and bumps' },
   { id: 'b', name: 'Brakes', tag: 'Stops in a shorter distance' },
   { id: 'n', name: 'Nitro', tag: 'A bigger nitro tank: more boost each race' },
+  { id: 'w', name: 'Weight reduction', tag: 'Lighter: quicker off the line, stops and turns better' },
+  { id: 'u', name: 'Turbo', tag: 'A strong shove and more top speed, with a whistle' },
+  { id: 'g', name: 'Gearbox', tag: 'Better pull through the gears and a little more top speed' },
+  { id: 'c', name: 'ECU', tag: 'A little more power, and lets you tune for pull or top speed' },
 ];
-const UP_PRICE = [300, 600, 1000, 1500, 2200], UP_MAX = 5, UP_GAIN = 0.07; // UP_GAIN: share of stage time a fully upgraded car saves, measured with the bot
+const UP_PRICE = [300, 600, 1000, 1500, 2200], UP_MAX = 5, UP_GAIN = 0.07, UP_GAIN2 = 0.05; // UP_GAIN: share of stage time a fully upgraded car saves, measured with the bot
 function carUp(carId) { return (typeof Save !== 'undefined' && Save.d.up && Save.d.up[carId]) || {}; }
 function upCount(carId) { const u = carUp(carId); return UPGRADES.reduce((a, g) => a + (u[g.id] || 0), 0); }
-function upGain(carId) { const c = CAR_BY_ID[carId]; return ((c && c.upG) || UP_GAIN) * upCount(carId) / (UPGRADES.length * UP_MAX); } /* upG: the share of stage time this car saves fully built, measured with the bot */
+function upGain(carId) { const c = CAR_BY_ID[carId]; const u = carUp(carId), sum = (ids) => ids.reduce((a, k) => a + (u[k] || 0), 0) / (ids.length * UP_MAX); return ((c && c.upG) || UP_GAIN) * sum(['e', 't', 's', 'b', 'n']) + UP_GAIN2 * upRoom(c) * sum(['w', 'u', 'g', 'c']); }
+function upRoom(c) { return clamp((((c && c.upH) || [1.3])[0] - 1) / 0.5, 0.6, 1); } /* a racing car has little left for turbo, gearbox and ECU to find */ /* upG: the share of stage time this car saves fully built, measured with the bot */
 function halfUp(carId) { const u = carUp(carId), h = {}; for (const g of UPGRADES) h[g.id] = (u[g.id] || 0) / 2; return h; }
 function tunedSpec(carId, up) {
   const base = CAR_BY_ID[carId], u = up || carUp(carId), sp = Object.create(base), f = (k) => (u[k] || 0) / UP_MAX;
@@ -25,7 +30,14 @@ function tunedSpec(carId, up) {
   sp.grip = base.grip * (1 + (H[2] - 1) * f('t'));
   sp.loose = Math.min(1.6, base.loose * (1 + 0.2 * f('s'))); sp.bumpK = 1 - 0.4 * f('s'); /* better dampers: steadier on loose ground and bumps */
   sp.brake = (base.brakeK || 1) * (1 + (H[3] - 1) * f('b'));
-  sp.lv = { e: f('e'), t: f('t'), s: f('s') }; // upgrades also slow the wear
+  const k = upRoom(base), map = clamp(u.map || 0, -2, 2) * f('c'); /* ECU map: below zero for pull, above for top speed */
+  const kgK = 1 - 0.1 * f('w'); sp.kgK = kgK;
+  const pull = (1 + 0.14 * k * f('u')) * (1 + 0.06 * k * f('g')) * (1 + 0.04 * k * f('c')) * (1 - 0.04 * map) / kgK;
+  sp.power *= Math.pow(pull, 0.25); if (sp.pwkg) sp.pwkg *= pull;
+  sp.top *= (1 + 0.04 * k * f('u')) * (1 + 0.02 * k * f('g')) * (1 + 0.025 * map);
+  sp.brake *= 1 + 0.07 * f('w'); sp.grip *= 1 + 0.02 * f('w'); sp.steer = base.steer * (1 + 0.04 * f('w'));
+  sp.shift = 0.12 - 0.07 * f('g');
+  sp.lv = { e: f('e'), t: f('t'), s: f('s'), u: f('u') }; // upgrades also slow the wear
   return sp;
 }
 function makeCar(carId, paint, up) {
@@ -154,7 +166,7 @@ function stepCar(run, car, inp, dt, fx) {
   else car.sink = 0;
   // gears for sound and HUD
   const gr = clamp(Math.abs(vf) / maxV, 0, 1.05), ng = 5, g = Math.min(ng - 1, Math.floor(gr * ng * 0.999));
-  if (g + 1 !== car.gear) { car.gear = g + 1; car.shiftT = 0.12; }
+  if (g + 1 !== car.gear) { car.gear = g + 1; car.shiftT = sp.shift || 0.12; }
   car.shiftT = Math.max(0, car.shiftT - dt);
   const inG = gr * ng - g;
   const tgt = car.air ? 1 : (run.state === 'count' ? car.thr * 0.8 : 0.28 + inG * 0.72);

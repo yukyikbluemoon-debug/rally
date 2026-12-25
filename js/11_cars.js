@@ -262,7 +262,7 @@ function slotNo(id) { return CUSTOM_IDS.indexOf(id) + 1; }
 function slotOpen(id) { return slotNo(id) <= (Save.d.cslots || 1); }
 function carDims(sp) { return { L: sp.L * 0.14, W: sp.W * 0.115, H: (sp.roof + (sp.lift ? 2 : 0) + 5) * 0.11 }; } /* voxels to metres */
 function carVol(sp) { const d = carDims(sp), k = sp.buggy ? 0.62 : sp.raid ? 1.25 : sp.wide ? 1.15 : 1; return d.L * d.W * d.H * k; }
-function carKg(sp) { return Math.round((sp.kg0 && sp.vol0 ? sp.kg0 * carVol(sp) / sp.vol0 : carVol(sp) * 135) / 10) * 10; } /* the sheet weight, scaled by size for a car you build */
+function carKg(sp) { return Math.round((sp.kg0 && sp.vol0 ? sp.kg0 * carVol(sp) / sp.vol0 : carVol(sp) * 135) * (sp.kgK || 1) / 10) * 10; } /* the sheet weight, scaled by size for a car you build */
 function applyCustom(id, d) { /* the shape comes from the sliders, the handling from the shape and its weight */
   if (typeof id !== 'string') { d = id; id = 'custom'; }
   const c = Object.assign(customDef(), d || {}), tpl = CAR_BY_ID[CUSTOM_TPL[c.type] || 'kestrel'], k = (v) => (v - 0.5) * 2, car = CAR_BY_ID[id] || (CAR_BY_ID[id] = { id });
@@ -290,7 +290,7 @@ function carNums(sp) { /* sp: a tuned spec */
   const n = (v) => clamp(v, 0, 1), mph = typeof Save !== 'undefined' && Save.d.set.mph;
   const u = { pw: n((sp.power - 0.75) / 0.9), tp: n((sp.top - 0.5) / 0.92), gr: n((sp.grip - 0.85) / 0.25), st: n((sp.steer - 0.85) / 0.3), lo: n((sp.loose - 0.85) / 0.47), to: n(((sp.tough || 1) - 0.7) / 0.9), tk: n(((sp.tankK || 1) - 0.6) / 0.8) };
   const kmh = 129.1 * sp.top * SPD_SHOW, bc = CAR_BY_ID[sp.id], bp = bc && (bc.pwkg || bc.power), sv = sp.pwkg || sp.power;
-  return { u, hp: Math.round(sp.hp0 && bp ? sp.hp0 * sv / bp : sp.power * 160), spd: Math.round(mph ? kmh * 0.6214 : kmh), unit: mph ? 'mph' : 'km/h', grip: Math.round(u.gr * 100), steer: Math.round(u.st * 100), loose: Math.round(u.lo * 100), tough: Math.round(u.to * 100), tank: Math.round(55 * (sp.tankK || 1)), kg: carKg(sp), dims: carDims(sp),
+  return { u, hp: Math.round(sp.hp0 && bp ? sp.hp0 * sv * (sp.kgK || 1) / bp : sp.power * 160), spd: Math.round(mph ? kmh * 0.6214 : kmh), unit: mph ? 'mph' : 'km/h', grip: Math.round(u.gr * 100), steer: Math.round(u.st * 100), loose: Math.round(u.lo * 100), tough: Math.round(u.to * 100), tank: Math.round(55 * (sp.tankK || 1)), kg: carKg(sp), dims: carDims(sp),
     fit: { tar: 0.4 * u.tp + 0.35 * u.gr + 0.25 * u.st, grav: 0.45 * u.lo + 0.25 * u.to + 0.3 * u.pw, snow: 0.35 * u.gr + 0.35 * u.lo + 0.15 * u.st + (sp.drive === 'awd' ? 0.15 : 0), sand: 0.4 * u.lo + 0.25 * u.to + 0.2 * u.tk + 0.15 * u.pw } };
 }
 const fitStars = (v) => v >= 0.56 ? 3 : v >= 0.36 ? 2 : 1;
