@@ -48,6 +48,7 @@ const Speedway = (() => {
       lane: g & 1 ? 11 : 5, think: 1 + Math.random() * 3, pace: id ? 0.988 + Math.random() * 0.024 - (easy ? 0.02 : 0) : 1.006, fin: 0, at: 0.13 + Math.random() * 0.12 }; });
     return { laps, cars, me: cars[0], t: 0, bot: false, state: 'count', cd: 3, over: 0, lapT: 0, bestLap: 0, last: 0, pos: 12 };
   }
+  const BOT = { pace: 1.022, think: 2 }; /* your robot looks for a gap more often than the rivals do */
   const LANES = [2.5, 6.5, 10.5, 14.5];
   const gapTo = (a, b) => b.s - a.s; /* race distance; lapped cars are handled with the wrap below */
   const near = (a, b) => { let g = mod(b.s - a.s); if (g > TR.L / 2) g -= TR.L; return g; };
@@ -57,8 +58,8 @@ const Speedway = (() => {
     for (const q of r.cars) { if (q === c || q.pit > 1) continue; const g = near(c, q); if (g > 0 && g < ag && Math.abs(q.u - c.u) < 2.7) { ag = g; ahead = q; } }
     c.think -= r.dt;
     const blocked = ahead && ((ag < 11 && ahead.v < c.v + 0.4) || (ag < 60 && ahead.v < c.v - 5));
-    if (c.think <= 0 || (blocked && c.think < 1.6)) {
-      c.think = 2.2 + Math.random() * 2.4; let best = 1e9, bl = c.lane;
+    if (c.think <= 0 || (blocked && c.think < (c.id ? 1.6 : 9))) {
+      c.think = c.id ? 2.2 + Math.random() * 2.4 : BOT.think + Math.random() * 0.5; let best = 1e9, bl = c.lane;
       for (const l of LANES) {
         let cost = Math.abs(l - c.u) * 0.25 + l * 0.16 + Math.random() * 1.2;
         for (const q of r.cars) { if (q === c || q.pit > 1 || Math.abs(q.u - l) > 2.6) continue; const g = near(c, q);
@@ -85,7 +86,7 @@ const Speedway = (() => {
     c.slip = slip;
     let best = 0; for (const q of r.cars) { if (q === c || q.pit > 1) continue; const g = near(c, q), d = Math.abs(q.u - c.u); if (g > 4 && g < 42 && d < 2.5) best = Math.max(best, (1 - g / 48) * (1 - d / 5)); }
     c.draft += (best - c.draft) * Math.min(1, dt * 2.5);
-    let top = (85 + 5.5 * c.draft - 9 * c.dmg - 2.5 * c.tyre) * c.pace, st = inp.st, brk = inp.brk;
+    let top = (85 + 5.5 * c.draft - 9 * c.dmg - 2.5 * c.tyre) * (c.id || !r.bot ? c.pace : BOT.pace), st = inp.st, brk = inp.brk;
     if (c.u < 0 && c.pit < 2) top = Math.min(top, 72);
     if (c.fuel <= 0) { top = 30; if (!c.pit) c.req = true; }
     if (c.fin) top = 55;
@@ -308,5 +309,5 @@ const Speedway = (() => {
     const r = newRace(n); r.state = 'run'; r.bot = !player; const inp = { st: 0, brk: 0 }; let i = 0, w = 0; for (; r.state !== 'done' && i < 60 * 3600; i++) { if (player) player(r, inp); step(r, inp, 1 / 60); if (r.me.wall > 0) w++; }
     return { r, t: r.t, pos: standing(r).indexOf(r.me) + 1, best: r.bestLap, stops: r.cars.map(c => c.stops), dmg: r.cars.map(c => +c.dmg.toFixed(2)), wall: w / 60 };
   }
-  return { on: false, open, close, sim, TR, get race() { return R; }, PRIZE };
+  return { on: false, open, close, sim, TR, BOT, get race() { return R; }, PRIZE };
 })();
