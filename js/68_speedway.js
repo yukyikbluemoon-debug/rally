@@ -106,11 +106,11 @@ const Speedway = (() => {
     if (c.pit) {
       const lane = c.pit === 4 && c.s > c.boxS + 40 ? (c.s % TR.L > TR.pitOut - TR.L - 40 && c.s % TR.L < 400 ? 3 : -7) : c.boxS - c.s < 25 && c.pit === 2 ? -10 : -7;
       top = 32; st = cl((lane - c.u) * 0.5, -1, 1); brk = c.v > 33 ? 1 : 0;
-      if (c.pit === 2) { const d = c.boxS - c.s; if (c.v * c.v / 46 > d) brk = 1; if (d < 1 || (d < 6 && c.v < 2)) { c.pit = 3; c.box = 6 - 0.7 * c.up.p + c.dmg * 3; c.v = 0; } }
-      else if (c.pit === 3) { c.v = 0; c.box -= dt; c.fuel = Math.min(1, c.fuel + dt / 3.5); if (c.box <= 0) { c.fuel = 1; c.tyre = 0; c.dmg = 0; c.stops++; c.pit = 4; } c.st = 0; return; }
+      if (c.pit === 2) { const d = c.boxS - c.s; if (c.v * c.v / 46 > d) brk = 1; if (d < 1 || (d < 6 && c.v < 2)) { c.pit = 3; c.box = 6 - 0.7 * c.up.p + c.dmg * 3; c.box0 = c.box; c.v = 0; } }
+      else if (c.pit === 3) { c.v = 0; c.box -= dt; c.fuel = Math.min(1, c.fuel + dt / 3.5); if (c.box <= 0) { c.fuel = 1; c.tyre = 0; c.dmg = 0; c.stops++; c.pit = 4; } c.st = 0; c.yaw *= 0.9; const f = 1 - c.box / c.box0; if (r.fx && ((f > 0.17 && f < 0.44) || (f > 0.58 && f < 0.88)) && Math.random() < 0.25) sparks(r, c.s + (Math.random() < 0.5 ? 1.6 : -1.5), c.u + (f < 0.5 ? 1.35 : -1.35), 0.4, 0, 2, f < 0.5 ? 1 : -1, 2.5); /* the wheel guns */ if (c.pit === 4) puff(r, c.s - 2, c.u, 2, 6, '#d5d8de'); return; }
       else if (c.s >= c.boxS && mod(c.s) > TR.pitOut - TR.L && mod(c.s) < TR.front) { c.pit = 0; c.lane = 4; c.think = 3; }
     }
-    if (c.spin > 0) { c.spin -= dt; c.v = Math.max(18, c.v - 26 * dt); c.yaw += 5 * dt * c.sd; st = 0; }
+    if (c.spin > 0) { c.spin -= dt; c.v = Math.max(18, c.v - 26 * dt); c.yaw += 5 * dt * c.sd; st = 0; if (Math.random() < 0.6) puff(r, c.s, c.u, c.v, 1, '#d5d8de'); }
     else c.yaw += (Math.atan2(c.du, Math.max(c.v, 12)) * 1.5 + c.st * 0.05 - c.yaw) * Math.min(1, dt * 7);
     c.kst = st; c.brk = brk;
     c.st += (st - c.st) * Math.min(1, dt * 7);
@@ -118,12 +118,21 @@ const Speedway = (() => {
     c.v = Math.max(0, c.v + (acc - Math.abs(c.st) * 0.9 - slip * 0.25) * dt);
     c.du += (c.st * 9.5 * cl(c.v / 25, 0, 1) + c.push - c.du) * Math.min(1, dt * 6);
     c.u += c.du * dt;
-    if (c.u > W - 1.2) { const h = Math.max(0, c.du); c.u = W - 1.2; c.dmg = Math.min(1, c.dmg + h * 0.012 * (c.id ? 0.4 : 1)); c.v -= (h > 2 ? h * 0.5 : 0) + 7 * dt; c.du = -h * 0.25; c.wall = 0.25; }
+    if (c.u > W - 1.2) { const h = Math.max(0, c.du); c.u = W - 1.2; c.dmg = Math.min(1, c.dmg + h * 0.012 * (c.id ? 0.4 : 1)); c.v -= (h > 2 ? h * 0.5 : 0) + 7 * dt; c.du = -h * 0.25; c.wall = 0.25; if (c.v > 15) { sparks(r, c.s, W - 0.35, 0.35, c.v, h > 2 ? 22 : 2, -1, h > 2 ? 7 : 4); if (h > 3) { bits(r, c, 5); puff(r, c.s, c.u, c.v, 4, '#8a8d96'); } } }
     const lo = c.pit ? -11 : -4; if (c.u < lo) { c.u = lo; c.du = Math.max(0, c.du); }
     c.wall = Math.max(0, (c.wall || 0) - dt);
     const d = c.v * dt / (1 + off * k0); c.s += d;
     if (!c.fin) { c.fuel = Math.max(0, c.fuel - d / TR.L / 8.5 * (1 - 0.1 * c.draft)); c.tyre = Math.min(1, c.tyre + d / TR.L / 11 * (1 + slip * 0.05) * (1 - 0.08 * c.up.s)); }
   }
+  // sparks, smoke and bits of bodywork, in track coordinates; only the race on screen has them (r.fx)
+  const FIRE = [['#fff0a0', '#ffd23f', '#ff9a1f', '#ff5a1f', '#c22a12'], ['#ffd23f', '#ff9a1f', '#ff5a1f', '#e0321a', '#8f1c10']];
+  function sparks(r, s, u, h, v, n, side, hot) {
+    if (!r.fx || Math.abs(near(r.me, { s })) > 170) return;
+    for (let i = 0; i < n && r.fx.length < 240; i++) r.fx.push({ k: 0, c: FIRE[Math.random() * 2 | 0], s: s + (Math.random() - 0.5) * 1.6, u, h: h + Math.random() * 0.5, vs: v * (0.55 + Math.random() * 0.4), vu: side * (1 + Math.random() * 5) + (side ? 0 : (Math.random() - 0.5) * 9), vh: 1 + Math.random() * (hot || 4.5), t: 0, life: 0.3 + Math.random() * 0.5 });
+  }
+  function puff(r, s, u, v, n, col) { if (!r.fx || Math.abs(near(r.me, { s })) > 170) return; for (let i = 0; i < n && r.fx.length < 240; i++) r.fx.push({ k: 1, c: col, s: s + (Math.random() - 0.5) * 2, u: u + (Math.random() - 0.5) * 1.6, h: 0.3, vs: v * 0.35, vu: (Math.random() - 0.5) * 2, vh: 0.8 + Math.random(), t: 0, life: 0.7 + Math.random() * 0.6 }); }
+  function bits(r, c, n) { if (!r.fx || Math.abs(near(r.me, c)) > 170) return; for (let i = 0; i < n && r.fx.length < 240; i++) r.fx.push({ k: 2, c: css(c.col, 0.7 + Math.random() * 0.3), s: c.s, u: c.u, h: 0.7, vs: c.v * (0.5 + Math.random() * 0.4), vu: (Math.random() - 0.5) * 10, vh: 2 + Math.random() * 5, t: 0, life: 0.8 + Math.random() * 0.6 }); }
+  function stepFx(r, dt) { const a = r.fx; let n = 0; for (const p of a) { p.t += dt; if (p.t >= p.life) continue; p.s += p.vs * dt; p.u += p.vu * dt; if (p.k !== 1) p.vh -= 14 * dt; p.h += p.vh * dt; if (p.h < 0.03) { p.h = 0.03; p.vh *= -0.4; p.vs *= 0.8; } a[n++] = p; } a.length = n; }
   function touchCars(r) {
     const cs = r.cars;
     for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
@@ -131,10 +140,11 @@ const Speedway = (() => {
       const g = near(a, b), d = b.u - a.u; if (Math.abs(g) > 5 || Math.abs(d) > 2.3) continue;
       const back = g > 0 ? a : b, front = back === a ? b : a, dv = back.v - front.v;
       if (Math.abs(g) > 3.6 && Math.abs(d) < 1.9) { /* nose to tail */
-        if (dv > 0) { const m = (back.v + front.v) / 2; back.v = m - 0.4; front.v = m + 0.4; if (dv > 4) { for (const c of [a, b]) c.dmg = Math.min(1, c.dmg + dv * 0.01); r.bump = 1; }
+        if (dv > 0) { const m = (back.v + front.v) / 2; back.v = m - 0.4; front.v = m + 0.4; if (dv > 1.2) sparks(r, front.s - 2.4, (a.u + b.u) / 2, 0.5, m, Math.min(26, 3 + dv * 2 | 0), 0, 6);
+          if (dv > 4) { bits(r, front, 5); puff(r, front.s - 2, front.u, m, 4, '#8a8d96'); for (const c of [a, b]) c.dmg = Math.min(1, c.dmg + dv * 0.01); r.bump = 1; }
           if (dv > 15) { const c = Math.random() < 0.5 ? a : b; if (c.spin <= 0) { c.spin = 1.3; c.sd = Math.random() < 0.5 ? -1 : 1; } } }
         const e = (5 - Math.abs(g)) * 0.5; back.s -= e; front.s += e * 0.2;
-      } else { const e = (2.3 - Math.abs(d)) * 0.5 * (d >= 0 ? 1 : -1); a.u -= e; b.u += e; const m = (a.du + b.du) / 2; a.du = m - e; b.du = m + e; a.v -= 0.02; b.v -= 0.02; if (a.id === 0 || b.id === 0) r.bump = 0.5; }
+      } else { const e = (2.3 - Math.abs(d)) * 0.5 * (d >= 0 ? 1 : -1); a.u -= e; b.u += e; const m = (a.du + b.du) / 2; a.du = m - e; b.du = m + e; a.v -= 0.02; b.v -= 0.02; if (Math.random() < 0.5) sparks(r, b.s - g / 2, (a.u + b.u) / 2, 0.55, (a.v + b.v) / 2, e > 0.3 || e < -0.3 ? 6 : 2, 0); if (a.id === 0 || b.id === 0) r.bump = 0.5; }
     }
   }
   function standing(r) { return r.cars.slice().sort((a, b) => (a.fin && b.fin ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.s - a.s)); }
@@ -172,8 +182,41 @@ const Speedway = (() => {
   const css = (c, k) => 'rgb(' + (c[0] * k | 0) + ',' + (c[1] * k | 0) + ',' + (c[2] * k | 0) + ')';
   const CROWD = ['#ff5a1f', '#49b8d8', '#e8c43a', '#f0f0f0', '#b450a0', '#3f6fd0', '#e8e4da'];
   const strip = (s, e, u0, u1, col) => poly(col, P(s, u0, 0), P(s, u1, 0), P(e, u1, 0), P(e, u0, 0));
+  function drawCrew(c, ahead) { // five of the crew: they run in, jack the car up, change the right side, run round and change the left, while one fuels it
+    const suit = c.col[0] + c.col[1] + c.col[2] > 560 ? [40, 62, 120] : [240, 240, 236], f = 1 - c.box / c.box0, T = performance.now() / 1000, q = (u, d, h) => P(c.s + d, c.u + u, h), mix = (a, b, k) => a + (b - a) * cl(k, 0, 1);
+    const box = (u, d, hu, hs, h0, h1, col) => { const L = u - hu, R = u + hu, k = d - hs, e = d + hs;
+      poly(css(col, 0.7), q(L, k, h0), q(L, e, h0), q(L, e, h1), q(L, k, h1)); poly(css(col, 0.6), q(R, k, h0), q(R, e, h0), q(R, e, h1), q(R, k, h1)); poly(css(col, 1), q(L, k, h1), q(R, k, h1), q(R, e, h1), q(L, e, h1)); poly(css(col, 0.84), q(L, k, h0), q(R, k, h0), q(R, k, h1), q(L, k, h1)); };
+    const man = (u, d, low, busy, carry, ph) => { if ((d > 1.9) !== ahead) return;
+      const run = !busy, b = run ? Math.abs(Math.sin(T * 11 + ph)) * 0.12 : 0, w = run ? Math.sin(T * 11 + ph) * 0.22 : 0, y = (low ? 0.42 : 0.78) + b, in1 = u > 0 ? -1 : 1, arm = busy ? 0.5 + Math.sin(T * 24 + ph) * 0.06 : 0.12;
+      poly('rgba(10,12,18,.4)', q(u - 0.4, d - 0.35, 0.02), q(u + 0.45, d - 0.35, 0.02), q(u + 0.45, d + 0.35, 0.02), q(u - 0.4, d + 0.35, 0.02));
+      box(u - 0.14, d + w, 0.11, 0.13, 0, y, [40, 42, 52]); box(u + 0.14, d - w, 0.11, 0.13, 0, y, [40, 42, 52]);
+      box(u, d, 0.29, 0.18, y, y + 0.66, suit); box(u, d - 0.19, 0.1, 0.01, y + 0.02, y + 0.64, c.col);
+      box(u + in1 * arm, d, 0.26, 0.09, y + 0.34, y + 0.5, suit); box(u, d, 0.17, 0.17, y + 0.68, y + 1.02, c.col); box(u, d + 0.02, 0.18, 0.18, y + 0.8, y + 0.9, [30, 34, 44]);
+      if (carry === 1) box(u + in1 * 0.55, d, 0.15, 0.36, y - 0.1, y + 0.6, [24, 24, 28]);
+      if (carry === 2) { box(u + in1 * 0.2, d + 0.35, 0.2, 0.3, y + 0.35, y + 0.95, [215, 40, 34]); box(u + in1 * 0.2, d + 0.72, 0.07, 0.14, y + 0.35, y + 0.5, [230, 200, 60]); } };
+    const side = (d0, ph) => { /* one tyre changer: from the wall, to the right side, round the back, to the left side, and away */
+      if (f < 0.14) man(mix(-3.4, 2, f / 0.14), mix(-4.4, d0, f / 0.14), false, false, 1, ph); else if (f < 0.46) man(2, d0, true, true, f < 0.3 ? 0 : 1, ph);
+      else if (f < 0.56) { const k = (f - 0.46) / 0.1; man(mix(2, -2, k), k < 0.5 ? mix(d0, -3.6, k * 2) : mix(-3.6, d0, k * 2 - 1), false, false, 1, ph); } else if (f < 0.9) man(-2, d0, true, true, f < 0.72 ? 0 : 1, ph); else man(mix(-2, -3.2, (f - 0.9) / 0.1), d0, false, false, 1, ph); };
+    side(1.6, 0); side(-1.5, 2);
+    const jr = f < 0.5, ju = f < 0.12 ? mix(-3.2, 2.3, f / 0.12) : f < 0.5 ? 2.3 : f < 0.57 ? mix(2.3, -2.3, (f - 0.5) / 0.07) : -2.3, jd = (f < 0.12 || (f > 0.5 && f < 0.57)) ? 3.6 : 0.1; man(ju, jd, false, jd < 1, 0, 4);
+    if (jd < 1 && !ahead) { box(jr ? 1.55 : -1.55, 0.1, 0.5, 0.14, 0.05, 0.24, [220, 60, 40]); }
+    const fu = f < 0.12 ? mix(-3.6, -1.35, f / 0.12) : f < 0.9 ? -1.35 : mix(-1.35, -3.2, (f - 0.9) / 0.1); man(fu, -3.0, false, f > 0.12 && f < 0.9, 2, 1);
+    if (f > 0.1 && f < 0.92) { man(0.1, 4.2, false, true, 0, 3); if (ahead) box(0.1, 3.7, 0.55, 0.05, 1.5, 1.95, [235, 60, 50]); } /* the man with the stop board */
+    if (!ahead) { box(-2.9, 2.6, 0.16, 0.36, 0, 0.72, [24, 24, 28]); box(-2.9, 1.7, 0.16, 0.36, 0, 0.72, [24, 24, 28]); }
+  }
+  function drawFx(r) {
+    for (const p of r.fx) {
+      const w = P(p.s, p.u, p.h), x = w[0] - cam.x, z = w[2] - cam.z, d = x * cam.fx + z * cam.fz; if (d < 1.5) continue;
+      const sx = VW / 2 + cam.foc * (x * cam.fz - z * cam.fx) / d, sy = cam.hor - cam.foc * (w[1] - cam.y) / d, k = p.t / p.life;
+      if (p.k === 1) { const q = Math.min(VW * 0.07, cam.foc * (0.3 + k * 0.7) / d); cx.globalAlpha = 0.34 * (1 - k); cx.fillStyle = p.c; cx.beginPath(); cx.arc(sx, sy, q, 0, 7); cx.fill(); cx.globalAlpha = 1; }
+      else if (p.k === 2) { const q = Math.max(1, cam.foc * 0.16 / d); cx.fillStyle = p.c; cx.fillRect(sx - q, sy - q, q * 2, q * 1.4); }
+      else { const q = Math.max(1, cam.foc * 0.055 / d), o = P(p.s - (p.vs - r.me.v) * 0.022, p.u - p.vu * 0.03, Math.max(0.02, p.h - p.vh * 0.03)), ox = o[0] - cam.x, oz = o[2] - cam.z, od = ox * cam.fx + oz * cam.fz; if (od < 1.5) continue;
+        cx.strokeStyle = p.c[Math.min(4, k * 5 | 0)]; cx.lineWidth = q; cx.beginPath(); cx.moveTo(sx, sy); cx.lineTo(VW / 2 + cam.foc * (ox * cam.fz - oz * cam.fx) / od, cam.hor - cam.foc * (o[1] - cam.y) / od); cx.stroke(); cx.fillStyle = cx.strokeStyle; cx.fillRect(sx - q / 2, sy - q / 2, q, q); }
+    }
+  }
   function drawCar(c, s) {
-    const ca = Math.cos(c.yaw), sa = Math.sin(c.yaw), q = (du, ds, h) => P(s + ds * ca - du * sa, c.u + du * ca + ds * sa, h || 0.01);
+    const jf = c.pit === 3 ? 1 - c.box / c.box0 : 0, lift = jf > 0.14 && jf < 0.93 && !(jf > 0.5 && jf < 0.57) ? 0.28 : 0, crew = c.pit === 3 && near({ s: cam.s }, { s }) < 110; if (crew) drawCrew(c, true);
+    const ca = Math.cos(c.yaw), sa = Math.sin(c.yaw), q = (du, ds, h) => P(s + ds * ca - du * sa, c.u + du * ca + ds * sa, h ? h + lift : 0.01);
     const box = (u, d, hu, hs, h0, h1, col) => {
       const L = u - hu, R = u + hu, k = d - hs, f = d + hs;
       poly(css(col, 0.7), q(L, k, h0), q(L, f, h0), q(L, f, h1), q(L, k, h1)); poly(css(col, 0.6), q(R, k, h0), q(R, f, h0), q(R, f, h1), q(R, k, h1));
@@ -186,10 +229,11 @@ const Speedway = (() => {
     if (!far) { box(0, 1.5, 0.35, 0.85, 1.1, 1.13, [245, 245, 245]); }
     box(0, -0.2, 0.86, 1.05, 1.1, 1.78, [44, 56, 74]); box(0, -0.3, 0.8, 0.65, 1.78, 1.9, c.col);
     if (!far) { box(0, -0.3, 0.3, 0.64, 1.9, 1.92, [245, 245, 245]); box(0, -2.3, 1.2, 0.14, 1.35, 1.5, [30, 30, 34]); for (const u of [-0.75, 0.75]) box(u, -2.45, 0.24, 0.05, 0.7, 0.92, c.brk ? [255, 90, 70] : [190, 34, 30]); }
+    if (crew) drawCrew(c, false);
   }
   function render(r, dt) {
-    const m = r.me; cam.u += (m.u - cam.u) * Math.min(1, dt * 5); const cs = cam.s = m.s - 13, c = P(cs, cam.u, 5.0), t = P(m.s + 20, cam.u * 0.75 + 2.2, 0);
-    const sh = m.wall > 0 || m.slip > 3 ? 0.12 : 0; cam.x = c[0] + (Math.random() - 0.5) * sh; cam.y = c[1] + (Math.random() - 0.5) * sh; cam.z = c[2];
+    const m = r.me; cam.u += (m.u - cam.u) * Math.min(1, dt * 5); cam.bk = (cam.bk || 13) + ((m.pit === 3 ? 9.5 : 13) - (cam.bk || 13)) * Math.min(1, dt * 2.5); const cs = cam.s = m.s - cam.bk, c = P(cs, cam.u, 5.0 - (13 - cam.bk) * 0.3), t = P(m.s + 20, cam.u * 0.75 + 2.2, 0);
+    const sh = m.pit === 3 ? 0 : m.wall > 0 || m.slip > 3 ? 0.12 : r.bump > 0.3 ? 0.18 : 0; cam.x = c[0] + (Math.random() - 0.5) * sh; cam.y = c[1] + (Math.random() - 0.5) * sh; cam.z = c[2];
     let fx = t[0] - c[0], fz = t[2] - c[2]; const l = Math.hypot(fx, fz); cam.fx = fx / l; cam.fz = fz / l;
     const land = VW > VH; cam.foc = land ? VW * 0.56 : VW * 0.95; cam.hor = VH * (land ? 0.34 : 0.36);
     const g = cx.createLinearGradient(0, 0, 0, cam.hor); g.addColorStop(0, '#5a9ee8'); g.addColorStop(1, '#cfe6fa'); cx.fillStyle = g; cx.fillRect(0, 0, VW, cam.hor + 1);
@@ -215,7 +259,7 @@ const Speedway = (() => {
     }
     const vis = []; for (const q of r.cars) { const d = near({ s: cs }, q); if (d > 0.5 && d < 520) vis.push([d, q]); }
     vis.sort((x, y) => y[0] - x[0]); for (const [, q] of vis) drawCar(q, q.s);
-    if (m.wall > 0) { cx.fillStyle = '#ffd98a'; for (let i = 0; i < 7; i++) cx.fillRect(VW / 2 + VW * 0.08 + Math.random() * 26, VH * 0.55 + Math.random() * 30, 2, 2); }
+    if (r.fx) drawFx(r);
   }
 
   // ----- the screen: buttons, dials, menus, sound -----
@@ -257,7 +301,7 @@ const Speedway = (() => {
     menu('<h2>' + T('Upgrade car', 'อัปเกรดรถ') + '</h2><p>' + T('Credits', 'เครดิต') + ' <b>' + num(Save.d.credits) + '</b></p>' + UPS.map(q => { const n = u[q.id] || 0, max = n >= 3, c = UP_COST[n];
       return '<div class="up"><div><b>' + T(q.en, q.th) + ' ' + n + '/3</b><small>' + T(q.den, q.dth) + '</small></div><button data-u="' + q.id + '"' + (max || Save.d.credits < c ? ' disabled' : '') + '>' + (max ? T('Full', 'เต็ม') : num(c)) + '</button></div>'; }).join('') + '<button class="go" data-x="first">' + T('Done', 'เสร็จ') + '</button>');
   }
-  function start(botOn) { R = newRace(laps); R.bot = !!botOn; speed = opt.auto ? opt.auto : 1; owe = 0; wait = 0; paused = false; acc = 0; cam.u = R.me.u; unmenu(); for (const k in key) key[k] = 0; for (const k in held) held[k] = 0; if (Save.d.set.vol > 0) sound(true); say(T('Hold ◀ to stay low in the turns', 'กด ◀ ค้างในโค้งเพื่อเกาะไลน์ล่าง'), 4); btns(); }
+  function start(botOn) { R = newRace(laps); R.bot = !!botOn; speed = opt.auto ? opt.auto : 1; owe = 0; wait = 0; paused = false; acc = 0; R.fx = []; cam.bk = 13; cam.u = R.me.u; unmenu(); for (const k in key) key[k] = 0; for (const k in held) held[k] = 0; if (Save.d.set.vol > 0) sound(true); say(T('Hold ◀ to stay low in the turns', 'กด ◀ ค้างในโค้งเพื่อเกาะไลน์ล่าง'), 4); btns(); }
   function results() {
     const o = standing(R), p = o.indexOf(R.me) + 1, pr = pay(R.laps, p), lead = o[0];
     if (!R.paid) { R.paid = 1; Save.d.credits += pr; const b = Save.d.speedway || (Save.d.speedway = {}); if (!b[R.laps] || p < b[R.laps]) b[R.laps] = p; Save.store(); if (R.bot && opt.done) opt.done(p, pr, R); wait = 5; }
@@ -282,7 +326,7 @@ const Speedway = (() => {
     const bar = (q, v, bad) => { const e = $q(q); e.style.width = (v * 100).toFixed(0) + '%'; e.style.background = bad ? '#ff5b4d' : '#45d483'; };
     bar('.b1 u', m.fuel, m.fuel < 0.2 && left > m.fuel * 8.5); bar('.b2 u', 1 - m.tyre, m.tyre > 0.7); bar('.b3 u', 1 - m.dmg, m.dmg > 0.5); bar('.b4 u', m.draft, false); $q('.b4 u').style.background = '#49b8d8';
     let t = msgT > 0 ? msg : ''; if (R.state === 'count') t = String(Math.ceil(R.cd));
-    else if (m.pit === 3) t = T('Fuel and tyres ', 'เติมน้ำมัน เปลี่ยนยาง ') + Math.max(0, m.box).toFixed(1); else if (m.pit) t = T('Pit lane', 'ทางเข้าพิต'); else if (m.fin) t = T('Finish!', 'เข้าเส้นชัย!');
+    else if (m.pit === 3) { const f = 1 - m.box / m.box0; t = (f < 0.14 ? T('Jacking up ', 'แม่แรงยกรถ ') : f < 0.5 ? T('Right side tyres ', 'เปลี่ยนยางขวา ') : f < 0.57 ? T('Round to the left ', 'วิ่งอ้อมไปซ้าย ') : f < 0.9 ? T('Left side tyres ', 'เปลี่ยนยางซ้าย ') : T('Ready ', 'เตรียมออก ')) + Math.max(0, m.box).toFixed(1); } else if (m.pit === 4 && m.s < m.boxS + 40) t = T('GO!', 'ออกได้!'); else if (m.pit) t = T('Pit lane', 'ทางเข้าพิต'); else if (m.fin) t = T('Finish!', 'เข้าเส้นชัย!');
     else if (!t && m.fuel <= 0) t = T('Out of fuel', 'น้ำมันหมด'); else if (!t && !m.req && m.fuel < 0.14 && left > m.fuel * 8.5) t = T('Low fuel: press PIT', 'น้ำมันใกล้หมด กด PIT');
     const cu = $q('.cars'), show = R.state === 'count' || R.t < 12; if (cu.hidden === show) { cu.hidden = !show; if (show) cu.innerHTML = '<b>' + T('Car upgrades', 'อัปเกรดรถ') + '</b>' + (opt.note ? '<em>' + opt.note + '</em>' : '') + UPS.map(q => '<div>' + T(q.en, q.th) + '<span>' + '●'.repeat(m.up[q.id]) + '○'.repeat(3 - m.up[q.id]) + '</span></div>').join(''); }
     const e = $q('.msg'); if (e.textContent !== t) e.textContent = t;
@@ -303,13 +347,14 @@ const Speedway = (() => {
     raf = requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000 || 0.016); last = now; if (opt.auto) { opt.keep(dt); if (R && R.state === 'done' && (wait -= dt) <= 0) { close(); return; } } const r = R || D; if (!r) return;
     if (!paused && r.state !== 'done') {
       INP.st = (key.r || held.r ? 1 : 0) - (key.l || held.l ? 1 : 0); INP.brk = key.b || held.b ? 1 : 0;
-      acc += dt * (speed === 99 ? 1 : speed); let n = 0; while (acc > 1 / 60 && n++ < 28) { step(r, INP, 1 / 60); acc -= 1 / 60; if (r.state === 'done') break; } if (n >= 28) acc = 0;
+      acc += dt * (speed === 99 ? 1 : speed); let n = 0; while (acc > 1 / 60 && n++ < 28) { step(r, INP, 1 / 60); acc -= 1 / 60; if (r.state === 'done') break; } if (n >= 28) acc = 0; if (r.fx) stepFx(r, dt * Math.min(speed, 4));
       if (R && r.bot && (speed === 99 || owe > 0)) { const t0 = performance.now(); while (performance.now() - t0 < 14 && r.state !== 'done' && (speed === 99 || owe > 0)) { step(r, INP, 1 / 60); owe -= 1 / 60; } } /* skipping ahead */ msgT -= dt;
       if (r.newLap && R) { r.newLap = 0; const l = r.laps - Math.floor(r.me.s / TR.L); if (l === 1) say(T('Last lap', 'รอบสุดท้าย'), 2.5); else if (l > 0) say(T('Lap time ', 'เวลารอบ ') + r.last.toFixed(2), 1.8); }
       if (r.state === 'done' && R) results();
     }
     render(r, dt); if (R && R.state !== 'done') { hud(); lights(dt); }
-    if (au && !paused) { const m = r.me, f = 55 + m.v * 2.3; au.a.frequency.value = f; au.b.frequency.value = f * 0.5; au.g.gain.value = Save.d.set.vol * (0.05 + (r.bump || 0) * 0.05); }
+    if (au && !paused) { const m = r.me, f = 55 + m.v * 2.3; au.a.frequency.value = f; au.b.frequency.value = f * 0.5; if (m.pit === 3) { const j = 1 - m.box / m.box0, on = ((j > 0.17 && j < 0.44) || (j > 0.58 && j < 0.88)) && now % 700 < 380; au.a.frequency.value = on ? 520 + Math.random() * 60 : 55; au.b.frequency.value = on ? 260 : 28; } /* the wheel guns */
+      au.g.gain.value = Save.d.set.vol * (0.05 + (r.bump || 0) * 0.05); }
   }
   const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'b', KeyS: 'b', Space: 'b' };
   function onKey(e) {
