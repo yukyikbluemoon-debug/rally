@@ -299,3 +299,12 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
 .bl-box ul{list-style:none;margin:0;padding:0 12px;overflow-y:auto}
 .bl-box li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;line-height:1.4}
 .bl-box li small{opacity:.55;margin-right:8px}
+/* what the bot is pressing */
+#h-keys{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,40px);gap:4px;pointer-events:none}
+#h-keys b{height:36px;border-radius:5px;background:rgba(13,15,21,.6);border:2px solid rgba(255,255,255,.35);color:#fff;display:grid;place-items:center;font-size:16px}
+#h-keys [data-k=up]{grid-column:2;grid-row:1}#h-keys [data-k=left]{grid-column:1;grid-row:2}#h-keys [data-k=down]{grid-column:2;grid-row:2}#h-keys [data-k=right]{grid-column:3;grid-row:2}
+#h-keys [data-k=hb]{grid-column:1/3;grid-row:3;font-size:11px}#h-keys [data-k=nos]{grid-column:3;grid-row:3}
+#h-keys b.on{background:rgba(255,90,31,.85);border-color:#fff}
+#touch.ghost .tb{pointer-events:none;opacity:.45}#touch.ghost .tb.on{opacity:.95}
+#h-keys [data-k=left].on,#h-keys [data-k=right].on,#touch.ghost #t-left.on,#touch.ghost #t-right.on{background:linear-gradient(to top,rgba(255,90,31,.9) var(--f,100%),rgba(13,15,21,.55) var(--f,100%))}
+@media (orientation:portrait){#stage.botkeys #hud:not([hidden]) ~ #bl-pop{top:calc(var(--st, 0px) + 210px);bottom:auto}}
