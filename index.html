@@ -4651,7 +4651,7 @@ const UI = (() => {
     });
     window.addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
     window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in tb) tb[k] = 0; });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'race') pause(); Audio2.suspend(true); } else Audio2.suspend(false); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G.state === 'race' && !AP.on) pause(); Audio2.suspend(true); } else Audio2.suspend(false); }); /* autopilot keeps going: no pause menu waiting when you come back */
     $('ui').addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (el && !el.disabled) act(el.dataset.a, el.dataset.v, el); });
     $('h-pause').addEventListener('click', () => { Audio2.init(); pause(); });
     $('apcatch').addEventListener('click', (e) => { e.stopPropagation(); apOwe = 0; });
