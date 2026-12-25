@@ -380,7 +380,7 @@ const UI = (() => {
       case 'circuits': Audio2.click(); show('circuits'); break;
       case 'missions': Audio2.click(); show('missions'); break;
       case 'driftlist': Audio2.click(); show('driftlist'); break;
-      case 'speedway': Audio2.click(); if (AP.on) apSet(false); Audio2.suspend(true); Speedway.open(() => { Audio2.suspend(false); show('title'); }); break;
+      case 'speedway': Audio2.click(); if (AP.on) apSet(false); Audio2.suspend(true); Speedway.open({ exit: () => { Audio2.suspend(false); show('title'); } }); break;
       case 'drift': Audio2.click(); G.cup = false; startStage(v, 'drift'); break;
       case 'lang': Audio2.click(); set().lang = (set().lang || DEFAULT_LANG) === 'th' ? 'en' : 'th'; Save.store(); window.thaiRefresh(); show('title'); break;
       case 'cup': {
@@ -518,11 +518,12 @@ const UI = (() => {
     const away = apHidAt ? (Date.now() - apHidAt) / 1000 : 0; apHidAt = 0;
     if (away > 5) apCatchUp(Math.min(away, 1800) * Math.min(AP.speed, 4));
   });
-  function apCatchUp(sec) { apOwe += sec; if (G.apCatch) return; G.apCatch = true; $('apcatch').hidden = false; setTimeout(apChunk, 0); }
+  function apCatchUp(sec) { if (Speedway.on) { Speedway.skip(sec); return; } apOwe += sec; if (G.apCatch) return; G.apCatch = true; $('apcatch').hidden = false; setTimeout(apChunk, 0); }
   function apChunk() {
     if (!AP.on || apOwe <= 0) { apOwe = 0; G.apCatch = false; $('apcatch').hidden = true; return; }
     const t0 = performance.now();
     while (performance.now() - t0 < 25 && apOwe > 0 && G.state !== 'loading') {
+      if (Speedway.on) { Speedway.skip(apOwe); apOwe = 0; break; }
       const racing = G.W && !G.attract && G.state === 'race' && screen === '';
       if (racing) { for (let i = 0; i < 5 && G.state === 'race'; i++) stepGame(0.1); apOwe -= 0.5; U.hud(G, 0.5); }
       else { apOwe -= 0.5; U.hud(G, 0.5); if (G.state === 'loading') break; }
@@ -575,6 +576,8 @@ const UI = (() => {
     const R = Save.d.raid;
     if (R && !R.done) { if (apShop('raid')) { apSay('raid'); act('raidgo'); return; } }
     for (const k of ['cup', 'gp']) { const c = Save.d[k]; if (c && !c.done && c.i > 0) { apShop('circ'); apSay('circ', CUPS[k][c.i]); act('cup', k); return; } }
+    if (Save.d.credits < 15000 && !AP.oval) { AP.oval = 1; apOval(); return; } /* short of money: the oval pays best, but never twice running */
+    AP.oval = 0;
     const k = Save.d.apk = ((Save.d.apk || 0) + 1) % 10;
     if (k === 2 || k === 5) { apDrift(); return; }
     if (k === 9 && apMission()) return;
@@ -582,6 +585,16 @@ const UI = (() => {
     if (k === 6 && apShop('raid') && Save.d.credits >= RAID_FEE) { apSay('raid'); act('raidgo'); return; }
     if (k === 7) { apShop('circ'); BotLog.add('เลือกแข่ง Grand Prix ' + CUPS.gp[0].name + ' (ใช้รถ Formula)', 'Next: Grand Prix ' + CUPS.gp[0].name + ' (Formula cars)'); act('cup', 'gp'); return; }
     apShop('rally'); apSay('rally', nextStage()); act('drive', nextStage().id);
+  }
+  function apOval() { /* earn money in the Dustline 500 */
+    const u = Speedway.ups(), q = ['a', 'e', 's', 'p'].map((id, i) => [id, (u[id] || 0) * 10 + i]).filter(x => (u[x[0]] || 0) < 3).sort((a, b) => a[1] - b[1])[0], price = q && Speedway.UP_COST[u[q[0]] || 0];
+    if (q && Save.d.credits - price >= 1500 && Speedway.buyUp(q[0])) { const g = Speedway.UPS.find(x => x.id === q[0]); BotLog.add('อัป' + g.th + ' รถ Dustline 500 เป็นขั้น ' + u[q[0]] + '/3 (−' + price + ' เครดิต)', 'Upgraded ' + g.en.toLowerCase() + ' on the Dustline 500 car to ' + u[q[0]] + '/3 (−' + price + ' cr)'); }
+    BotLog.add('เงินเหลือน้อย ไปหาเงินที่ Dustline 500 (10 รอบ)', 'Short of money: racing the Dustline 500 (10 laps)');
+    Audio2.suspend(true);
+    Speedway.open({ auto: AP.speed, laps: 10, speed: (n) => { AP.speed = n; apBtn(); }, stop: () => apSet(false),
+      keep: (dt) => { if (!apLock && (apRetry -= dt) <= 0) { apRetry = 15; apWake(true); } },
+      done: (p, pr, r) => BotLog.add('จบ Dustline 500 อันดับ ' + p + (pr ? ' ได้ ' + pr + ' เครดิต' : '') + ' เข้าพิต ' + r.me.stops + ' ครั้ง', 'Finished the Dustline 500 in P' + p + (pr ? ', +' + pr + ' cr' : '') + ', pit stops: ' + r.me.stops),
+      exit: () => { Audio2.suspend(false); show('title'); AP.t = 2; } });
   }
   function apDrift() { /* the drift contest: the circuit with the poorest medal, in the car that slides best */
     apShop('circ'); Save.d.car = DRIFT_PICK.find(id => Save.d.owned[id]) || Save.d.car;
@@ -600,7 +613,7 @@ const UI = (() => {
   }
   function apTick(dt) {
     botWatch();
-    if (!AP.on) return;
+    if (!AP.on || Speedway.on) return;
     if (!apLock && (apRetry -= dt) <= 0) { apRetry = 15; apWake(true); } /* the lock can lapse: ask again now and then */
     const racing = G.W && !G.attract && (G.state === 'race' || G.state === 'count') && screen === '';
     if (racing) {
