@@ -71,7 +71,7 @@ const UI = (() => {
   };
   const savePack = () => { const gh = {}; for (const s of STAGES) { const g = Save.ghost(s.id); if (g) gh[s.id] = g; } return { app: 'dustline', kind: 'save', v: 1, at: Date.now(), save: Save.d, ghosts: gh }; };
   function textBox(text, onOk) { /* a box to copy the save out of, or to paste it into */
-    const isTh = (set().lang || 'th') === 'th', paste = !!onOk, wrap = document.createElement('div'), box = document.createElement('div'), title = document.createElement('p'), ta = document.createElement('textarea'), row = document.createElement('div'), ok = document.createElement('button'), close = document.createElement('button');
+    const isTh = (set().lang || DEFAULT_LANG) === 'th', paste = !!onOk, wrap = document.createElement('div'), box = document.createElement('div'), title = document.createElement('p'), ta = document.createElement('textarea'), row = document.createElement('div'), ok = document.createElement('button'), close = document.createElement('button');
     wrap.id = 'sv-box'; box.className = 'bl-box'; row.className = 'bl-head'; ta.value = text; ta.readOnly = !paste; ta.spellcheck = false;
     title.textContent = paste ? (isTh ? 'วางข้อมูลเซฟที่คัดลอกมา (Ctrl+V) แล้วกดตกลง' : 'Paste the copied save data (Ctrl+V), then press OK') : (isTh ? 'ข้อมูลเซฟของคุณ เก็บข้อความนี้ทั้งหมดไว้ แล้วนำไปวางในเกมที่อีกเครื่อง' : 'Your save data. Keep all of this text and paste it into the game on the other computer');
     ok.textContent = paste ? (isTh ? 'ตกลง' : 'OK') : (isTh ? 'คัดลอก' : 'Copy'); close.textContent = isTh ? 'ปิด' : 'Close';
@@ -85,11 +85,11 @@ const UI = (() => {
   function notice(ok, head, body) { /* the result of a save: stays up until it is closed */
     const old = $('sv-box'); if (old) old.remove();
     const wrap = document.createElement('div'), box = document.createElement('div'), h = document.createElement('p'), t = document.createElement('p'), row = document.createElement('div'), close = document.createElement('button');
-    wrap.id = 'sv-box'; box.className = 'bl-box'; row.className = 'bl-head'; h.className = ok ? 'sv-ok' : 'sv-no'; h.textContent = head; t.textContent = body; close.textContent = (set().lang || 'th') === 'th' ? 'ตกลง' : 'OK';
+    wrap.id = 'sv-box'; box.className = 'bl-box'; row.className = 'bl-head'; h.className = ok ? 'sv-ok' : 'sv-no'; h.textContent = head; t.textContent = body; close.textContent = (set().lang || DEFAULT_LANG) === 'th' ? 'ตกลง' : 'OK';
     close.addEventListener('click', () => wrap.remove()); row.append(close); box.append(h, t, row); wrap.appendChild(box); $('stage').appendChild(wrap); close.focus();
   }
   const shareFile = (name, obj) => { /* phones: the share sheet; computers: a "save as" window where the browser has one, otherwise a download. The player is always told what happened */
-    const txt = JSON.stringify(obj), file = new File([txt], name, { type: 'application/json' }), th = (set().lang || 'th') === 'th';
+    const txt = JSON.stringify(obj), file = new File([txt], name, { type: 'application/json' }), th = (set().lang || DEFAULT_LANG) === 'th';
     const saved = (where) => notice(true, th ? '✔ บันทึกแล้ว' : '✔ Saved', name + '\n' + where);
     const cancelled = () => notice(false, th ? 'ยังไม่ได้บันทึก' : 'Not saved', th ? 'คุณยกเลิกการบันทึก' : 'You cancelled the save');
     const failed = () => { textBox(txt); const p = $('sv-box') && $('sv-box').querySelector('p'); if (p) p.textContent = th ? '✖ บันทึกไฟล์ไม่สำเร็จ คัดลอกข้อความนี้ไปเก็บแทนได้' : '✖ The file was not saved. Copy this text and keep it instead'; };
@@ -144,10 +144,10 @@ const UI = (() => {
     title() {
       const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Dustline</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">LEGENDS</span></div>' +
-        '<p>Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops and twelve cars, plus the ones you build. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
+        '<p>Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops, drift contests and twelve cars, plus the ones you build. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
-        '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="raid">Rally Raid</button><button class="btn sm" data-a="driftlist">Drift</button><button class="btn sm" data-a="missions">Missions</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || 'th') === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
-        '<div class="ver">v' + VERSION + '</div><div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
+        '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="raid">Rally Raid</button><button class="btn sm" data-a="driftlist">Drift</button><button class="btn sm" data-a="missions">Missions</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || DEFAULT_LANG) === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
+        '<div class="ver"><span>v' + VERSION + '</span> · <span>A family remix of Dustline Rally</span></div><div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
     },
     driftlist() {
       const book = Save.d.drift || {};
@@ -181,9 +181,9 @@ const UI = (() => {
       let h = '<section class="screen">' + bar('Circuits', 'title') + '<div class="scroll"><div class="set circ-top"><div class="panel opt"><div><b>Rivals</b><span>Three cars, ' + (set().laps || 3) + ' laps</span></div><div class="seg">' + ['Easy', 'Normal', 'Hard'].map((n, i) => '<button data-a="diff" data-v="' + i + '" class="' + (diff === i ? 'on' : '') + '">' + n + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Laps</b><span>More laps: fuel and tyres run out, so you stop at the pits</span></div><div class="seg">' + [3, 5, 7].map(n => '<button data-a="laps" data-v="' + n + '" class="' + ((set().laps || 3) === n ? 'on' : '') + '">' + n + '</button>').join('') + '</div></div>' +
         '<button class="panel carpick" data-a="garage" data-v="circuits"><canvas width="64" height="48" id="pickcar"></canvas><div style="text-align:left;flex:1"><b>' + CAR_BY_ID[Save.d.car].name + '</b><span>Change car or paint</span></div></button></div><div class="wrap stages circ" style="margin-top:12px">';
-      const cupCard = (k, title, sub) => { const cup = Save.d[k], on = cup && !cup.done && cup.i > 0; return '<div class="panel stg" style="grid-column:1/-1"><div class="mid"><b>' + title + '</b><div class="best num">' + (on ? '<span>Race ' + (cup.i + 1) + ' of 5</span> · <span>' + (cup.pts.You || 0) + ' pts</span>' : '<span>' + sub + '</span>') + '</div></div>' + (on ? '<button class="btn sm" data-a="cupreset" data-v="' + k + '">Start over</button>' : '') + '<button class="btn go sm" data-a="cup" data-v="' + k + '">' + (on ? 'Next race' : 'Start cup') + '</button></div>'; };
+      const cupCard = (k, title, sub) => { const cup = Save.d[k], on = cup && !cup.done && cup.i > 0; return '<div class="panel stg" style="grid-column:1/-1"><div class="mid"><b>' + title + '</b><div class="best num">' + (on ? '<span>Race ' + (cup.i + 1) + ' of ' + CUPS[k].length + '</span> · <span>' + (cup.pts.You || 0) + ' pts</span>' : '<span>' + sub + '</span>') + '</div></div>' + (on ? '<button class="btn sm" data-a="cupreset" data-v="' + k + '">Start over</button>' : '') + '<button class="btn go sm" data-a="cup" data-v="' + k + '">' + (on ? 'Next race' : 'Start cup') + '</button></div>'; };
       const card = (c) => { const b = best[c.id + ((set().laps || 3) === 3 ? '' : 'x' + set().laps)]; return '<div class="panel stg"><canvas width="152" height="152" data-mini="' + c.id + '"></canvas><div class="mid"><span class="pix ss">' + c.country.name + '</span><b>' + c.name + '</b><div class="meta">' + c.blurb + '</div><div class="best num">' + (b ? 'P' + b.pos + ' · ' + fmtTime(b.t) : '<span style="color:var(--mute)">Not raced</span>') + '</div></div><button class="btn go sm" data-a="drive" data-v="' + c.id + '">Race</button></div>'; };
-      h += cupCard('cup', 'Circuit Cup', 'Five races, points at every finish') + CUPS.cup.map(card).join('') + cupCard('gp', 'Grand Prix', 'Five big circuits, a bigger prize') + CUPS.gp.map(card).join('');
+      h += cupCard('cup', 'Circuit Cup', 'Five races, points at every finish') + CUPS.cup.map(card).join('') + cupCard('gp', 'Grand Prix', 'Eight big circuits, a bigger prize') + CUPS.gp.map(card).join('');
       return h + '</div></div></section>';
     },
     tyres() { // before the start: the forecast, and which tyres to fit
@@ -381,7 +381,7 @@ const UI = (() => {
       case 'missions': Audio2.click(); show('missions'); break;
       case 'driftlist': Audio2.click(); show('driftlist'); break;
       case 'drift': Audio2.click(); G.cup = false; startStage(v, 'drift'); break;
-      case 'lang': Audio2.click(); set().lang = (set().lang || 'th') === 'th' ? 'en' : 'th'; Save.store(); window.thaiRefresh(); show('title'); break;
+      case 'lang': Audio2.click(); set().lang = (set().lang || DEFAULT_LANG) === 'th' ? 'en' : 'th'; Save.store(); window.thaiRefresh(); show('title'); break;
       case 'cup': {
         Audio2.click(); const k = v === 'gp' ? 'gp' : 'cup'; if (!Save.d[k] || Save.d[k].done) { Save.d[k] = { i: 0, pts: {} }; Save.store(); }
         G.cup = k; const id = CUPS[k][Save.d[k].i].id; if (!Save.d.seen.help) show('help', id); else startStage(id);
