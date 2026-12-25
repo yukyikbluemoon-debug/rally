@@ -60,7 +60,8 @@ function stepCar(run, car, inp, dt, fx) {
   if (wk && su.dust) lat *= 1 - 0.06 * wk; /* rain turns dirt to mud */
   if (WXS.snow && S.surf !== SURF.snow && S.surf !== SURF.ice) { lat *= 1 - 0.14 * WXS.snow; trac *= 1 - 0.08 * WXS.snow; }
   lat *= tyF; trac *= Math.sqrt(tyF);
-  car.tyreX = run.tyre && run.tyre !== 'dry' && S.surf !== SURF.snow && S.surf !== SURF.ice ? 1 + 1.2 * (1 - WXS.snow) * (1 - wk) : 1; /* soft tyres wear fast on a dry road */
+  car.tyreX = (run.tyre === 'wet' || run.tyre === 'snow') && S.surf !== SURF.snow && S.surf !== SURF.ice ? 1 + 1.2 * (1 - WXS.snow) * (1 - wk) : run.tyre && run.tyre !== 'dry' && FIT_GROUP[su.key] === 'road' ? 1.4 : 1; /* soft tyres wear fast on a dry road */
+  const fit = tyreFit(run.tyre, su.key); lat *= fit[0]; trac = Math.min(1, trac * fit[1]); drag *= fit[2];
   car.water = S.water;
   if (S.water === 1) { drag += 1.1; }
   car.surf = S.surf; car.shoulder = S.shoulder;
@@ -230,7 +231,7 @@ function makeRun(W, carId, paint, mode, up) {
   const run = {
     W, car: makeCar(carId, paint, up), t: 0, state: mode === 'free' ? 'free' : 'count', count: 3.6, mode: mode || 'race',
     split: 0, splitT: [], penalty: 0, hits: 0, resets: 0, wrongT: 0, tick: 0, rec: [], finishT: 0, doneT: 0, topSpeed: 0, airT: 0, driftT: 0,
-    wet: W.stage.weather === 'rain', msg: null, tyre: 'dry',
+    wet: W.stage.weather === 'rain', msg: null, tyre: condFor(W, W.stage.weather === 'rain' ? 'rain' : W.stage.weather === 'snow' ? 'snow' : 'clear'),
   };
   placeCar(W, run.car, W.track.startI - 9);
   return run;
@@ -316,7 +317,7 @@ function botDrive(run, skill, out) {
     const i = i0 + j; if (i >= tr.n - 1) break;
     let k = 0; for (let m = -2; m <= 2; m++) k += Math.abs(tr.k[clamp(i + m, 0, tr.n - 1)]); k /= 5;
     const su = SURFS[tr.surf[i]];
-    let lat = su.lat * (su.dust ? sp.loose : 1); if (su.id === 0) lat *= (1 - 0.16 * wet) * tyT; if (WXS.snow && su.id !== 4 && su.id !== 5) lat *= 1 - 0.14 * WXS.snow;
+    let lat = su.lat * (su.dust ? sp.loose : 1); if (su.id === 0) lat *= (1 - 0.16 * wet) * tyT; lat *= tyreFit(run.tyre, su.key)[0]; if (WXS.snow && su.id !== 4 && su.id !== 5) lat *= 1 - 0.14 * WXS.snow;
     let vc = k > 0.0006 ? Math.sqrt(640 * lat * sp.grip * 0.86 * skill / k) : 1e9;
     const lo = su.dust || su.id === 5 ? 1 : (wet ? 0.5 : 0), g0 = 640 * lat * sp.grip * (1 - 0.14 * lo) * (BOTP.marg - BOTP.margLo * lo) * skill / k;
     if (vc < 1e8) for (let q = 0; q < 3; q++) vc = Math.sqrt(g0 * gripAtSpeed(vc, lo));

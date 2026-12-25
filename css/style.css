@@ -288,3 +288,14 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
 #h-nos{bottom:calc(var(--sb) + 142px);width:150px}#h-tow{bottom:calc(var(--sb) + 206px)}#h-svcnote{top:auto;bottom:calc(var(--sb) + 236px)}
 }
 @media (max-height:480px) and (orientation:landscape){#hud.race #h-reset{top:calc(var(--st) + 204px)}}
+/* bot log */
+#bl-pop{position:absolute;left:50%;top:calc(var(--st, 0px) + 46px);transform:translateX(-50%);z-index:39;width:min(330px,82%);display:flex;flex-direction:column;gap:3px;pointer-events:none}
+#bl-pop div{background:rgba(13,15,21,.86);color:var(--paper);border-left:3px solid var(--hot);border-radius:3px;padding:4px 8px;font-size:12px;line-height:1.35}
+@media (orientation:portrait){#hud:not([hidden]) ~ #bl-pop{top:auto;bottom:44px}}
+#bl-panel{position:absolute;inset:0;z-index:45;background:rgba(5,6,10,.6);display:flex;align-items:center;justify-content:center;padding:12px}
+.bl-box{background:#171a22;color:var(--paper);border:2px solid var(--line);border-radius:6px;width:100%;max-width:460px;max-height:100%;display:flex;flex-direction:column}
+.bl-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.bl-head button{background:none;color:var(--paper);border:2px solid var(--line);border-radius:12px;padding:3px 12px}
+.bl-box ul{list-style:none;margin:0;padding:0 12px;overflow-y:auto}
+.bl-box li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;line-height:1.4}
+.bl-box li small{opacity:.55;margin-right:8px}

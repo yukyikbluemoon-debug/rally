@@ -126,10 +126,11 @@ const UI = (() => {
       const st = G.W.stage, adv = tyreAdvice(G.W), now = WXS.int > 0.5 ? WXS.kind : (WXS.kind === 'fog' ? 'fog' : 'clear');
       const later = WXS.fc ? { rain: 'Rain later', snow: 'Snow later', sand: 'Sandstorm later', clear: 'Clearing later' }[WXS.fcTo] : 'No change expected';
       const tip = '<p class="wxl" style="color:var(--hot)">Tap a tyre to start</p>';
-      const TY = [['dry', 'Dry tyres', 'Fastest on a dry road. Slides in the wet'], ['wet', 'Wet tyres', 'Grip in the rain. Wear fast when dry'], ['snow', 'Snow tyres', 'Studs for snow and ice. Slow on tarmac']];
+      const TY = [['dry', st.gp ? 'Dry tyres' : 'Road tyres', 'Fastest on a dry road. Slides in the wet'], ...(st.gp ? [] : [['gravel', 'Gravel tyres', 'Bite on gravel and dirt'], ['sand', 'Sand tyres', 'Float over sand. Poor on tarmac'], ['mud', 'Mud tyres', 'Deep tread for mud. Poor on tarmac']]), ['wet', 'Wet tyres', 'Grip in the rain. Wear fast when dry'], ['snow', 'Snow tyres', 'Studs for snow and ice. Slow on tarmac']];
       const pl = G.run.plan, cseg = (k) => '<div class="seg">' + [['S', 'Soft (S)'], ['M', 'Medium (M)'], ['H', 'Hard (H)']].map(o => '<button data-a="gpc" data-k="' + k + '" data-v="' + o[0] + '" class="cmp' + o[0] + (pl && pl[k] === o[0] ? ' on' : '') + '">' + o[1] + '</button>').join('') + '</div>';
+      const mix = st.gp ? '' : '<p class="wxl">' + mixHtml(G.W) + '</p>';
       const gpH = st.gp && pl ? '<div class="gpst"><p class="wxl"><span>Start on</span></p>' + cseg('start') + '<p class="wxl"><span>At the stop</span></p>' + cseg('next') + '<p class="note">' + (LAPS >= 5 ? 'Rule: use two different dry compounds, or +20 s' : 'Short race: no tyre rule') + '</p><p class="note">Soft: fastest, wears quickly. Medium: in between. Hard: slower, lasts</p></div>' : '';
-      return '<section class="screen"><div class="panel dlg tyd"><span class="pix" style="color:var(--hot)">' + (st.circuit ? '' : 'SS' + (st.si + 1) + ' ') + st.name + '</span><h2>Tyres</h2>' + gpH +
+      return '<section class="screen"><div class="panel dlg tyd"><span class="pix" style="color:var(--hot)">' + (st.circuit ? '' : 'SS' + (st.si + 1) + ' ') + st.name + '</span><h2>Tyres</h2>' + mix + gpH +
         '<p class="wxl"><span>Now</span> <b>' + WX_NAME[now] + '</b></p><p class="wxl"><span>Forecast</span> ' + (WXS.fc ? '<b>' + WXS.fc + '%</b> ' : '') + '<span>' + later + '</span></p>' + tip +
         TY.map(t => '<button class="btn tyb' + (t[0] === adv ? ' go' : '') + '" data-a="tyre" data-v="' + t[0] + '"><b>' + t[1] + '</b>' + (t[0] === adv ? ' <em>Recommended</em>' : '') + '<small>' + t[2] + '</small></button>').join('') + '</div></section>';
     },
@@ -443,7 +444,7 @@ const UI = (() => {
       if (G.W && !G.attract) G.auto = 1; toast('Autopilot on');
     } else {
       G.auto = 0; AP.speed = 1; if (AP.cam0) set().cam = AP.cam0; G.apWatch = false;
-      if (AP.snap) { const keep = Save.d.set; Save.merge(JSON.parse(AP.snap)); Save.d.set = keep; AP.snap = null; applyAllCustom(); syncCustom(); Save.store(); show('title'); toast('Autopilot off: nothing was kept'); }
+      if (AP.snap) { const keep = Save.d.set; Save.merge(JSON.parse(AP.snap)); Save.d.set = keep; AP.snap = null; applyAllCustom(); syncCustom(); Save.store(); show('title'); toast('Autopilot off: nothing was kept'); BotLog.add('ปิดออโต้: คืนค่าเดิม รถที่ซื้อและอัปเกรดระหว่างออโต้ไม่ถูกเก็บ', 'Auto off: everything is as before, purchases and upgrades were not kept'); }
       else toast('Autopilot off: you are driving');
     }
     applySettings(); apBtn();
@@ -453,11 +454,13 @@ const UI = (() => {
     const own = CARS.filter(c => Save.d.owned[c.id] && (kind !== 'raid' || RAID_CARS.includes(c.id)) && (!isCustom(c.id) || customDone(c.id) >= 5));
     own.sort((a, b) => apFit(b.id, kind) - apFit(a.id, kind)); return own[0];
   }
+  const PART_TH = { e: 'เครื่องยนต์', t: 'ยาง', s: 'ช่วงล่าง', b: 'เบรก', n: 'ไนโตร' };
+  const KIND_TH = { rally: 'ทางแรลลี่', circ: 'สนามวนรอบ', raid: 'ทะเลทรายและทางไกล' }, KIND_EN = { rally: 'rally roads', circ: 'circuits', raid: 'the long raid' };
   function apShop(kind) { /* buy a better car when there is money to spare, then upgrade the one that will drive */
     const cur = apCarFor(kind), curF = cur ? apFit(cur.id, kind) : 0, reserve = kind === 'raid' ? RAID_FEE + 500 : 1500;
     const buy = CARS.filter(c => !Save.d.owned[c.id] && !isCustom(c.id) && c.price > 0 && Save.d.credits - c.price >= reserve && (kind !== 'raid' || RAID_CARS.includes(c.id)))
       .map(c => [c, apFit(c.id, kind)]).filter(x => x[1] > curF + 0.06).sort((a, b) => b[1] - a[1])[0];
-    if (buy) { Save.d.credits -= buy[0].price; Save.d.owned[buy[0].id] = 1; toast('Bought: ' + buy[0].name); }
+    if (buy) { Save.d.credits -= buy[0].price; Save.d.owned[buy[0].id] = 1; BotLog.add('ซื้อรถ ' + buy[0].name + ' (−' + buy[0].price + ' เครดิต) เหมาะกับ' + KIND_TH[kind] + 'กว่าคันเดิม', 'Bought ' + buy[0].name + ' (−' + buy[0].price + ' cr): better on ' + KIND_EN[kind]); }
     const car = apCarFor(kind); if (!car) return null; Save.d.car = car.id;
     const order = kind === 'raid' ? ['s', 'e', 't', 'n', 'b'] : kind === 'circ' ? ['e', 't', 'b', 'n', 's'] : ['e', 's', 't', 'b', 'n'];
     const up = Save.d.up || (Save.d.up = {}), u = up[car.id] || (up[car.id] = {});
@@ -465,21 +468,26 @@ const UI = (() => {
       const p = order.map((id, i) => [id, (u[id] || 0) * 5 + i]).filter(x => (u[x[0]] || 0) < UP_MAX).sort((a, b) => a[1] - b[1])[0];
       if (!p) break; const pr = UP_PRICE[u[p[0]] || 0]; if (Save.d.credits - pr < reserve) break;
       Save.d.credits -= pr; u[p[0]] = (u[p[0]] || 0) + 1;
+      const g = UPGRADES.find(x => x.id === p[0]);
+      BotLog.add('อัป' + PART_TH[p[0]] + ' ' + car.name + ' เป็นขั้น ' + u[p[0]] + '/' + UP_MAX + ' (−' + pr + ' เครดิต)', 'Upgraded ' + g.name.toLowerCase() + ' on ' + car.name + ' to ' + u[p[0]] + '/' + UP_MAX + ' (−' + pr + ' cr)');
     }
     Save.store(); return car;
   }
+  function apSay(kind, st) { const c = CAR_BY_ID[Save.d.car], n = st ? st.name : 'Rally Raid';
+    BotLog.add('เลือกแข่ง ' + n + ' ใช้ ' + c.name + ' (รถที่มีซึ่งเหมาะกับ' + KIND_TH[kind] + 'ที่สุด)', 'Next: ' + n + ' in the ' + c.name + ' (best owned car for ' + KIND_EN[kind] + ')'); }
   function apNext() { /* rallies, then a cup, then the raid; anything already under way is finished first */
     G.auto = 1; Save.d.seen.help = 1;
     const R = Save.d.raid;
-    if (R && !R.done) { if (apShop('raid')) { act('raidgo'); return; } }
-    for (const k of ['cup', 'gp']) { const c = Save.d[k]; if (c && !c.done && c.i > 0) { apShop('circ'); act('cup', k); return; } }
+    if (R && !R.done) { if (apShop('raid')) { apSay('raid'); act('raidgo'); return; } }
+    for (const k of ['cup', 'gp']) { const c = Save.d[k]; if (c && !c.done && c.i > 0) { apShop('circ'); apSay('circ', CUPS[k][c.i]); act('cup', k); return; } }
     const k = Save.d.apk = ((Save.d.apk || 0) + 1) % 8;
-    if (k === 3) { apShop('circ'); act('cup', 'cup'); return; }
-    if (k === 6 && apShop('raid') && Save.d.credits >= RAID_FEE) { act('raidgo'); return; }
-    if (k === 7) { apShop('circ'); act('cup', 'gp'); return; }
-    apShop('rally'); act('drive', nextStage().id);
+    if (k === 3) { apShop('circ'); apSay('circ', CUPS.cup[0]); act('cup', 'cup'); return; }
+    if (k === 6 && apShop('raid') && Save.d.credits >= RAID_FEE) { apSay('raid'); act('raidgo'); return; }
+    if (k === 7) { apShop('circ'); BotLog.add('เลือกแข่ง Grand Prix ' + CUPS.gp[0].name + ' (ใช้รถ Formula)', 'Next: Grand Prix ' + CUPS.gp[0].name + ' (Formula cars)'); act('cup', 'gp'); return; }
+    apShop('rally'); apSay('rally', nextStage()); act('drive', nextStage().id);
   }
   function apTick(dt) {
+    botWatch();
     if (!AP.on) return;
     if (!apLock && (apRetry -= dt) <= 0) { apRetry = 15; apWake(true); } /* the lock can lapse: ask again now and then */
     const racing = G.W && !G.attract && (G.state === 'race' || G.state === 'count') && screen === '';
@@ -494,7 +502,7 @@ const UI = (() => {
     if ((AP.t -= dt) > 0) return;
     AP.t = 1;
     if (screen === 'quali') { const b = $('ui').querySelector('[data-a=race]'); if (b) act('race', b.dataset.v); return; }
-    if (screen === 'rday') { const R = Save.d.raid; if (R && !R.done) { const c = R.cond; act('rnext', c && (c.susp < 0.6 || c.tyre < 0.5) ? 1 : 0); } else apNext(); return; }
+    if (screen === 'rday') { const R = Save.d.raid; if (R && !R.done) { const c = R.cond, fix = c && (c.susp < 0.6 || c.tyre < 0.5) ? 1 : 0; BotLog.add(fix ? 'ให้ช่างซ่อมก่อนเริ่มวันใหม่: ยางหรือช่วงล่างสึกมาก' : 'ไม่ซ่อม ออกวันใหม่เลย: รถยังดีอยู่', fix ? 'Repairing before the next day: tyres or suspension are badly worn' : 'No repair: the car is still fine'); act('rnext', fix); } else apNext(); return; }
     if (screen === 'tyres') { const b = $('ui').querySelector('.btn.go'); if (b) b.click(); return; }
     if (['results', 'cresults', 'dnf', 'champ'].includes(screen)) { if (AP.seen !== results) { AP.seen = results; AP.t = AP.speed === 99 ? 1.2 : 4; return; } }
     apNext(); AP.t = 2;
@@ -504,6 +512,28 @@ const UI = (() => {
     G.attract = true; G.run = makeRun(G.W, 'kestrel', 0); G.rivals = []; G.ghost = null; G.ghostRec = null; G.state = 'attract'; debris.length = 0; results = null;
     $('hud').hidden = true;
   }
+  const TYRE_NAME = { dry: 'Road tyres', gravel: 'Gravel tyres', sand: 'Sand tyres', mud: 'Mud tyres', wet: 'Wet tyres', snow: 'Snow tyres' };
+  const TYRE_TH = { dry: 'ยางถนนเรียบ', gravel: 'ยางกรวด', sand: 'ยางทราย', mud: 'ยางโคลน', wet: 'ยางฝน', snow: 'ยางหิมะ' };
+  const SURF_TH = { tarmac: 'ลาดยาง', gravel: 'กรวด', dirt: 'ดินแดง', sand: 'ทราย', snow: 'หิมะ', ice: 'น้ำแข็ง', mud: 'โคลน', cobble: 'หินปูถนน', wood: 'สะพาน' };
+  function botWatch() { /* the bot's car has just stopped for service: say why */
+    const r = G.run; if (!r || G.attract || !G.auto) return;
+    const busy = r.svcT > 0; if (busy && !r._logSvc) {
+      const c = r.cond || {}, why = [];
+      if (c.fuel < 0.6) why.push(['น้ำมันเหลือ ' + Math.round(c.fuel * 100) + '%', 'fuel ' + Math.round(c.fuel * 100) + '%']);
+      if (c.tyre < 0.6) why.push(['ยางสึก', 'worn tyres']);
+      if (c.susp < 0.6) why.push(['ช่วงล่างเสียหาย', 'damaged suspension']);
+      if (c.hot) why.push(['เครื่องร้อน', 'hot engine']);
+      if (tyreWrong(r, G.W)) why.push(['อากาศเปลี่ยน ต้องเปลี่ยนยาง', 'weather changed, new tyres']);
+      BotLog.add('เข้าจุดซ่อม' + (why.length ? ': ' + why.map(w => w[0]).join(', ') : ''), 'Service stop' + (why.length ? ': ' + why.map(w => w[1]).join(', ') : ''));
+    }
+    r._logSvc = busy;
+  }
+  function botResult(run, o) { /* how the bot's event ended and what it paid */
+    if (!(G.auto || AP.on) || !o || run.mode === 'quali') return;
+    const pos = o.pos || run.place, cr = o.raid ? o.prize : o.credits;
+    BotLog.add('จบ ' + run.W.stage.name + (pos ? ' อันดับ ' + pos : '') + (cr ? ' ได้ ' + cr + ' เครดิต' : ''), 'Finished ' + run.W.stage.name + (pos ? ' in P' + pos : '') + (cr ? ', +' + cr + ' cr' : ''));
+  }
+  function mixHtml(W) { return surfMix(W).filter(m => m[1] >= 0.03).map(m => '<span>' + SURFS[SURF[m[0]]].name + '</span> <b>' + Math.round(m[1] * 100) + '%</b>').join(' · '); }
   function startStage(id, mode) {
     const st = STAGE_BY_ID[id];
     if (!mode || st.raid) mode = st.raid ? 'race' : st.circuit && set().quali !== 0 ? 'quali' : 'race';
@@ -515,9 +545,9 @@ const UI = (() => {
     $('l-ss').textContent = (st.raid ? 'Rally Raid · ' + st.country.name : st.circuit ? st.country.name + ' · ' + LAPS + ' laps' : st.country.rally + ' · SS' + (st.si + 1)) + ' · ' + kmOf(miniOf(st).len).toFixed(1) + ' km · ' + TOD_NAME[st.tod] + ' · ' + WX_NAME[st.weather];
     $('l-name').textContent = st.name; $('l-blurb').textContent = st.blurb; $('l-bar').style.width = '0'; $('loading').hidden = false;
     try { drawMini($('l-map'), st, 12, 3); } catch (e) { /* no map for this one */ }
-    { const wxN = { clear: 'Clear', rain: 'Rain', snow: 'Snow', sand: 'Sandstorm', fog: 'Fog' }, base = st.weather || 'clear', cl = st.clim || CLIM[st.country.id], tyN = { dry: 'Dry tyres', wet: 'Wet tyres', snow: 'Snow tyres' };
+    { const wxN = { clear: 'Clear', rain: 'Rain', snow: 'Snow', sand: 'Sandstorm', fog: 'Fog' }, base = st.weather || 'clear', cl = st.clim || CLIM[st.country.id];
       const ty = condFor({ stage: st }, base === 'rain' ? 'rain' : base === 'snow' ? 'snow' : 'clear'), may = set().wxChange !== 0 && cl && base !== 'fog' && mode !== 'quali';
-      $('l-wx').innerHTML = '<div><span>Surface</span> <b>' + SURFS[SURF[st.country.surf]].name + '</b></div><div><span>Weather</span> <b>' + wxN[base] + '</b></div>' + (may ? '<div><span>' + (base === 'clear' || base === 'fog' ? 'It may turn to' : 'It may clear, or stay') + '</span> <b>' + (base === 'clear' || base === 'fog' ? wxN[cl] : wxN[base]) + '</b></div>' : '') + '<div><span>Suggested tyres</span> <b>' + tyN[ty] + '</b></div>'; }
+      $('l-wx').innerHTML = '<div><span>Surface</span> <b>' + SURFS[SURF[st.country.surf]].name + '</b></div><div><span>Weather</span> <b>' + wxN[base] + '</b></div>' + (may ? '<div><span>' + (base === 'clear' || base === 'fog' ? 'It may turn to' : 'It may clear, or stay') + '</span> <b>' + (base === 'clear' || base === 'fog' ? wxN[cl] : wxN[base]) + '</b></div>' : '') + '<div><span>Suggested tyres</span> <b>' + TYRE_NAME[ty] + '</b></div>'; }
     Audio2.music(false); Audio2.silence();
     const fg = Save.d.fghost && Save.d.fghost[id], g = set().ghost === 2 && fg ? fg : set().ghost ? Save.ghost(id) : null; /* a friend's ghost when there is one and it is chosen */
     if (g && g === fg && g.design) applyCustom('fcustom', g.design); /* their own car, shaped as they built it */
@@ -539,7 +569,8 @@ const UI = (() => {
       if (st.raid && Save.d.raid && Save.d.raid.cond) { const c = Save.d.raid.cond; G.run.cond = { heat: 0, tyre: c.tyre, susp: c.susp, fuel: 1, hot: false, pull: 1 }; } /* yesterday's wear, if the crew did not service the car */
       const M = st.raid && Save.d.raid && Save.d.raid.mid && Save.d.raid.mid.day === Save.d.raid.day ? Save.d.raid.mid : null;
       if (M) { raidResume(G, M); toast('Day resumed at the refuel stop'); }
-      if (mode !== 'quali' && !M && !AP.on && (st.gp || (!G.auto && set().ease !== 'easy'))) { G.state = 'paused'; show('tyres'); } /* pick tyres before the start; in easy mode the crew picks, but a grand prix strategy is always yours (autopilot picks its own) */
+      if (mode !== 'quali' && !M && !AP.on && (st.gp || (!G.auto && set().ease !== 'easy'))) { G.state = 'paused'; show('tyres'); } else if (mode !== 'quali' && !M && !st.gp) { const ty = G.run.tyre, top = surfMix(G.W)[0], sf = SURFS[SURF[top[0]]].name, pc = Math.round(top[1] * 100) + '%';
+        if (G.auto || AP.on) BotLog.add('ใส่' + TYRE_TH[ty] + ': ทางเป็น' + SURF_TH[top[0]] + ' ' + pc, TYRE_NAME[ty] + ': the road is ' + pc + ' ' + sf.toLowerCase()); else toast(TYRE_NAME[ty]); } /* pick tyres before the start; in easy mode the crew picks, but a grand prix strategy is always yours (autopilot picks its own) */
     };
     const gpCar = st.gp ? 'formula' : Save.d.car; /* a grand prix is raced in Formula cars */
     loadStage(id, gpCar, Save.d.paint[gpCar] || 0, { ghost: g && (!st.gp || g.car === 'formula') ? g : null, mode, grid: mode === 'race' ? G.grid : null }).then(done);
@@ -644,8 +675,8 @@ const UI = (() => {
         if (run.callT && !run._callSaid) { run._callSaid = 1; toast('Mechanic on the way'); } else if (!run.callT) run._callSaid = 0;
       } else if (!$('h-range').hidden) $('h-range').hidden = true;
       if (WXS.news) { toast(WXS.news); Audio2.beep(1); setTimeout(() => Audio2.beep(1), 150); setTimeout(() => Audio2.beep(1), 300); WXS.news = null; } /* three tones: the weather is changing */
-      const tyE = $('h-c-tyre').querySelector('u'), tyS = run.cmp ? run.cmp : { dry: '\u2600', wet: '\ud83d\udca7', snow: '\u2744' }[run.tyre] || ''; if (tyE.textContent !== tyS) tyE.textContent = tyS;
-      const badT = run.tyre !== condTyre(G.W); warn('tyw', badT && run.state === 'run' && !run.easy, 'Wrong tyres: stop at the service'); if (!badT) wn.tyw = 0;
+      const tyE = $('h-c-tyre').querySelector('u'), tyS = run.cmp ? run.cmp : { dry: '\u2600', gravel: 'G', sand: 'S', mud: 'M', wet: '\ud83d\udca7', snow: '\u2744' }[run.tyre] || ''; if (tyE.textContent !== tyS) tyE.textContent = tyS;
+      const badT = tyreWrong(run, G.W); warn('tyw', badT && run.state === 'run' && !run.easy, 'Wrong tyres: stop at the service'); if (!badT) wn.tyw = 0;
       if (run._dthru) { run._dthru = 0; toast('The crew topped you up'); }
       if (!run.easy) warn('fuel', cd.fuel < 0.2, 'Low fuel'); warn('tyre', cd.tyre < 0.25, 'Tyres worn'); warn('susp', cd.susp < 0.4, 'Suspension damaged'); warn('heat', cd.hot, 'Engine overheating');
       const sv = $('h-svc'); sv.hidden = !(run.svcT > 0);
@@ -673,7 +704,7 @@ const UI = (() => {
     else { e.textContent = run.W.stage.circuit ? 'Lap ' + (i + 2) + ' of ' + LAPS : 'Split ' + (i + 1); e.className = 'neu'; }
     e.hidden = false; deltaT = 3.2;
   };
-  U.finish = (run) => { if (G.attract) return; if (run.mode === 'quali') { results = qualiResult(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Lap done'); Audio2.call(['done_ok']); return; } if (run.W.stage.circuit) { run.place = run.place || ++G.finished; results = run.W.stage.raid ? bankRaid(run, G) : bankRace(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.pos === 1 ? 'done_gold' : 'done_ok']); return; } results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
+  U.finish = (run) => { if (G.attract) return; if (run.mode === 'quali') { results = qualiResult(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Lap done'); Audio2.call(['done_ok']); return; } if (run.W.stage.circuit) { run.place = run.place || ++G.finished; results = run.W.stage.raid ? bankRaid(run, G) : bankRace(run, G); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.pos === 1 ? 'done_gold' : 'done_ok']); return; } results = bankRun(run); $('h-notes').innerHTML = ''; noteKey = ''; toast('Finish'); botResult(run, results); Audio2.call([results.medal === 3 ? 'done_gold' : results.newBest && results.prev != null ? 'done_best' : results.medal === 2 ? 'done_silver' : results.medal === 1 ? 'done_bronze' : 'done_ok']); };
   function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 1.8; }
   U.toast = toast;
   U.haptic = (ms) => { if (set().vib && touchMode && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* no haptics */ } } };

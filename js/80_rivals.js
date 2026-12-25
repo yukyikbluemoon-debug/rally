@@ -196,7 +196,31 @@ function raidUp(id) { const u = Object.assign({}, carUp(id)); u.e = Math.min(u.e
 // ---------- changing weather: a stage can turn wet, snowy or stormy partway through, or clear up; the tyres decide how much it hurts ----------
 const CLIM = { fi: 'rain', se: 'snow', wa: 'rain', it: 'rain', jp: 'rain', th: 'rain', ke: 'rain', au: 'sand', ma: 'sand', is: 'snow' };
 const WXS = { kind: 'clear', int: 0, tgt: 0, wet: 0, snow: 0, sand: 0, plan: null, fc: 0, fcTo: 'clear', fcAt: 0.5, news: null };
-const TYRES = { dry: [1, 0.86, 0.82], wet: [0.97, 1, 0.88], snow: [0.94, 0.94, 1] }; /* grip on a dry, wet and snowy road */
+const TYRES = { dry: [1, 0.86, 0.82], wet: [0.97, 1, 0.88], snow: [0.94, 0.94, 1], gravel: [1, 0.95, 0.84], sand: [1, 0.95, 0.84], mud: [1, 0.98, 0.84] }; /* grip on a dry, wet and snowy road */
+// how each tyre suits the ground: [sideways grip, traction, rolling drag], as multipliers
+const FIT_GROUP = { tarmac: 'road', cobble: 'road', wood: 'road', gravel: 'gravel', dirt: 'gravel', sand: 'sand', mud: 'mud' };
+const TYRE_FIT = {
+  dry: { gravel: [0.95, 0.95, 1], sand: [0.92, 0.92, 1.1], mud: [0.92, 0.92, 1.1] },
+  gravel: { road: [0.95, 1, 1], gravel: [1.05, 1.05, 0.85] },
+  sand: { road: [0.88, 0.95, 1.5], sand: [1.1, 1.12, 0.65] },
+  mud: { road: [0.88, 0.95, 1.5], mud: [1.12, 1.15, 0.65] },
+};
+const FIT_NONE = [1, 1, 1];
+function tyreFit(t, key) { const f = TYRE_FIT[t || 'dry']; return (f && f[FIT_GROUP[key]]) || FIT_NONE; }
+/* share of the road on each kind of ground, largest first */
+function surfMix(W) {
+  const tr = W.track; if (!tr) return [[W.stage.country.surf, 1]];
+  if (tr._mix) return tr._mix;
+  const n = {}; let all = 0;
+  for (let i = tr.startI; i < tr.finishI && i < tr.n; i++) { const k = SURFS[tr.surf[i]].key; n[k] = (n[k] || 0) + 1; all++; }
+  return (tr._mix = Object.keys(n).map(k => [k, n[k] / all]).sort((a, b) => b[1] - a[1]));
+}
+function groundTyre(W) { /* the tyre for the ground that covers most of the road */
+  const g = {}; for (const [k, v] of surfMix(W)) { const q = FIT_GROUP[k]; if (q) g[q] = (g[q] || 0) + v; }
+  const best = Object.keys(g).sort((a, b) => g[b] - g[a])[0];
+  return !best || best === 'road' ? 'dry' : best;
+}
+const tyreWrong = (r, W) => { const want = condTyre(W), wx = (t) => t === 'wet' || t === 'snow'; return r.tyre !== want && (wx(r.tyre) || wx(want)); }; /* only the weather makes a tyre wrong enough to stop for */
 function wxPow() { return Math.random() < 0.25 ? 0.86 + Math.random() * 0.14 : 0.3 + Math.random() * 0.5; }
 function planWeather(W, change) {
   const st = W.stage, base = st.weather, cl = st.clim || CLIM[st.country.id], on = base === 'rain' || base === 'snow' || base === 'sand';
@@ -232,7 +256,7 @@ function tyreGrip(t, surf, su) {
   return su.dust && sn < 0.5 ? 1 + (f - 1) * 0.5 : f; /* on loose ground the tyre matters less */
 }
 const snowRoad = (W) => W.stage.country.surf === 'snow' || W.stage.country.surf === 'ice';
-function condFor(W, kind) { return snowRoad(W) || kind === 'snow' ? 'snow' : kind === 'rain' ? 'wet' : 'dry'; }
+function condFor(W, kind) { if (snowRoad(W) || kind === 'snow') return 'snow'; const g = groundTyre(W); return g === 'dry' && kind === 'rain' ? 'wet' : g; }
 function condTyre(W) { return condFor(W, WXS.snow > 0.5 ? 'snow' : WXS.wet > 0.5 ? 'rain' : 'clear'); } /* right for the road as it is now */
 function fitTyre(W) { const pl = WXS.plan; return pl && pl.go ? condFor(W, pl.to) : condTyre(W); } /* what the crew fits at a service */
 function tyreAdvice(W) { return WXS.fc >= 60 && WXS.fcAt < 0.5 ? condFor(W, WXS.fcTo) : condTyre(W); } /* what the forecast suggests */
@@ -290,7 +314,7 @@ function pitLane(r, mode) { // mode: the player's setting for their own bot; riv
     const per = RAID_PER / (r.car.spec.tankK || 1), fi = r.car.fi, nx = tr.svc.filter((s, j) => !(r.svcSeen && r.svcSeen[j]) && s.i > fi - 5).map(s => s.i), d1 = ((nx[0] || tr.finishI) - fi) * STEP, d2 = ((nx[1] || tr.finishI) - fi) * STEP;
     const far = d1 > (tr.finishI - tr.startI) * STEP * 0.12; /* the mechanic only when the next stop is a long limp away */
     if ((c.susp < 0.2 && far) || c.susp < 0.08 || c.tyre < 0.06 || (c.fuel < d1 * per + 0.01 && c.fuel < 0.25)) { raidCall(r); return null; }
-    r.wantPit = nx.length > 0 && (c.fuel < d2 * per * 1.15 + 0.04 || c.tyre < 0.45 || c.susp < 0.6 || c.hot || r.tyre !== condTyre(r.W) || !!nosOut);
+    r.wantPit = nx.length > 0 && (c.fuel < d2 * per * 1.15 + 0.04 || c.tyre < 0.45 || c.susp < 0.6 || c.hot || tyreWrong(r, r.W) || !!nosOut);
   } else
   r.wantPit = (fuelLow && !r.W.stage.gp) || (gpRule(r.W) && r.tyre === 'dry' && !r.wetUsed && Object.keys(r.used || {}).length < 2 && r.plan && Math.floor((r.car.fi - tr.startI) / tr.lap) + 1 >= r.plan.lap) || c.tyre < 0.28 || c.susp < 0.35 || c.hot || !!nosOut || (r.tyre !== condTyre(r.W) && left > (tr.finishI - tr.startI) * STEP * 0.25); /* or the wrong tyres for the weather */ // the player's bot also stops to refill an empty nitro tank, if there is a long way to go
   if (!r.wantPit) return null;
