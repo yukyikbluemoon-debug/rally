@@ -82,6 +82,8 @@ function loadStage(stageId, carId, paint, opts) {
   });
 }
 
+/* a grand prix runs at true speed; everywhere else the whole race runs quicker, clock, rivals and all, so it feels as fast as it should */
+function gamePace() { const st = G.W && G.W.stage; return !st || st.gp || G.attract || !G.run || G.run.state === 'count' ? 1 : clamp(+Save.d.set.pace || 1.5, 1, 2); }
 function stepGame(dt) {
   const run = G.run;
   G.time += dt;
@@ -127,7 +129,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - G.last) / 1000 || 0.016); G.last = now;
   G.fps += (1 / Math.max(dt, 0.001) - G.fps) * 0.05;
   if (!G.W || !G.run) { if (hasUI) UI.hud(G, dt); return; }
-  if ((G.state === 'race' && !G.apCatch) || G.state === 'attract') stepGame(dt);
+  if ((G.state === 'race' && !G.apCatch) || G.state === 'attract') stepGame(dt * gamePace());
   else if (G.state === 'paused') { /* frozen frame */ }
   // a slow phone drops the shadow pass by itself
   if (G.state === 'race' && V.quality > 0) { G.slowT = G.fps < 38 ? (G.slowT || 0) + dt : 0; if (G.slowT > 4) { V.quality = 0; G.slowT = 0; } }

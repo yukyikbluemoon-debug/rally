@@ -308,6 +308,7 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Menu music</b></div>' + seg('music', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Co-driver voice</b><span>' + 'Calls hairpins, square corners, crests, water and bridges' + '</span></div>' + seg('voice', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
+        '<div class="panel opt"><div><b>Race pace</b><span>How fast rallies, circuits, drift and Rally Raid run. Grand Prix and Dustline 500 always run at true speed</span></div>' + seg('pace', [[1, '×1'], [1.25, '×1.25'], [1.5, '×1.5'], [2, '×2']]) + '</div>' +
         '<div class="panel opt"><div><b>View</b><span>How a stage is drawn. Change it while driving with the C key or the camera button</span></div>' + seg('view', [['high', 'High'], ['top', 'Higher'], ['chase', 'Behind the car'], ['2d', 'Classic']]) + '</div>' +
         '<div class="panel opt"><div><b>Classic camera</b><span>Only for the Classic view. Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
@@ -625,7 +626,7 @@ const UI = (() => {
     if (racing) {
       G.auto = 1; if (G.apCatch) return;
       if (AP.speed === 99) { const t0 = performance.now(); while (performance.now() - t0 < 14 && G.state === 'race' && G.run.state !== 'done') stepGame(0.1); }
-      else if (G.state === 'race') for (let i = 1; i < AP.speed; i++) stepGame(dt);
+      else if (G.state === 'race') for (let i = 1; i < AP.speed; i++) stepGame(dt * gamePace());
       if ((AP.camT -= dt) <= 0) { AP.camT = 16; set().cam = ['chase', 'tight', 'fixed'][AP.cam++ % 3]; applySettings(); }
       return;
     }
@@ -760,7 +761,7 @@ const UI = (() => {
     if (set().notes && run.state !== 'done') {
       const notes = tr.notes;
       while (noteIdx < notes.length && (notes[noteIdx].i1 != null ? Math.min(notes[noteIdx].i + 6, notes[noteIdx].i1) : notes[noteIdx].i) < car.fi) noteIdx++;
-      const look = (car.speed * 2.3 + 90) / STEP;
+      const look = (car.speed * 2.3 * gamePace() + 90) / STEP; /* the same warning in real seconds at any pace */
       const a = notes[noteIdx], b = notes[noteIdx + 1];
       const showA = a && a.i - car.fi < look, showB = showA && b && b.i - car.fi < look * 1.6;
       const key = (showA ? noteIdx : -1) + ':' + (showB ? 1 : 0);
