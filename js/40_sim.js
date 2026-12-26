@@ -336,7 +336,8 @@ function botDrive(run, skill, out) {
   let allow = 1e9;
   const bk0 = sp.brakeK || 1, B = 135 * (bk0 + ((sp.brake || 1) - bk0) * (BOTP.bup == null ? 0.3 : BOTP.bup)), i0 = Math.floor(car.fi); /* leaning on all of an upgraded brake ran the driver wide */
   const wet = WXS.wet, tyT = tyreGrip(run.tyre, 0, SURFS[0]);
-  for (let j = 0; j < 150; j++) {
+  const far = Math.max(150, Math.ceil(v * (v / (1.64 * B) + 0.3) / STEP)); /* as far as it takes to stop: a fully built car on nitro needs much more than the usual view */
+  for (let j = 0; j < far; j += j < 150 ? 1 : 3) {
     const i = i0 + j; if (i >= tr.n - 1) break;
     let k = 0; for (let m = -2; m <= 2; m++) k += Math.abs(tr.k[clamp(i + m, 0, tr.n - 1)]); k /= 5;
     const su = SURFS[tr.surf[i]];
@@ -353,6 +354,7 @@ function botDrive(run, skill, out) {
     if (va < allow) allow = va;
   }
   allow *= 1 - 0.1 * wxBlind(); /* easing off when it is hard to see */
+  run.allow = allow;
   if (run.state === 'done') allow = 0;
   out.thr = v < allow ? 1 : 0;
   out.brk = v > allow + 8 ? 1 : 0;

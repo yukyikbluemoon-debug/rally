@@ -1,7 +1,7 @@
 'use strict';
 // ==== 65_career.js ====
 // ---------- saved progress and championship rules ----------
-const VERSION = '4.7';
+const VERSION = '4.8';
 const DEFAULT_LANG = /^th/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'th' : 'en';
 const SAVE_KEY = 'dustline.save.v1', GHOST_KEY = 'dustline.ghost.';
 const MEDAL_NAMES = ['', 'Bronze', 'Silver', 'Gold'];

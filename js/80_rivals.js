@@ -131,6 +131,7 @@ function nitroCap(carId) { return 3 + 2.4 * (carUp(carId).n || 0) + (missionSpec
 // the robot uses nitro on a clear straight: nothing sharp for a good way ahead
 function botNitro(r) {
   if (!(r.nos > 0) || r.state !== 'run' || r.car.speed < 110 || r.car.air || (r.cond && r.cond.heat > 0.8)) return false; // and not when the engine is already hot
+  if (r.allow < r.car.speed * (r.boosting ? 1.06 : 1.2)) return false; // the braking point is close: nitro now only means arriving too fast
   const tr = r.W.track, i0 = r.car.fi | 0;
   for (let i = i0; i < Math.min(tr.n - 1, i0 + 60); i += 3) if (Math.abs(tr.k[i]) > 1 / 500) return false;
   return Math.abs(r.car.d) < tr.w[i0] * 0.7;
