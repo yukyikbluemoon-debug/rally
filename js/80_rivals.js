@@ -54,6 +54,7 @@ function makeRivals(W, run, skills, grid) { // grid: the names in starting order
   return skills.map((skill, i) => {
     const r = makeRun(W, run.car.spec.id, 0, undefined, halfUp(run.car.spec.id)); // they carry half of your upgrades
     r.body = W.stage.gp ? 'formula' : cars[(first + i * 3) % cars.length].id; r.car.model = carModel(r.body, W.stage.gp ? ((Save.d.paint.formula || 0) + 1 + i) % CAR_BY_ID.formula.paints.length : i); // different bodies, the same machinery as yours: a fair fight
+    if (!W.stage.gp) r.look = rivalLook(i);
     r.skill = skill; r.name = RS.names[i]; r.home = ((i % 3) - 1) * 24; r.lane = r.home; r.inp = { steer: 0, thr: 0, brk: 0, hb: false };
     gridPlace(W, r.car, grid ? grid.indexOf(RS.names[i]) : i);
     r.nosCap = r.nos = nitroCap(run.car.spec.id) / 2; // half your tank, like the other upgrades
