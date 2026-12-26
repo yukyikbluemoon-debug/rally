@@ -293,7 +293,7 @@ function condStep(r, inp) {
   const hT = (0.3 + 0.3 * (car.thr || 0) * (hard ? 1 : 0.5) + (r.boosting ? 0.85 : 0)) * (1 - 0.2 * lv.e); /* the engine settles at a working heat; long bursts of nitro push it over */
   c.heat = clamp(c.heat + (hT - c.heat) * (hT > c.heat ? (r.boosting ? 0.07 : 0.03) : 0.05) * dt, 0, 1);
   if (c.heat > 0.92) c.hot = true; else if (c.heat < 0.7) c.hot = false;
-  c.tyre = Math.max(0, c.tyre - (r.cmp && r.tyre === 'dry' ? CMP[r.cmp].wear : 1) * (r.W.stage.gp ? 0.55 : 1) * (0.0016 * clamp(sp / 200, 0, 1.3) + 0.012 * (car.slide || 0) + (car.hb ? 0.02 : 0) + (car.on ? 0 : 0.008)) * (1 - 0.35 * lv.t) * (car.tyreX || 1) * (tr.raid ? 0.75 : 1) * dt);
+  c.tyre = Math.max(0, c.tyre - (r.cmp && r.tyre === 'dry' ? CMP[r.cmp].wear : 1) * (r.W.stage.gp ? 0.42 : 1) * (0.0016 * clamp(sp / 200, 0, 1.3) + 0.012 * (car.slide || 0) + (car.hb ? 0.02 : 0) + (car.on ? 0 : 0.008)) * (1 - 0.35 * lv.t) * (car.tyreX || 1) * (tr.raid ? 0.75 : 1) * dt);
   const rk = tr.raid ? 0.65 : 1; /* raid cars are built for rough roads */
   if (r.hits !== (r._hits || 0)) { c.susp = Math.max(0, c.susp - 0.07 * rk * (r.hits - (r._hits || 0)) * (1 - 0.4 * lv.s) / (car.spec.tough || 1)); r._hits = r.hits; }
   if (car.squash > 0.75 && !r._sq) { c.susp = Math.max(0, c.susp - (car.squash - 0.65) * 0.12 * rk * (1 - 0.4 * lv.s) / (car.spec.tough || 1)); r._sq = true; } else if (car.squash < 0.3) r._sq = false;
