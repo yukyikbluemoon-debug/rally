@@ -72,8 +72,8 @@ function loadStage(stageId, carId, paint, opts) {
           if (k < list.length) return setTimeout(gen, 0);
           G.ghost = null; G.ghostRec = null;
           if (opts.ghost) { const rec = unpackGhost(opts.ghost.data); if (rec) { G.ghostRec = rec; G.ghost = { x: rec[0] / 2, y: rec[1] / 2, a: rec[2] / 100, model: carModel(opts.ghost.car || carId, opts.ghost.paint || 0) }; } }
-          G.state = opts.attract ? 'attract' : 'race';
-          resolve(W);
+          const go = () => { if (token !== G.loadToken) return; G.state = opts.attract ? 'attract' : 'race'; resolve(W); };
+          if (opts.attract || !View3D.on) go(); else { prog(0.98, 'Polishing the car'); View3D.warm().then(go, go); }
         };
         gen();
       };
