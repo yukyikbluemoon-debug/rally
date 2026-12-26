@@ -23,6 +23,7 @@ function rainbow(t) { const h = Math.floor((((t % 1) + 1) % 1) * 36) / 6, f = (n
 function lookOf(id, raw) {
   const L = raw || (Save.d.look || {})[id] || {}, t = performance.now() / 1000, col = (k, sp) => { const it = styleItem(k, L[k]); return !it ? null : it.rb ? rainbow(t * sp) : it.c; };
   const o = { skin: styleItem('skin', L.skin) ? L.skin : null, neon: col('neon', 0.22), rim: col('rim', 0.3), tint: col('tint', 0), nos: col('nos', 0.9), smoke: col('smoke', 0.35), num: L.num == null ? '7' : String(L.num), neonA: 1 };
+  { const r = styleItem('rim', L.rim), n = styleItem('neon', L.neon); o.rimQ = !r ? null : r.rb ? rainbow(Math.floor(t * 1.2) / 6) : r.c; o.neonQ = n && !n.rb ? n.c : null; } /* steady colours, for the cars that are painted ahead of time */
   if (o.neon && L.fx === 'pulse') o.neonA = 0.32 + 0.68 * (0.5 + 0.5 * Math.sin(t * 3.2)); else if (o.neon && L.fx === 'blink') o.neonA = (t * 5 % 1) < 0.55 ? 1 : 0.06;
   return o;
 }
