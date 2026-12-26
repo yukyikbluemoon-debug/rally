@@ -522,6 +522,7 @@ function carEffects(G, dt) {
   } else if (sliding && sp > 50 && car.surf !== SURF.ice) {
     if (Math.random() < 0.6) spawnP(0, rx + (Math.random() - 0.5) * 8, ry + (Math.random() - 0.5) * 8, 2, car.vx * 0.2, car.vy * 0.2, 10, 0.5, 2, 6, run.wet ? '#b8c8d8' : '#e2e2e2');
   }
+  if (run.mode === 'drift' && car.slip > 24 && sp > 45 && !loose) for (const side of [-5.5, 5.5]) if (Math.random() < 0.85) spawnP(0, rx - sa * side, ry + ca * side, 1, car.vx * 0.22 + (Math.random() - 0.5) * 16, car.vy * 0.22 + (Math.random() - 0.5) * 16, 9, 0.9 + Math.random() * 0.7, 3, 13, '#eceff2'); // tyre smoke pours off both back wheels
   if (run.wet && sp > 80 && !loose && Math.random() < 0.5) spawnP(0, rx, ry, 2, car.vx * 0.3 + (Math.random() - 0.5) * 20, car.vy * 0.3 + (Math.random() - 0.5) * 20, 16, 0.4, 2, 7, '#b8c8d8');
   // marks on the ground
   if ((sliding || wheelspin || car.hb || (car.brk > 0.5 && sp > 60)) && sp > 15) {

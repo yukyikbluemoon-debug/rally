@@ -115,6 +115,10 @@ function stepCar(run, car, inp, dt, fx) {
     let latMax = 640 * lat * sp.grip * (car.gripK || 1) * gripAtSpeed(Math.abs(vf), loose);
     if (car.hb) latMax *= 0.3;
     if (run.mode === 'drift') latMax *= 1 - (sp.drive === 'fwd' ? (BOTP.fw == null ? 0.45 : BOTP.fw) : 0.3) * clamp(Math.abs(car.steer) * 1.6, 0, 1) * clamp(car.thr + 0.3, 0, 1); // drift contest: show tyres, the tail steps out on the power
+    if (run.mode === 'drift' && !car.hb && car.speed > 55 && vf > 0) { // a slide held on the power follows the road: turn in for a tighter line, ease off for a wider one
+      const b = driftArc(tr, car.fi, 6), be = b ? -Math.atan2(vl, vf) * b.dir : 0;
+      if (b && be > 0.16) { const kk = Math.max(Math.abs(tr.k[clamp(Math.round(car.fi), 0, tr.n - 1)]), b.k * 0.6), need = car.speed * car.speed * kk, eq = car.speed * kk * (1 + car.speed / 430) / (3.35 * sp.steer); latMax = Math.min(latMax, Math.max(40, need * (1 + 1.5 * (car.steer * b.dir - eq)) + 12)); }
+    }
     car.spin = Math.max(0, car.spin - dt); car.cool = Math.max(0, car.cool - dt);
     if (car.spin > 0) latMax *= 0.3; // just been hit: the tyres have let go
     // once the tyres let go they hold less than they did just before: a slide carries on until the car slows or straightens
@@ -340,6 +344,7 @@ function botDrive(run, skill, out) {
     let vc = k > 0.0006 ? Math.sqrt(640 * lat * sp.grip * 0.86 * skill / k) : 1e9;
     const lo = su.dust || su.id === 5 ? 1 : (wet ? 0.5 : 0), g0 = 640 * lat * sp.grip * (1 - 0.14 * lo) * (BOTP.marg - BOTP.margLo * lo) * skill / k;
     if (vc < 1e8) for (let q = 0; q < 3; q++) vc = Math.sqrt(g0 * gripAtSpeed(vc, lo));
+    if (run.mode === 'drift' && k > 0.0006) vc *= showOff(sp).vc;
     if (k > 0.0006) { const yq = 3.35 * sp.steer * 0.8 / k; vc = Math.min(vc, 215 * (Math.sqrt(1 + 4 * yq / 430) - 1)); } // the steering lock runs out before the grip does in tight corners
     { const ka = tr.k[clamp(i - 7, 0, tr.n - 1)], kb = tr.k[clamp(i + 7, 0, tr.n - 1)]; if (ka * kb < 0 && Math.min(Math.abs(ka), Math.abs(kb)) > 1 / 260) vc *= 0.87; } // a flick from one side to the other needs room for the car to swing
     for (const m of tr.marks) if ((m.t === 'ford') && Math.abs(i - m.i) < 6) vc = Math.min(vc, 150);
@@ -357,23 +362,34 @@ function botDrive(run, skill, out) {
   car._stuck = (v < 6 && run.state === 'run') ? (car._stuck || 0) + DT : 0;
   if (car._stuck > 1.2) { car._rev = 0.9; car._stuck = 0; }
   if (car._rev > 0) { car._rev -= DT; out.thr = 0; out.brk = 1; out.steer = -out.steer; }
-  else if (run.mode === 'drift' && (!out.brk || Math.abs(car.vl) > 20)) botShowOff(run, out);
+  else if (run.mode === 'drift') botShowOff(run, out);
   return out;
 }
-// the drift contest: flick the tail out in the corners, and swing from side to side on the straights (numbers found by trial over every drift circuit)
-const SHOW_OFF = {
-  other: { v: 90, th: 0.6, vl: 120, per: 30, duty: 0.15, g: 1.4, wa: 1, wp: 120, wh: 0.12 },
-  fwd: { v: 50, th: 0.9, vl: 40, per: 72, duty: 0.15, g: 2.5, wa: 2, wp: 120, wh: 0.05 }, // front drive needs a harder swing
+// the drift contest, driven the way it is done for real: flat out and straight between the corners, then one flick of the handbrake at the turn-in and the slide held on the throttle to the exit
+const SHOW_OFF = { // b: how far the car is hung out, vc: how much slower than on grip it turns in, the rest found by trial on every drift circuit
+  other: { b: 0.53, kb: 5.1, kp: 3.4, early: 0.07, hb: 0.25, vc: 0.7, wide: 0.17, out: 0.48, room: 20 },
+  soft: { b: 0.475, kb: 2.9, kp: 3.4, early: 0.05, hb: 0.22, vc: 0.77, wide: 0.3, out: 0.26, room: 16 }, // not much power to hold it with
+  fwd: { b: 0.45, kb: 5.6, kp: 4, early: 0.15, hb: 0.265, vc: 0.756, wide: 0.3, out: 0.3, room: 10 },
 };
+const showOff = (sp) => sp.drive === 'fwd' ? SHOW_OFF.fwd : (sp.pwkg || 200) < 140 ? SHOW_OFF.soft : SHOW_OFF.other;
+function driftBends(tr) { // every corner worth sliding through, the long fast ones too
+  if (tr._bends) return tr._bends; const B = tr._bends = [], n = tr.n, sm = new Float32Array(n); for (let i = 0; i < n; i++) { let t = 0; for (let j = -5; j <= 5; j++) t += tr.k[clamp(i + j, 0, n - 1)]; sm[i] = t / 11; }
+  for (let i = 1, i0 = -1, turn = 0; i < n; i++) { const on = Math.abs(sm[i]) > 1 / 620 && i < n - 1 && (i0 < 0 || sm[i] * sm[i0] > 0); if (on) { if (i0 < 0) { i0 = i; turn = 0; } turn += Math.abs(sm[i]) * STEP; } else if (i0 >= 0) { if (turn > 0.42) B.push({ i0, i1: i - 1, dir: sign(sm[i0]), k: turn / ((i - i0) * STEP) }); i0 = -1; } }
+  return B;
+}
+function driftArc(tr, fi, lead) { for (const a of driftBends(tr)) if (fi >= a.i0 - lead && fi <= a.i1) return a; return null; }
 function botShowOff(run, out) {
-  const car = run.car, P = car.spec.drive === 'fwd' ? SHOW_OFF.fwd : SHOW_OFF.other, slide = Math.abs(car.vl);
-  if (car.speed <= P.v) return;
-  if (Math.abs(out.steer) > P.th) {
-    if (slide < P.vl) { out.hb = run.tick % P.per < P.per * P.duty; out.steer = clamp(out.steer * P.g, -1, 1); out.thr = 1; }
-  } else {
-    const ph = (run.tick % P.wp) / P.wp;
-    out.steer = clamp(out.steer + (ph < 0.5 ? P.wa : -P.wa), -1, 1); out.hb = ph % 0.5 < P.wh && slide < P.vl; out.thr = 1;
-  }
+  const car = run.car, tr = run.W.track, sp = car.spec, v = car.speed, P = showOff(sp), a = v > 45 && car.vf > 0 ? driftArc(tr, car.fi, v * P.early / STEP) : null;
+  if (!a) { run._da = null; return; }
+  if (run._da !== a) { run._da = a; run._dh = 0; }
+  if (run._dx === a) return; const room = tr.w[clamp(Math.round(car.fi), 0, tr.n - 1)] - Math.abs(car.d); if (room < P.room && car.d * a.dir < 0) { run._dx = a; return; } // about to run out of road: give this one up and drive
+  const s = a.dir, dir = Math.atan2(car.vy, car.vx), beta = -Math.atan2(car.vl, car.vf) * s, off = angDiff(Math.atan2(_bp.y - car.y, _bp.x - car.x), dir) * s; // off > 0: running wide
+  const left = (a.i1 - car.fi) * STEP / Math.max(v, 1), k = Math.abs(tr.k[clamp(Math.round(car.fi), 0, tr.n - 1)]);
+  let want = P.b * clamp(left / P.out, 0, 1) * clamp(room / 24, 0.4, 1); if (off > P.wide) want *= 0.7;
+  const yaw = v * k + P.kp * clamp(off, -0.4, 0.6) + P.kb * (want - beta), max = 3.35 * sp.steer * clamp(v / 70, 0, 1) / (1 + v / 430);
+  out.steer = clamp(s * yaw / max, -1, 1);
+  if (beta < want * 0.6 && left > 0.5 && run._dh < P.hb) { out.hb = true; run._dh += DT; }
+  if (!out.brk || beta > 0.15) { out.brk = 0; out.thr = off > P.wide * 1.6 ? 0 : off > P.wide ? 0.5 : 1; }
 }
 function botTime(stage, carId, skill) {
   const W = buildWorld(stage), run = makeRun(W, carId, 0), inp = { steer: 0, thr: 0, brk: 0, hb: false };
