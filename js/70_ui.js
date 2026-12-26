@@ -44,6 +44,7 @@ const UI = (() => {
     return { sc, ox, oy, m };
   }
   function drawCar(cv, id, paint, a) {
+    if (View3D.show(cv, id, paint, a)) return; /* the smooth car on its turntable */
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height);
     const m = carModel(id, paint), x = cv.width / 2, y = cv.height * 0.66;
     c.globalAlpha = 0.3; drawStackShadowLive(c, m, x, y, a, 0); c.globalAlpha = 1;
