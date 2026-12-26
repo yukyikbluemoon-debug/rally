@@ -16,7 +16,7 @@ function getModel(name, night) {
   if (!m) {
     const v = d.build(!!night);
     m = v.toModel({ grain: d.grain || 0 });
-    m.name = name; m.def = d; m.outline = d.outline; m.shadow = d.shadow;
+    m.name = name; m.vox = v; m.def = d; m.outline = d.outline; m.shadow = d.shadow;
     m.h = m.n; m.col = d.col || 0; m.knock = !!d.knock; m.Nang = d.N || 48;
     _models[key] = m;
   }

@@ -287,6 +287,7 @@ const _flash = [];
 const _ord = [], _key = new Float32Array(4096), _dx = new Float32Array(4096), _dy = new Float32Array(4096);
 const _item = [];
 function renderFrame(G, dt) {
+  if (View3D.on && G.run && View3D.render(G, dt)) return;
   const ctx = V.ctx, W = V.W, H = V.H, world = G.W, run = G.run;
   if (world.stage.todTo && run) { /* a raid day that runs from dusk into the night */
     if (!world._tod) world._tod = world.tod = Object.assign({}, world.tod, { amb: world.tod.amb.slice() });
@@ -351,7 +352,7 @@ function renderFrame(G, dt) {
       const o = world.gitems[j];
       if (om[o] < 0 || (ofl[o] & OB_GONE)) continue;
       const sx = scrX(ox[o], oy[o]), sy = scrY(ox[o], oy[o]);
-      const b = models[om[o]].bake;
+      const b = models[om[o]].bake || bakeModel(models[om[o]], models[om[o]].Nang);
       if (sx < -b.ax || sx > W + b.ax || sy < -12 || sy > H + b.ay) continue;
       if (n >= 4000) break;
       _item[n] = o; _dx[n] = sx; _dy[n] = sy; _key[n] = sy; _ord[n] = n; n++;
@@ -391,7 +392,7 @@ function renderFrame(G, dt) {
       let m = models[om[o]];
       if ((ofl[o] & OB_ANIM) && excite) {
         const dxw = ox[o] - car.x, dyw = oy[o] - car.y;
-        if (dxw * dxw + dyw * dyw < 240 * 240 && ((tAnim + world.oph[o] * 0.05) & 1)) m = models[om[o] + 1];
+        if (dxw * dxw + dyw * dyw < 240 * 240 && ((tAnim + world.oph[o] * 0.05) & 1)) { m = models[om[o] + 1]; if (!m.bake) bakeModel(m, m.Nang); }
       }
       let jy = 0;
       if (ofl[o] & OB_ANIM) { const dxw = ox[o] - car.x, dyw = oy[o] - car.y, d2 = dxw * dxw + dyw * dyw;
@@ -493,7 +494,7 @@ function carEffects(G, dt) {
   const ca = Math.cos(car.a), sa = Math.sin(car.a);
   const su = SURFS[car.surf];
   const rx = car.x - ca * 11, ry = car.y - sa * 11;
-  if (run.boosting) for (let k = 0; k < 4; k++) { const s = 80 + Math.random() * 70; spawnP(1, rx - ca * 4, ry - sa * 4, 3, -ca * s + car.vx * 0.6 + (Math.random() - 0.5) * 24, -sa * s + car.vy * 0.6 + (Math.random() - 0.5) * 24, 10, 0.3, k > 1 ? 2 : 3 + (run.kick > 0 ? 1 : 0), 0, k === 3 ? '#ffd23f' : k ? '#ffffff' : '#4fc3ff'); } // nitro flame
+  if (run.boosting && !View3D.on) for (let k = 0; k < 4; k++) { const s = 80 + Math.random() * 70; spawnP(1, rx - ca * 4, ry - sa * 4, 3, -ca * s + car.vx * 0.6 + (Math.random() - 0.5) * 24, -sa * s + car.vy * 0.6 + (Math.random() - 0.5) * 24, 10, 0.3, k > 1 ? 2 : 3 + (run.kick > 0 ? 1 : 0), 0, k === 3 ? '#ffd23f' : k ? '#ffffff' : '#4fc3ff'); } // nitro flame
   { const tune = (car.spec.lv && car.spec.lv.e) || 0, up = car.gear > (car._fg || 1), lift = (car._ft || 0) > 0.8 && car.thr < 0.2 && car.rpm > 0.6; car._fg = car.gear; car._ft = car.thr;
     if (tune >= 0.6 && (up || (lift && Math.random() < 0.5)) && !run.boosting) for (let k = 0; k < 3 + (tune > 0.9 ? 2 : 0); k++) { const s = 40 + Math.random() * 50; spawnP(1, rx - ca * 3, ry - sa * 3, 3, -ca * s + car.vx * 0.7 + (Math.random() - 0.5) * 20, -sa * s + car.vy * 0.7 + (Math.random() - 0.5) * 20, 10, 0.18, k ? 2 : 3, 0, k === 0 ? '#fff2a8' : k & 1 ? '#ff9a2e' : '#ff5a1f'); } } /* a built engine spits flame on upshifts and when you lift */
   if (run.svcT > 0 && Math.random() < 0.6) { const a = Math.random() * TAU; spawnP(1, car.x + Math.cos(a) * 9, car.y + Math.sin(a) * 9, 5, Math.cos(a) * 50, Math.sin(a) * 50, 50 + Math.random() * 40, 0.3, 2, 0, Math.random() < 0.5 ? '#ffd23f' : '#ffffff'); } // sparks while the crew works

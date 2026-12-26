@@ -193,7 +193,7 @@ const Speedway = (() => {
   // ----- drawing: a small picture made of flat polygons, blown up into pixels -----
   let cv, cx, VW = 270, VH = 480; const cam = { x: 0, y: 0, z: 0, fx: 0, fz: 1, foc: 250, hor: 170, u: 9 };
   const cA = [], cB = []; for (let i = 0; i < 12; i++) { cA.push([0, 0, 0]); cB.push([0, 0, 0]); }
-  let polys = 0; const bag = new Map(); // the crowd is gathered by colour and painted a colour at a time
+  let kit = {}, polys = 0; const bag = new Map(); // the crowd is gathered by colour and painted a colour at a time
   function put(col, a, b, c, d) { let g = bag.get(col); if (!g) bag.set(col, g = []); if (!proj(a, l0) || l0[0] < -60 || l0[0] > VW + 60 || !proj(c, l2)) return; proj(b, l1); g.push(l0[0], l0[1], l1[0], l1[1], l2[0], l2[1]); if (proj(d, l1)) g.push(l1[0], l1[1]); else g.length -= 6; }
   function dot(col, p, r) { let g = bag.get(col + '|'); if (!g) bag.set(col + '|', g = []); if (proj(p, l0) && l0[0] > -20 && l0[0] < VW + 20) g.push(l0[0], l0[1], Math.max(0.4, cam.foc * r / l0[2])); }
   function empty() { for (const [k, g] of bag) { if (!g.length) continue; const o = k.endsWith('|'); cx.fillStyle = o ? k.slice(0, -1) : k; cx.beginPath(); if (o) for (let i = 0; i < g.length; i += 3) { cx.moveTo(g[i] + g[i + 2], g[i + 1]); cx.arc(g[i], g[i + 1], g[i + 2], 0, 7); } else for (let i = 0; i < g.length; i += 8) { cx.moveTo(g[i], g[i + 1]); cx.lineTo(g[i + 2], g[i + 3]); cx.lineTo(g[i + 4], g[i + 5]); cx.lineTo(g[i + 6], g[i + 7]); cx.closePath(); } cx.fill(); polys++; g.length = 0; } }
@@ -206,7 +206,7 @@ const Speedway = (() => {
     if (n < 3) return;
     let l = 1e9, r = -1e9; for (let i = 0; i < n; i++) { const o = cB[i]; o[0] = VW / 2 + cam.foc * o[0] / o[2]; o[1] = cam.hor - cam.foc * o[1] / o[2]; if (o[0] < l) l = o[0]; if (o[0] > r) r = o[0]; }
     if (r < 0 || l > VW) return; { let t = 1e9, u = -1e9; for (let i = 0; i < n; i++) { const y = cB[i][1]; if (y < t) t = y; if (y > u) u = y; } if (u < 0 || t > VH || (u - t < 0.35 && r - l < 0.35)) return; }
-    cx.fillStyle = col; cx.beginPath(); cx.moveTo(cB[0][0], cB[0][1]); for (let i = 1; i < n; i++) cx.lineTo(cB[i][0], cB[i][1]); cx.fill();
+    cx.fillStyle = col; cx.beginPath(); cx.moveTo(cB[0][0], cB[0][1]); for (let i = 1; i < n; i++) cx.lineTo(cB[i][0], cB[i][1]); cx.fill(); if (kit.seam) { cx.closePath(); cx.strokeStyle = col; cx.lineWidth = 1; cx.stroke(); }
   }
   const css = (c, k) => 'rgb(' + (c[0] * k | 0) + ',' + (c[1] * k | 0) + ',' + (c[2] * k | 0) + ')';
   const CROWD = ['#ff5a1f', '#49b8d8', '#e8c43a', '#f0f0f0', '#b450a0', '#3f6fd0', '#e8e4da'];
@@ -214,7 +214,7 @@ const Speedway = (() => {
   const strip = (s, e, u0, u1, col) => poly(col, P(s, u0, 0), P(s, u1, 0), P(e, u1, 0), P(e, u0, 0));
   function ball(p, r, col) { if (!proj(p, J)) return 0; const q = cam.foc * r / J[2]; cx.fillStyle = col; cx.beginPath(); cx.arc(J[0], J[1], Math.max(0.4, q), 0, 7); cx.fill(); return q; }
   function drawCrew(c, ahead) { // five of the crew: they run in, jack the car up, change the right side, run round and change the left, while one fuels it
-    const white = c.col[0] + c.col[1] + c.col[2] > 560, L = tod.car * (tod === TOD.night ? 0.92 : 1), sh = (a, k) => css(a, k * L), suit = white ? [44, 66, 126] : [238, 238, 234], f = 1 - c.box / c.box0, T = performance.now() / 1000, q = (u, d, h) => P(c.s + d, c.u + u, h), mix = (a, b, k) => a + (b - a) * cl(k, 0, 1);
+    const white = c.col[0] + c.col[1] + c.col[2] > 560, L = tod.car * (tod === TOD.night ? 0.92 : 1), sh = (a, k) => css(a, k * L), suit = white ? [44, 66, 126] : [238, 238, 234], f = 1 - c.box / c.box0, T = performance.now() / 1000, q = c.q || ((u, d, h) => P(c.s + d, c.u + u, h)), mix = (a, b, k) => a + (b - a) * cl(k, 0, 1);
     const tyre = (u, d, h, r) => { ball(q(u, d, h), r, '#16171b'); ball(q(u, d - 0.02, h), r * 0.6, '#b9bdc6'); ball(q(u, d - 0.04, h), r * 0.42, '#3a3d45'); };
     const limb = (a, b, w, col) => { seg(a, b, w * 1.25, 'rgba(12,14,20,.55)'); seg(a, b, w, col); };
     const man = (u, d, low, busy, carry, ph) => { if ((d > 1.9) !== ahead) return; cx.lineCap = 'round';
@@ -298,12 +298,12 @@ const Speedway = (() => {
   }, BODYL = makeBody(false), BODYH = makeBody(true);
   const TRIM = [[250, 250, 246], [20, 40, 70], [24, 26, 34], [214, 40, 48], [252, 214, 70], [240, 240, 240], [250, 230, 90], [250, 200, 60], [30, 40, 60], [230, 60, 50], [20, 60, 40], [250, 250, 250], [245, 225, 180], [250, 240, 120], [40, 70, 160], [240, 190, 80], [28, 30, 38]];
   const SCAR = 16, NUM = ['7', '12', '88', '31', '5', '64', '10', '27', '3', '41', '19', '9', '55', '76', '38', '21', 'SC'], TEAM = ['DUSTLINE', 'NIMBO', 'KOI COLA', 'GECKO', 'BOLTO', 'MANGO', 'TUKTUK', 'LUMO'];
-  const vx = BODYH.V.map(() => [0, 0, 0, 0]), ord = [];
+  const vx = Array.from({ length: 900 }, () => [0, 0, 0, 0]), ord = [];
   function drawCar(c, s) {
-    const jf = c.pit === 3 ? 1 - c.box / c.box0 : 0, lift = jf > 0.14 && jf < 0.93 && !(jf > 0.5 && jf < 0.57) ? 0.28 : 0, far = Math.abs(near({ s: cam.s }, { s })) * cam.zf, BODY = far < 42 ? BODYH : BODYL, crew = c.pit === 3 && far < 110; if (crew) drawCrew(c, true);
+    const jf = c.pit === 3 ? 1 - c.box / c.box0 : 0, lift = jf > 0.14 && jf < 0.93 && !(jf > 0.5 && jf < 0.57) ? 0.28 : 0, fr = c.frame, far = fr ? fr.far : Math.abs(near({ s: cam.s }, { s })) * cam.zf, BODY = c.mesh || (far < 42 ? BODYH : BODYL), MW = BODY.wh || { r: 0.37, a: 0.8, b: 1.11 }, crew = c.pit === 3 && far < 110; if (crew) drawCrew(c, true);
     // the car's own axes in the world: across, along and up from the track
-    const O = P(s, c.u, 0), A = P(s, c.u + 0.5, 0), U0 = P(s, c.u, 1), Fw = P(s + 1, c.u, 0), n1 = (a, b) => { const d = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], l = Math.hypot(d[0], d[1], d[2]) || 1; return d.map(x => x / l); };
-    const ex = n1(A, O), ez = n1(U0, O), ey = n1(Fw, O), ca = Math.cos(c.yaw), sa = Math.sin(c.yaw), rl = cl(-(c.st || 0) * 0.035 - (c.push || 0) * 0.012, -0.07, 0.07);
+    const O = fr ? fr.O : P(s, c.u, 0), A = fr ? O : P(s, c.u + 0.5, 0), U0 = fr ? O : P(s, c.u, 1), Fw = fr ? O : P(s + 1, c.u, 0), n1 = (a, b) => { const d = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], l = Math.hypot(d[0], d[1], d[2]) || 1; return d.map(x => x / l); };
+    const ex = fr ? fr.X : n1(A, O), ez = fr ? fr.Z : n1(U0, O), ey = fr ? fr.Y : n1(Fw, O), ca = Math.cos(c.yaw), sa = Math.sin(c.yaw), rl = cl(-(c.st || 0) * 0.035 - (c.push || 0) * 0.012, -0.07, 0.07);
     const X = ex.map((x, i) => x * ca - ey[i] * sa), Y = ey.map((y, i) => y * ca + ex[i] * sa), Z = ez;
     const W3 = (u, d, h, o) => { o = o || [0, 0, 0]; for (let i = 0; i < 3; i++) o[i] = O[i] + X[i] * u + Y[i] * d + Z[i] * h; return o; };
     const rel = [cam.x - O[0], cam.y - O[1], cam.z - O[2]], eye = [rel[0] * X[0] + rel[1] * X[1] + rel[2] * X[2], rel[0] * Y[0] + rel[1] * Y[1] + rel[2] * Y[2], rel[0] * Z[0] + rel[1] * Z[1] + rel[2] * Z[2] - lift];
@@ -311,15 +311,15 @@ const Speedway = (() => {
     const lampK = tod.lamp > 0.9 ? 0.98 + 0.24 * Math.cos(s * Math.PI / 40) : 1, el = Math.hypot(eye[0], eye[1], eye[2]) || 1, ev = [eye[0] / el, eye[1] / el, eye[2] / el];
     // shadow
     const sx = -S[0] * 0.5, k0 = tod.lamp > 0.9 ? 0.35 : 0.5; cx.globalAlpha = k0; poly('#05070c', W3(-1.12 + sx, -2.6, 0.01), W3(1.12 + sx, -2.6, 0.01), W3(1.12 + sx * 1.2, 2.6, 0.01), W3(-1.12 + sx * 1.2, 2.6, 0.01)); cx.globalAlpha = k0 * 0.5; poly('#05070c', W3(-1.35 + sx, -2.8, 0.01), W3(1.35 + sx, -2.8, 0.01), W3(1.35 + sx, 2.8, 0.01), W3(-1.35 + sx, 2.8, 0.01)); cx.globalAlpha = 1;
-    const T2 = TRIM[c.id], hurt = c.dmg > 0.08 ? c.dmg : 0, det = far < 120, fine = far < 60;
+    const T2 = c.trim || TRIM[c.id], hurt = c.dmg > 0.08 ? c.dmg : 0, det = far < 120, fine = far < 60;
     // wheels, the far side first
     const wheel = (k, d, face) => {
-      const r = 0.37, h = 0.37, sp = c.s / r, out = eye[0] * k > 1, st = d > 0 ? cl((c.st || 0) * 0.25, -0.3, 0.3) : 0;
-      if (!face) for (let i = 0; i < 8; i++) { const a = Math.PI * 2 * i / 8, b = a + Math.PI / 4, m = a + Math.PI / 8, nd = Math.cos(m), nh = Math.sin(m); if (nd * (eye[1] - d - nd * r) + nh * (eye[2] + lift - h - nh * r) <= 0) continue; const g = 26 + 26 * Math.max(0, nh); poly('rgb(' + (g | 0) + ',' + (g | 0) + ',' + (g + 4 | 0) + ')', W3(k * 0.8 + st * Math.cos(a) * r, d + Math.cos(a) * r, h + Math.sin(a) * r), W3(k * 1.11 + st * Math.cos(a) * r, d + Math.cos(a) * r, h + Math.sin(a) * r), W3(k * 1.11 + st * Math.cos(b) * r, d + Math.cos(b) * r, h + Math.sin(b) * r), W3(k * 0.8 + st * Math.cos(b) * r, d + Math.cos(b) * r, h + Math.sin(b) * r)); }
-      if (!out || !face) return; const disc = (R, col, n) => { cx.fillStyle = col; cx.beginPath(); for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n; if (!proj(W3(k * 1.145 + st * Math.cos(a) * R, d + Math.cos(a) * R, h + Math.sin(a) * R), J)) return; if (i) cx.lineTo(J[0], J[1]); else cx.moveTo(J[0], J[1]); } cx.fill(); };
-      disc(r, '#17181c', 14); disc(r * 0.64, '#c9ccd2', 12); disc(r * 0.5, '#3a3d45', 10); if (fine) for (let i = 0; i < 5; i++) { const a = -sp * (c.v > 30 ? 0.13 : 1) + i * 1.2566; seg(W3(k * 1.15, d, h), W3(k * 1.15, d + Math.cos(a) * r * 0.6, h + Math.sin(a) * r * 0.6), 0.055, '#d9dce2'); }
+      const r = MW.r, h = MW.r, sp = c.s / r, out = eye[0] * k > 1, st = d > 0 ? cl((c.st || 0) * 0.25, -0.3, 0.3) : 0;
+      if (!face) for (let i = 0; i < 8; i++) { const a = Math.PI * 2 * i / 8, b = a + Math.PI / 4, m = a + Math.PI / 8, nd = Math.cos(m), nh = Math.sin(m); if (nd * (eye[1] - d - nd * r) + nh * (eye[2] + lift - h - nh * r) <= 0) continue; const g = 26 + 26 * Math.max(0, nh); poly('rgb(' + (g | 0) + ',' + (g | 0) + ',' + (g + 4 | 0) + ')', W3(k * MW.a + st * Math.cos(a) * r, d + Math.cos(a) * r, h + Math.sin(a) * r), W3(k * MW.b + st * Math.cos(a) * r, d + Math.cos(a) * r, h + Math.sin(a) * r), W3(k * MW.b + st * Math.cos(b) * r, d + Math.cos(b) * r, h + Math.sin(b) * r), W3(k * MW.a + st * Math.cos(b) * r, d + Math.cos(b) * r, h + Math.sin(b) * r)); }
+      if (!out || !face) return; const disc = (R, col, n) => { cx.fillStyle = col; cx.beginPath(); for (let i = 0; i < n; i++) { const a = Math.PI * 2 * i / n; if (!proj(W3(k * (MW.b + 0.035) + st * Math.cos(a) * R, d + Math.cos(a) * R, h + Math.sin(a) * R), J)) return; if (i) cx.lineTo(J[0], J[1]); else cx.moveTo(J[0], J[1]); } cx.fill(); };
+      disc(r, '#17181c', 14); disc(r * 0.64, '#c9ccd2', 12); disc(r * 0.5, '#3a3d45', 10); if (fine) for (let i = 0; i < 5; i++) { const a = -sp * (c.v > 30 ? 0.13 : 1) + i * 1.2566; seg(W3(k * (MW.b + 0.04), d, h), W3(k * (MW.b + 0.04), d + Math.cos(a) * r * 0.6, h + Math.sin(a) * r * 0.6), 0.055, '#d9dce2'); }
     };
-    const ws = eye[0] > 0 ? [[-1, 1.5], [-1, -1.5]] : [[1, 1.5], [1, -1.5]], wn = eye[0] > 0 ? [[1, 1.5], [1, -1.5]] : [[-1, 1.5], [-1, -1.5]]; if (det) for (const q of ws.concat(wn)) wheel(q[0], q[1], false);
+    const ws = eye[0] > 0 ? [[-1, 1.5], [-1, -1.5]] : [[1, 1.5], [1, -1.5]], wn = eye[0] > 0 ? [[1, 1.5], [1, -1.5]] : [[-1, 1.5], [-1, -1.5]]; if (det) for (const q of BODY.open ? ws : ws.concat(wn)) wheel(q[0], q[1], false);
     // body
     let ok = true; for (let i = 0; i < BODY.V.length; i++) { const v = BODY.V[i], q = vx[i], w = hurt ? hurt * 0.16 : 0, u = v[0] + (w ? (hash(c.id + 1, i) - 0.5) * w : 0), d = v[1] + (w ? (hash(i, c.id + 9) - 0.5) * w : 0), h = v[2]; W3(u + rl * (h - 0.4), d, h + lift, J); const wx = J[0] - cam.x, wz = J[2] - cam.z, z = wx * cam.fx + wz * cam.fz; if (z < 0.7) { ok = false; break; } q[0] = VW / 2 + cam.foc * (wx * cam.fz - wz * cam.fx) / z; q[1] = cam.hor - cam.foc * (J[1] - cam.y) / z; q[2] = z; }
     if (ok) {
@@ -334,12 +334,12 @@ const Speedway = (() => {
         cx.fill(); if (det) { cx.strokeStyle = cx.fillStyle; cx.lineWidth = 0.7; cx.stroke(); }
         if (f.role === 'tail' && c.brk && det) { cx.globalCompositeOperation = 'lighter'; glow((vx[f.ids[0]][0] + vx[f.ids[2]][0]) / 2, (vx[f.ids[0]][1] + vx[f.ids[2]][1]) / 2, cam.foc * 0.55 / f.z, '255,60,40', 0.55); cx.globalCompositeOperation = 'source-over'; }
       }
-      if (det) for (const q of wn) wheel(q[0], q[1], true);
-      if (far < 75) { // numbers and names
+      if (det) for (const q of wn) { if (BODY.open) wheel(q[0], q[1], false); wheel(q[0], q[1], true); }
+      if (far < 75 && !c.mesh) { // numbers and names
         const ink = T2[0] + T2[1] + T2[2] > 380 ? '#15171d' : '#ffffff', ink2 = c.col[0] + c.col[1] + c.col[2] > 420 ? '#15171d' : '#ffffff', H = lift, F7 = '800 60px Archivo, Arial, sans-serif', t = (h) => rl * (h - 0.4), L = (txt, a, b, d, col, w, h, f) => label(txt, W3(a[0] + t(a[2]), a[1], a[2] + H), W3(b[0] + t(b[2]), b[1], b[2] + H), W3(d[0] + t(d[2]), d[1], d[2] + H), col, w, h, f);
-        if (eye[2] > 1.5) L(NUM[c.id], [-0.42, 0.05, 1.475], [0.42, 0.05, 1.475], [-0.42, -0.78, 1.475], ink, 80, 70, F7);
-        if (eye[1] < -2.6) { L(NUM[c.id], [-0.36, -2.53, 0.87], [0.36, -2.53, 0.87], [-0.36, -2.53, 0.6], ink, 120, 46, '800 44px Archivo, Arial, sans-serif'); L((c.id === SCAR ? 'SAFETY CAR' : TEAM[c.id % 8]), [-0.9, -2.54, 1.19], [0.9, -2.54, 1.19], [-0.9, -2.42, 0.98], ink2, 300, 38, '800 34px Archivo, Arial, sans-serif'); }
-        if (eye[0] > 1.3) { L(NUM[c.id], [1.075, -0.6, 0.9], [1.075, 0.25, 0.9], [1.1, -0.6, 0.38], ink2, 90, 56, '800 58px Archivo, Arial, sans-serif'); } else if (eye[0] < -1.3) L(NUM[c.id], [-1.075, 0.25, 0.9], [-1.075, -0.6, 0.9], [-1.1, 0.25, 0.38], ink2, 90, 56, '800 58px Archivo, Arial, sans-serif');
+        if (eye[2] > 1.5) L((c.num || NUM[c.id]), [-0.42, 0.05, 1.475], [0.42, 0.05, 1.475], [-0.42, -0.78, 1.475], ink, 80, 70, F7);
+        if (eye[1] < -2.6) { L((c.num || NUM[c.id]), [-0.36, -2.53, 0.87], [0.36, -2.53, 0.87], [-0.36, -2.53, 0.6], ink, 120, 46, '800 44px Archivo, Arial, sans-serif'); L((c.team || (c.id === SCAR ? 'SAFETY CAR' : TEAM[c.id % 8])), [-0.9, -2.54, 1.19], [0.9, -2.54, 1.19], [-0.9, -2.42, 0.98], ink2, 300, 38, '800 34px Archivo, Arial, sans-serif'); }
+        if (eye[0] > 1.3) { L((c.num || NUM[c.id]), [1.075, -0.6, 0.9], [1.075, 0.25, 0.9], [1.1, -0.6, 0.38], ink2, 90, 56, '800 58px Archivo, Arial, sans-serif'); } else if (eye[0] < -1.3) L((c.num || NUM[c.id]), [-1.075, 0.25, 0.9], [-1.075, -0.6, 0.9], [-1.1, 0.25, 0.38], ink2, 90, 56, '800 58px Archivo, Arial, sans-serif');
       }
     }
     if (c.id === SCAR) { const on = performance.now() % 500 < 250; for (const k of [-1, 1]) { poly('#23252c', W3(k * 0.12, -0.5, 1.5), W3(k * 0.56, -0.5, 1.5), W3(k * 0.56, -0.5, 1.66), W3(k * 0.12, -0.5, 1.66)); poly((k > 0) === on ? '#ffb000' : '#7a5200', W3(k * 0.14, -0.52, 1.52), W3(k * 0.54, -0.52, 1.52), W3(k * 0.54, -0.52, 1.64), W3(k * 0.14, -0.52, 1.64)); if ((k > 0) === on && proj(W3(k * 0.34, -0.52, 1.58), J)) { cx.globalCompositeOperation = 'lighter'; glow(J[0], J[1], cam.foc * 1.1 / J[2], '255,170,0', 0.8); cx.globalCompositeOperation = 'source-over'; } } }
@@ -581,5 +581,6 @@ a.type = 'sawtooth'; b.type = 'square'; f.type = 'lowpass'; f.frequency.value = 
     const r = newRace(n, up || NONE); r.state = 'run'; r.bot = !player; const inp = { st: 0, brk: 0 }; let i = 0, w = 0; for (; r.state !== 'done' && i < 60 * 3600; i++) { if (player) player(r, inp); step(r, inp, 1 / 60); if (r.me.wall > 0) w++; }
     return { r, t: r.t, pos: standing(r).indexOf(r.me) + 1, best: r.bestLap, stops: r.cars.map(c => c.stops), dmg: r.cars.map(c => +c.dmg.toFixed(2)), wall: w / 60 };
   }
-  return { on: false, setTod, set cam(n) { camSel = n; camT = 0; }, get quality() { return [ql, VW, VH]; }, bench(n) { const p = polys, t = performance.now(); for (let i = 0; i < n; i++) render(R, 0.016); cx.getImageData(0, 0, 1, 1); return [((performance.now() - t) / n).toFixed(1) + 'ms', ((polys - p) / n | 0) + ' polys']; }, set q(n) { ql = n; warm = -1e9; size(); }, open, close, sim, TR, BOT, PACE, UPS, UP_COST, ups, buyUp, skip: (s) => { owe += s; }, get race() { return R; }, PRIZE };
+  kit = { seam: false, cam, poly, seg, label, glow, ball, proj, sky, tint, drawCar, drawCrew, hash, css, put, dot, empty, ADS, CR, SKIN, use(c, w, h) { cv = c; cx = c.getContext('2d'); VW = w; VH = h; }, get cx() { return cx; }, get tod() { return tod; } };
+  return { kit, on: false, setTod, set cam(n) { camSel = n; camT = 0; }, get quality() { return [ql, VW, VH]; }, bench(n) { const p = polys, t = performance.now(); for (let i = 0; i < n; i++) render(R, 0.016); cx.getImageData(0, 0, 1, 1); return [((performance.now() - t) / n).toFixed(1) + 'ms', ((polys - p) / n | 0) + ' polys']; }, set q(n) { ql = n; warm = -1e9; size(); }, open, close, sim, TR, BOT, PACE, UPS, UP_COST, ups, buyUp, skip: (s) => { owe += s; }, get race() { return R; }, PRIZE };
 })();

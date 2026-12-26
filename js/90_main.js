@@ -43,6 +43,7 @@ function loadStage(stageId, carId, paint, opts) {
       const bakeSome = () => {
         if (token !== G.loadToken) return;
         const t0 = performance.now();
+        if (View3D.on) mi = W.models.length; /* the new view paints its own scenery */
         while (mi < W.models.length && performance.now() - t0 < 14) { const m = W.models[mi++]; bakeModel(m, m.Nang); }
         prog(0.15 + 0.6 * mi / W.models.length, 'Stacking the scenery');
         if (mi < W.models.length) return setTimeout(bakeSome, 0);
@@ -65,6 +66,7 @@ function loadStage(stageId, carId, paint, opts) {
         const gen = () => {
           if (token !== G.loadToken) return;
           const t1 = performance.now();
+          if (View3D.on) k = list.length;
           while (k < list.length && performance.now() - t1 < 14) { getChunk(W, list[k][0], list[k][1], true); k++; }
           prog(0.75 + 0.25 * k / list.length, 'Painting the ground');
           if (k < list.length) return setTimeout(gen, 0);
