@@ -214,7 +214,7 @@ const Speedway = (() => {
   const strip = (s, e, u0, u1, col) => poly(col, P(s, u0, 0), P(s, u1, 0), P(e, u1, 0), P(e, u0, 0));
   function ball(p, r, col) { if (!proj(p, J)) return 0; const q = cam.foc * r / J[2]; cx.fillStyle = col; cx.beginPath(); cx.arc(J[0], J[1], Math.max(0.4, q), 0, 7); cx.fill(); return q; }
   function drawCrew(c, ahead) { // five of the crew: they run in, jack the car up, change the right side, run round and change the left, while one fuels it
-    const white = c.col[0] + c.col[1] + c.col[2] > 560, L = tod.car * (tod === TOD.night ? 0.92 : 1), sh = (a, k) => css(a, k * L), suit = white ? [44, 66, 126] : [238, 238, 234], f = 1 - c.box / c.box0, T = performance.now() / 1000, q = (u, d, h) => P(c.s + d, c.u + u, h), mix = (a, b, k) => a + (b - a) * cl(k, 0, 1);
+    const white = c.col[0] + c.col[1] + c.col[2] > 560, L = tod.car * (tod === TOD.night ? 0.92 : 1), sh = (a, k) => css(a, k * L), suit = white ? [44, 66, 126] : [238, 238, 234], f = 1 - c.box / c.box0, T = performance.now() / 1000, q = c.q || ((u, d, h) => P(c.s + d, c.u + u, h)), mix = (a, b, k) => a + (b - a) * cl(k, 0, 1);
     const tyre = (u, d, h, r) => { ball(q(u, d, h), r, '#16171b'); ball(q(u, d - 0.02, h), r * 0.6, '#b9bdc6'); ball(q(u, d - 0.04, h), r * 0.42, '#3a3d45'); };
     const limb = (a, b, w, col) => { seg(a, b, w * 1.25, 'rgba(12,14,20,.55)'); seg(a, b, w, col); };
     const man = (u, d, low, busy, carry, ph) => { if ((d > 1.9) !== ahead) return; cx.lineCap = 'round';
@@ -581,6 +581,6 @@ a.type = 'sawtooth'; b.type = 'square'; f.type = 'lowpass'; f.frequency.value = 
     const r = newRace(n, up || NONE); r.state = 'run'; r.bot = !player; const inp = { st: 0, brk: 0 }; let i = 0, w = 0; for (; r.state !== 'done' && i < 60 * 3600; i++) { if (player) player(r, inp); step(r, inp, 1 / 60); if (r.me.wall > 0) w++; }
     return { r, t: r.t, pos: standing(r).indexOf(r.me) + 1, best: r.bestLap, stops: r.cars.map(c => c.stops), dmg: r.cars.map(c => +c.dmg.toFixed(2)), wall: w / 60 };
   }
-  kit = { seam: false, cam, poly, seg, label, glow, ball, proj, sky, tint, drawCar, hash, css, put, dot, empty, ADS, CR, SKIN, use(c, w, h) { cv = c; cx = c.getContext('2d'); VW = w; VH = h; }, get cx() { return cx; }, get tod() { return tod; } };
+  kit = { seam: false, cam, poly, seg, label, glow, ball, proj, sky, tint, drawCar, drawCrew, hash, css, put, dot, empty, ADS, CR, SKIN, use(c, w, h) { cv = c; cx = c.getContext('2d'); VW = w; VH = h; }, get cx() { return cx; }, get tod() { return tod; } };
   return { kit, on: false, setTod, set cam(n) { camSel = n; camT = 0; }, get quality() { return [ql, VW, VH]; }, bench(n) { const p = polys, t = performance.now(); for (let i = 0; i < n; i++) render(R, 0.016); cx.getImageData(0, 0, 1, 1); return [((performance.now() - t) / n).toFixed(1) + 'ms', ((polys - p) / n | 0) + ' polys']; }, set q(n) { ql = n; warm = -1e9; size(); }, open, close, sim, TR, BOT, PACE, UPS, UP_COST, ups, buyUp, skip: (s) => { owe += s; }, get race() { return R; }, PRIZE };
 })();

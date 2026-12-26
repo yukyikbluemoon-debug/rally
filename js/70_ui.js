@@ -144,7 +144,7 @@ const UI = (() => {
     title() {
       const ns = nextStage(), mc = medalCount(), drove = Object.keys(Save.d.best).length;
       return '<section class="screen clear" id="s-title"><div class="logo"><h1>Dustline</h1><div class="dust"><i></i><i></i><i></i><i></i><span class="plate">LEGENDS</span></div><b class="vtag">v' + VERSION + '</b>' +
-        '<p>Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops, drift contests and twelve cars, plus the ones you build. Every tree, house and car is a stack of flat pixel slices.</p></div>' +
+        '<p>Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops, drift contests and twelve cars, plus the ones you build.</p></div>' +
         '<div class="tmenu"><button class="btn go" data-a="drive" data-v="' + ns.id + '">' + (drove ? 'Continue' : 'Start rally') + '<small>SS' + (ns.si + 1) + ' ' + ns.name + ' · ' + ns.country.name + '</small></button>' +
         '<div class="row"><button class="btn sm" data-a="rallies">Rallies</button><button class="btn sm" data-a="circuits">Circuits</button><button class="btn sm" data-a="raid">Rally Raid</button><button class="btn sm" data-a="driftlist">Drift</button><button class="btn sm" data-a="speedway">Dustline 500</button><button class="btn sm" data-a="missions">Missions</button><button class="btn sm" data-a="garage">Garage</button><button class="btn sm" data-a="settings">Settings</button><button class="btn sm" data-a="lang">' + ((set().lang || DEFAULT_LANG) === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>' +
         '<div class="ver"><span>A family remix of Dustline Rally</span></div><div class="tstat"><span><b>' + drove + '</b>/' + STAGES.length + ' stages</span><span><b>' + mc.n + '</b> medals</span><span><b>' + fmtCr(Save.d.credits) + '</b> credits</span>' + (Save.ok ? '' : '<span style="color:var(--bad)">This browser is blocking saves</span>') + '</div></div></section>';
@@ -308,7 +308,8 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Menu music</b></div>' + seg('music', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Co-driver voice</b><span>' + 'Calls hairpins, square corners, crests, water and bridges' + '</span></div>' + seg('voice', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Pace notes</b><span>Arrows for the corners ahead: 1 is tightest, 6 is flat</span></div>' + seg('notes', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Camera</b><span>Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
+        '<div class="panel opt"><div><b>View</b><span>How a stage is drawn. Change it while driving with the C key or the camera button</span></div>' + seg('view', [['high', 'High'], ['top', 'Higher'], ['chase', 'Behind the car'], ['2d', 'Classic']]) + '</div>' +
+        '<div class="panel opt"><div><b>Classic camera</b><span>Only for the Classic view. Fixed keeps north up and leans a little with the car. Steady follows the road. Tight stays locked behind the car</span></div>' + seg('cam', [['fixed', 'Fixed'], ['chase', 'Steady'], ['tight', 'Tight']]) + '</div>' +
         '<div class="panel opt"><div><b>Auto accelerate</b><span>The car drives itself forward. You steer and brake</span></div><div class="seg">' + [[1, 'On'], [0, 'Off']].map(o => '<button data-a="set" data-k="auto" data-v="' + o[0] + '" class="' + (auto === o[0] ? 'on' : '') + '">' + o[1] + '</button>').join('') + '</div></div>' +
         '<div class="panel opt"><div><b>Show what the bot presses</b><span>While the bot drives, the keys or buttons it uses light up</span></div>' + seg('botKeys', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Bot pit stops</b><span>When the bot drives for you: stop for fuel, tyres, damage, heat or an empty nitro tank</span></div>' + seg('botPit', [['smart', 'Smart'], ['never', 'Never']]) + '</div>' +
@@ -360,7 +361,7 @@ const UI = (() => {
     circuits() { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     settings() {
-      const TAB = { av: ['Volume', 'Menu music', 'Co-driver voice', 'Camera', 'Speed in', 'Vibration', 'Shadows', 'Full screen'], data: ['Your name', 'Back up progress', 'Move to another computer', 'Restore progress', 'Friend ghost', 'Erase progress'] };
+      const TAB = { av: ['Volume', 'Menu music', 'Co-driver voice', 'View', 'Classic camera', 'Speed in', 'Vibration', 'Shadows', 'Full screen'], data: ['Your name', 'Back up progress', 'Move to another computer', 'Restore progress', 'Friend ghost', 'Erase progress'] };
       document.querySelectorAll('.set > .panel.opt, .set > p.note').forEach(el => { const b = el.querySelector('b'), lab = b ? b.textContent : '', tab = el.tagName === 'P' ? 'data' : TAB.av.includes(lab) ? 'av' : TAB.data.includes(lab) ? 'data' : 'game'; el.hidden = tab !== settingsTab; });
       const v = $('vol'); if (!v) return; v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); const pn = $('pname'); pn.addEventListener('change', () => { Save.d.name = pn.value.replace(/[<>"&]/g, '').slice(0, 16); Save.store(); }); },
   };
@@ -477,7 +478,7 @@ const UI = (() => {
   function applySettings() {
     const s = set();
     Audio2.setVol(s.vol); Audio2.setMusic(s.music); Audio2.setVoice(s.voice);
-    cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0;
+    View3D.view = s.view || 'high'; cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0;
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
@@ -872,6 +873,7 @@ const UI = (() => {
     inp.steer = steer; inp.thr = thr; inp.brk = brk; inp.hb = hb; inp.nos = !!(keys.nos || tb.nos || (pad.on && pad.nos));
   };
   const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'hb', ShiftLeft: 'hb', ShiftRight: 'hb', KeyN: 'nos', KeyX: 'nos' };
+  function nextView() { const v = View3D.next(); set().view = v[0]; Save.store(); applySettings(); toast(v[1] + ' view'); }
   function bindInput() {
     window.addEventListener('keydown', (e) => {
       const k = KEYMAP[e.code];
@@ -881,7 +883,7 @@ const UI = (() => {
       if (e.code === 'Escape' || e.code === 'KeyP') { if (racing) pause(); else if (G.state === 'paused' && screen === 'pause') resume(); else if (screen && screen !== 'title') { const b = $('ui').querySelector('.back'); if (b) b.click(); } }
       else if (e.code === 'KeyR' && racing) { resetCar(G.run, 0); toast('Car reset'); }
       else if (e.code === 'KeyB' && racing) toggleBot();
-      else if (e.code === 'KeyC' && racing) { set().cam = ({ fixed: 'chase', chase: 'tight', tight: 'fixed' })[set().cam] || 'chase'; Save.store(); applySettings(); toast(({ chase: 'Steady camera', tight: 'Tight camera', fixed: 'Fixed camera' })[set().cam]); }
+      else if (e.code === 'KeyC' && racing) nextView();
       Audio2.init();
     });
     window.addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) keys[k] = false; });
@@ -894,6 +896,7 @@ const UI = (() => {
     $('ap-spd').addEventListener('click', (e) => { e.stopPropagation(); Audio2.click(); e.currentTarget.blur(); AP.speed = AP_SPEEDS[(AP_SPEEDS.indexOf(AP.speed) + 1) % AP_SPEEDS.length]; apBtn(); });
     ['pointerdown', 'touchstart'].forEach(ev => $('apbar').addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
     $('ui').addEventListener('click', () => { if (AP.on) AP.t = Math.max(AP.t, 8); }, true); /* you are looking around a menu: autopilot waits */
+    $('h-view').addEventListener('click', (e) => { Audio2.init(); e.currentTarget.blur(); if (G.state === 'race') nextView(); });
     $('h-bot').addEventListener('click', (e) => { Audio2.init(); e.currentTarget.blur(); if (G.state === 'race') toggleBot(); });
     $('h-reset').addEventListener('click', () => { if (G.state === 'race') { resetCar(G.run, 0); toast('Car reset'); } });
     const setTouch = () => { if (!touchMode) { touchMode = true; applySettings(); } };
