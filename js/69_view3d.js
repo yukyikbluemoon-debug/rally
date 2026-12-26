@@ -68,12 +68,13 @@ const View3D = (() => {
     head = null;
   }
   const FARD = { gp_block: 2600, ship: 4500, crane: 4000, gp_stand: 1900, gp_pits: 1700, gp_tower: 2000 };
+  const CAMS = { chase: [8.4, 3.1, 0.6, 0.36], high: [15, 8.5, 0.5, 0.1], top: [22, 17, 0.52, -0.17] }; let view = 'high'; // metres behind, metres up, lens, horizon
   function render(G, dt) {
     const W = G.W, tr = W.track, th = W.theme; if (!th.harbour) return false; if (W0 !== W) prepare(W);
     const st = document.getElementById('stage'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'v3d'; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; const g = document.getElementById('game'); g.parentNode.insertBefore(cv, g.nextSibling); }
     const w = st.clientWidth, h = st.clientHeight; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } K.use(cv, w, h); cv.hidden = false; const cx = K.cx, land = w > h, T = performance.now() / 1000;
     const car = G.run.car, dirv = car.speed > 25 ? Math.atan2(car.vy, car.vx) : car.a; let want = car.a + cl(angDiff(dirv, car.a), -0.5, 0.5) * 0.4; if (head == null) head = want; head += angDiff(want, head) * Math.min(1, dt * 6);
-    const f = [Math.cos(head), Math.sin(head)], back = 8.4 / U; cam.x = (car.x - f[0] * back) * U; cam.z = -(car.y - f[1] * back) * U; cam.y = 3.1; cam.fx = f[0]; cam.fz = -f[1]; cam.foc = land ? w * 0.6 : w * 0.95; cam.hor = h * (land ? 0.36 : 0.38); cam.zf = 1;
+    const f = [Math.cos(head), Math.sin(head)], CM = CAMS[view], back = CM[0] / U; cam.x = (car.x - f[0] * back) * U; cam.z = -(car.y - f[1] * back) * U; cam.y = CM[1]; cam.fx = f[0]; cam.fz = -f[1]; cam.foc = (land ? h * 2.22 : w * 1.58) * CM[2]; cam.hor = h * CM[3]; cam.zf = 1;
     K.sky(T);
     // the ground: paving, then the sea beyond the quay
     const gy = cam.hor, g = cx.createLinearGradient(0, gy, 0, h); g.addColorStop(0, tint('stand', 150, 146, 150)); g.addColorStop(1, tint('stand', 128, 126, 130)); cx.fillStyle = g; cx.fillRect(0, gy, w, h - gy);
@@ -92,11 +93,11 @@ const View3D = (() => {
     // everything that stands up, the furthest first
     const items = [], add = (x, y, fn) => { const z = (x - ex) * f[0] + (y - ey) * f[1]; items.push([z, fn]); };
     for (const [i, d] of vis) { if (d > 2300) continue; const n = d < 420 ? 2 : 4; for (let k = 0; k < 4; k += n) for (const s of [-1, 1]) { const j = i + k, rel = ((j - S) % N + N) % N; if (s < 0 && (rel < 75 || rel > N - 40)) continue; const o = s * (tr.w[S] + 9), a = at(j, o), b = at(j + n, o); add((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, () => { const A = (h) => p3(a[0], a[1], h), B = (h) => p3(b[0], b[1], h), red = (j >> 2) & 1; poly(tint('stand', 214, 208, 198), A(0), B(0), B(0.95), A(0.95)); poly(red ? tint('stand', 206, 54, 44) : tint('stand', 240, 238, 230), A(0.95), B(0.95), B(1.12), A(1.12)); if (d < 900) { cx.globalAlpha = 0.12; poly('#e8ecf4', A(1.12), B(1.12), B(3.6), A(3.6)); cx.globalAlpha = 1; seg(A(3.6), B(3.6), 0.07, tint('stand', 180, 184, 194)); if ((j & 3) === 0) seg(A(1.1), A(3.6), 0.09, tint('stand', 170, 174, 184)); if (d < 320) { seg(A(2), B(2), 0.03, 'rgba(230,234,242,.5)'); seg(A(2.8), B(2.8), 0.03, 'rgba(230,234,242,.5)'); } const ad = (((j / 2) | 0) % 14); if (n === 2 && ad === 0) { const e = at(j + 8, o), q0 = K.ADS[(j >> 5) % 6]; label(q0[0], s > 0 ? p3(e[0], e[1], 0.9) : A(0.9), s > 0 ? A(0.9) : p3(e[0], e[1], 0.9), s > 0 ? p3(e[0], e[1], 0.12) : A(0.12), '#3a4a66', 460, 60, '800 50px Archivo, Arial, sans-serif'); } } }); } }
-    for (let i = 0; i < W.ox.length; i++) { const k = L.kind[i]; if (!k) continue; const dx = W.ox[i] - ex, dy = W.oy[i] - ey, z = dx * f[0] + dy * f[1]; if (z < -40 || z > (FARD[k] || 1100) || Math.abs(dx * f[1] - dy * f[0]) > z * 1.15 + 130) continue; add(W.ox[i], W.oy[i], () => DRAW[k](W.ox[i], W.oy[i], W.orot[i], z, i)); }
+    for (let i = 0; i < W.ox.length; i++) { const k = L.kind[i]; if (!k) continue; const dx = W.ox[i] - ex, dy = W.oy[i] - ey, z = dx * f[0] + dy * f[1]; if (z < -40 || z > (FARD[k] || 1100) || Math.abs(dx * f[1] - dy * f[0]) > z * 1.15 + 130) continue; if (view !== 'chase' && W.or[i] > 14 && z < back + 25 && Math.abs(dx * f[1] - dy * f[0]) < 62) continue; add(W.ox[i], W.oy[i], () => DRAW[k](W.ox[i], W.oy[i], W.orot[i], z, i)); }
     [G.run].concat(G.rivals).forEach((r, n) => { const c = r.car, dx = c.x - ex, dy = c.y - ey, z = dx * f[0] + dy * f[1]; if (z < 2 || z > 2600) return; const pt = c.spec.paints[((Save.d.paint[Save.d.car] || 0) + n) % c.spec.paints.length] || c.spec.paints[0], ca = Math.cos(c.a), sa = Math.sin(c.a);
       add(c.x, c.y, () => K.drawCar({ id: n, col: hex(pt.body), trim: hex(pt.acc), num: String(n ? n * 7 + 4 : 7), team: 'DUSTLINE', st: cl((c.w || 0) * 0.3, -1, 1), push: 0, yaw: 0, dmg: 0, pit: 0, brk: n ? 0 : G.input.brk > 0.3, v: c.speed * U, s: (c._odo = (c._odo || 0) + c.speed * U * dt), u: 0, mesh: c.spec.kind === 'formula' ? F1 : null, frame: { far: z * U, O: p3(c.x, c.y, 0.01), X: [-sa, 0, -ca], Y: [ca, 0, -sa], Z: [0, 1, 0] } }, 0)); });
     items.sort((a, b) => b[0] - a[0]); for (const it of items) it[1]();
     return true;
   }
-  return { on: false, render, F1 };
+  return { on: false, set view(v) { view = v; }, get view() { return view; }, render, F1 };
 })();
