@@ -1,7 +1,7 @@
 'use strict';
 // ==== 65_career.js ====
 // ---------- saved progress and championship rules ----------
-const VERSION = '4.5.3';
+const VERSION = '4.6';
 const DEFAULT_LANG = /^th/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'th' : 'en';
 const SAVE_KEY = 'dustline.save.v1', GHOST_KEY = 'dustline.ghost.';
 const MEDAL_NAMES = ['', 'Bronze', 'Silver', 'Gold'];
@@ -11,7 +11,7 @@ const UNLOCK_POS = 5;
 function defaultSave() {
   return {
     v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 4, gpV: 3, open: 0, up: {}, missions: {}, look: {}, styles: {}, drift: {}, speedway: {},
-    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', view: 'high', pace: 1.5, camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, apKeep: 1, quali: 1, botPit: 'smart', botKeys: 1, wxChange: 1, ease: 'pro', steer: 'buttons', assist: 1 },
+    set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', view: 'high', perf: 'auto', pace: 1.5, camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, apKeep: 1, quali: 1, botPit: 'smart', botKeys: 1, wxChange: 1, ease: 'pro', steer: 'buttons', assist: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 }, stamp: 0,
   };
 }

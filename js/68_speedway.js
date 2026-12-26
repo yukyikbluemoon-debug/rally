@@ -206,6 +206,7 @@ const Speedway = (() => {
     if (n < 3) return;
     let l = 1e9, r = -1e9; for (let i = 0; i < n; i++) { const o = cB[i]; o[0] = VW / 2 + cam.foc * o[0] / o[2]; o[1] = cam.hor - cam.foc * o[1] / o[2]; if (o[0] < l) l = o[0]; if (o[0] > r) r = o[0]; }
     if (r < 0 || l > VW) return; { let t = 1e9, u = -1e9; for (let i = 0; i < n; i++) { const y = cB[i][1]; if (y < t) t = y; if (y > u) u = y; } if (u < 0 || t > VH || (u - t < 0.35 && r - l < 0.35)) return; }
+    if (kit.batch) { kit.open(col); cx.moveTo(cB[0][0], cB[0][1]); for (let i = 1; i < n; i++) cx.lineTo(cB[i][0], cB[i][1]); cx.closePath(); return; }
     cx.fillStyle = col; cx.beginPath(); cx.moveTo(cB[0][0], cB[0][1]); for (let i = 1; i < n; i++) cx.lineTo(cB[i][0], cB[i][1]); cx.fill(); if (kit.seam) { cx.closePath(); cx.strokeStyle = col; cx.lineWidth = 1; cx.stroke(); }
   }
   const css = (c, k) => 'rgb(' + (c[0] * k | 0) + ',' + (c[1] * k | 0) + ',' + (c[2] * k | 0) + ')';
@@ -581,6 +582,8 @@ a.type = 'sawtooth'; b.type = 'square'; f.type = 'lowpass'; f.frequency.value = 
     const r = newRace(n, up || NONE); r.state = 'run'; r.bot = !player; const inp = { st: 0, brk: 0 }; let i = 0, w = 0; for (; r.state !== 'done' && i < 60 * 3600; i++) { if (player) player(r, inp); step(r, inp, 1 / 60); if (r.me.wall > 0) w++; }
     return { r, t: r.t, pos: standing(r).indexOf(r.me) + 1, best: r.bestLap, stops: r.cars.map(c => c.stops), dmg: r.cars.map(c => +c.dmg.toFixed(2)), wall: w / 60 };
   }
-  kit = { seam: false, cam, poly, seg, label, glow, ball, proj, sky, tint, drawCar, drawCrew, hash, css, put, dot, empty, ADS, CR, SKIN, use(c, w, h) { cv = c; cx = c.getContext('2d'); VW = w; VH = h; }, get cx() { return cx; }, get tod() { return tod; } };
+  // neighbours of one colour are gathered into a single shape: a phone paints one big shape far faster than fifty small ones
+  let bCol = null, bN = 0, bSeam = false; const shut = () => { if (bCol == null) return; cx.fillStyle = bCol; cx.fill(); if (bSeam) { cx.strokeStyle = bCol; cx.lineWidth = 1; cx.stroke(); } bCol = null; bN = 0; };
+  kit = { batch: false, open(col) { if (bCol !== col || bSeam !== kit.seam || bN > 90) { shut(); bCol = col; bSeam = kit.seam; cx.beginPath(); } bN++; }, shut, seam: false, cam, poly, seg, label, glow, ball, proj, sky, tint, drawCar, drawCrew, hash, css, put, dot, empty, ADS, CR, SKIN, use(c, w, h) { cv = c; cx = c.getContext('2d'); VW = w; VH = h; }, get cx() { return cx; }, get tod() { return tod; } };
   return { kit, on: false, setTod, set cam(n) { camSel = n; camT = 0; }, get quality() { return [ql, VW, VH]; }, bench(n) { const p = polys, t = performance.now(); for (let i = 0; i < n; i++) render(R, 0.016); cx.getImageData(0, 0, 1, 1); return [((performance.now() - t) / n).toFixed(1) + 'ms', ((polys - p) / n | 0) + ' polys']; }, set q(n) { ql = n; warm = -1e9; size(); }, open, close, sim, TR, BOT, PACE, UPS, UP_COST, ups, buyUp, skip: (s) => { owe += s; }, get race() { return R; }, PRIZE };
 })();
