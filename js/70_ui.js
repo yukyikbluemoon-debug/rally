@@ -43,8 +43,9 @@ const UI = (() => {
     dot(0, '#46d98a'); dot(m.pts.length - 2, '#ff5a5a');
     return { sc, ox, oy, m };
   }
+  let styleTry = {}, styScroll = 0, styFire = 0;
   function drawCar(cv, id, paint, a) {
-    if (View3D.show(cv, id, paint, a)) return; /* the smooth car on its turntable */
+    const lk = lookOf(id, screen === 'style' ? styleTry : null); lk.fire = screen === 'style' && styFire > performance.now(); if (View3D.show(cv, id, paint, a, lk)) return; /* the smooth car on its turntable */
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height);
     const m = carModel(id, paint), x = cv.width / 2, y = cv.height * 0.66;
     c.globalAlpha = 0.3; drawStackShadowLive(c, m, x, y, a, 0); c.globalAlpha = 1;
@@ -279,7 +280,17 @@ const UI = (() => {
         '<div class="ginfo"><span class="pix" style="color:var(--hot)">' + (garageIdx + 1) + ' / ' + CARS.length + ' · ' + ({ fwd: 'Front-wheel drive', rwd: 'Rear-wheel drive', awd: 'All-wheel drive' })[c.drive] + '</span>' + (RAID_CARS.includes(c.id) ? ' <span class="pst">Raid</span>' : '') + (isCustom(c.id) ? ' <span class="pst">Slot ' + sn + '</span>' : '') + '<h3>' + (open ? c.name : 'Workshop slot ' + sn) + '</h3><p>' + (open ? c.tag : 'An empty workshop slot. Unlock it to build another car of your own.') + '</p>' +
         statRows(c.id, c, null, { pw: carNums(t).u.pw, tp: carNums(t).u.tp, gr: carNums(t).u.gr, lo: carNums(t).u.lo }) + fitHTML(c.id, t) +
         '<div class="sw">' + c.paints.map((pt, i) => '<button class="swatch' + (i === p ? ' on' : '') + '" data-a="paint" data-v="' + i + '" aria-label="Paint ' + (i + 1) + '" style="background:' + cssCol(pt.body) + '"><i style="background:' + cssCol(pt.acc) + '"></i></button>').join('') + '</div>' +
-        '<div class="acts">' + (isCustom(c.id) ? (open ? '<button class="btn' + (owned ? '' : ' go') + '" data-a="shop">Workshop<small>' + customDone(c.id) + ' / 5 parts</small></button>' : sn === (Save.d.cslots || 1) + 1 ? '<button class="btn go" data-a="cslot"' + (Save.d.credits >= CUSTOM_SLOT_PRICE ? '' : ' disabled') + '>Unlock slot<small>' + fmtCr(CUSTOM_SLOT_PRICE) + ' credits</small></button>' : '<button class="btn" disabled>Unlock slot ' + (sn - 1) + ' first</button>') : '') + (isCustom(c.id) && !owned ? '' : owned ? '<button class="btn go" data-a="gselect"' + (cur ? ' disabled' : '') + '>' + (cur ? 'Your car' : 'Drive this car') + '</button><button class="btn" data-a="tune">Upgrades<small>' + upCount(c.id) + ' / ' + UPGRADES.length * UP_MAX + '</small></button>' : '<button class="btn go" data-a="gbuy"' + (Save.d.credits >= c.price ? '' : ' disabled') + '>Buy<small>' + fmtCr(c.price) + ' credits' + (Save.d.credits >= c.price ? '' : ' · ' + fmtCr(c.price - Save.d.credits) + ' short') + '</small></button>') + '</div></div></div></div></div></section>';
+        '<div class="acts">' + (isCustom(c.id) ? (open ? '<button class="btn' + (owned ? '' : ' go') + '" data-a="shop">Workshop<small>' + customDone(c.id) + ' / 5 parts</small></button>' : sn === (Save.d.cslots || 1) + 1 ? '<button class="btn go" data-a="cslot"' + (Save.d.credits >= CUSTOM_SLOT_PRICE ? '' : ' disabled') + '>Unlock slot<small>' + fmtCr(CUSTOM_SLOT_PRICE) + ' credits</small></button>' : '<button class="btn" disabled>Unlock slot ' + (sn - 1) + ' first</button>') : '') + (isCustom(c.id) && !owned ? '' : owned ? '<button class="btn go" data-a="gselect"' + (cur ? ' disabled' : '') + '>' + (cur ? 'Your car' : 'Drive this car') + '</button><button class="btn" data-a="style">Style<small>Skins and lights</small></button><button class="btn" data-a="tune">Upgrades<small>' + upCount(c.id) + ' / ' + UPGRADES.length * UP_MAX + '</small></button>' : '<button class="btn go" data-a="gbuy"' + (Save.d.credits >= c.price ? '' : ' disabled') + '>Buy<small>' + fmtCr(c.price) + ' credits' + (Save.d.credits >= c.price ? '' : ' · ' + fmtCr(c.price - Save.d.credits) + ' short') + '</small></button>') + '</div></div></div></div></div></section>';
+    },
+    style() {
+      const c = CARS[garageIdx], L = styleTry, p = Save.d.paint[c.id] || 0, need = Object.keys(STYLE).map(k => [k, styleItem(k, L[k])]).filter(([k, it]) => it && !styleOwned(k, it.id)), sale = need.filter(q => !q[1].mis), cost = sale.reduce((t, q) => t + q[1].cr, 0), won = need.filter(q => q[1].mis);
+      const chip = (k, it) => { const id = it ? it.id : '', on = (L[k] || '') === id, own = styleOwned(k, id), bg = it && (it.rb ? 'conic-gradient(#f44,#fc3,#4e6,#3cf,#74f,#f4a,#f44)' : it.c ? 'rgb(' + it.c.join() + ')' : null); return '<button class="chip' + (on ? ' on' : '') + (own ? '' : ' lk') + '" data-a="sty" data-k="' + k + '" data-v="' + id + '">' + (bg ? '<i style="background:' + bg + '"></i>' : '') + '<b>' + (it ? it.name : STYLE[k].free) + '</b>' + (own ? '' : '<small>' + (it.mis ? '★' : fmtCr(it.cr)) + '</small>') + '</button>'; };
+      return '<section class="screen">' + bar('Style', 'gback') + '<div class="scroll"><div class="wrap shop styl"><div class="gar"><div class="tcol"><div class="turn"><canvas id="turn" width="96" height="72"></canvas></div><div class="sbuy">' +
+        (sale.length ? '<button class="btn go" data-a="stybuy"' + (Save.d.credits >= cost ? '' : ' disabled') + '><span>Buy</span><small>' + fmtCr(cost) + ' credits' + (Save.d.credits >= cost ? '' : ' · ' + fmtCr(cost - Save.d.credits) + ' short') + '</small></button><p class="note">You are trying it on. Buy it to keep it: it then fits all your cars.</p>' : won.length ? '' : '<p class="note">Looks only: nothing here changes how the car drives.</p>') +
+        won.map(q => '<p class="note"><b>' + q[1].name + '</b> · <span>Not for sale. Win it with the mission</span> <b>' + MISSIONS.find(m => m.id === q[1].mis).name + '</b>: <span>' + MISSIONS.find(m => m.id === q[1].mis).tag + '</span></p>').join('') + '</div></div><div class="ginfo"><h3>' + c.name + '</h3>' +
+        '<div class="sty"><b>Paint</b><div class="sw">' + c.paints.map((pt, i) => '<button class="swatch' + (i === p ? ' on' : '') + '" data-a="stypaint" data-v="' + i + '" aria-label="Paint ' + (i + 1) + '" style="background:' + cssCol(pt.body) + '"><i style="background:' + cssCol(pt.acc) + '"></i></button>').join('') + '</div></div>' +
+        Object.keys(STYLE).map(k => '<div class="sty"><b>' + STYLE[k].name + '</b><div class="chips">' + chip(k, null) + STYLE[k].items.map(it => chip(k, it)).join('') + '</div></div>').join('') +
+        '<div class="sty"><b>Start number</b><div class="chips num"><button class="chip" data-a="stynum" data-v="-10">−10</button><button class="chip" data-a="stynum" data-v="-1">−1</button><strong>' + (L.num == null ? 7 : L.num) + '</strong><button class="chip" data-a="stynum" data-v="1">+1</button><button class="chip" data-a="stynum" data-v="10">+10</button></div></div></div></div></div></div></section>';
     },
     tune() {
       const c = CARS[garageIdx], u = carUp(c.id);
@@ -356,6 +367,7 @@ const UI = (() => {
   };
   const AFTER = {
     raid() { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
+    style() { const e = document.querySelector('.styl').parentNode; e.scrollTop = styScroll; if (!touchMode && document.activeElement) document.activeElement.blur(); },
     shop() { const id = shopId, D = Save.d[id], draw = () => drawCar($('turn'), id, 0, ang), base = numBase(tunedSpec(id));
       const live = () => { const t = tunedSpec(id); $('cstats').innerHTML = statRows(id, t, base) + fitHTML(id, t); $('cdims').innerHTML = dimsHTML(t, base); if (window.thaiRefresh) window.thaiRefresh(); };
       document.querySelectorAll('[data-ck]').forEach(el => { el.addEventListener('input', () => { D[el.dataset.ck] = +el.value / 100; applyCustom(id, D); draw(); live(); }); el.addEventListener('change', () => { Save.store(); }); });
@@ -399,6 +411,13 @@ const UI = (() => {
       case 'gnext': Audio2.click(); garageIdx = (garageIdx + 1) % CARS.length; show('garage'); break;
       case 'paint': Audio2.click(); Save.d.paint[CARS[garageIdx].id] = +v; Save.store(); show('garage'); break;
       case 'tune': Audio2.click(); show('tune'); break;
+      case 'style': Audio2.click(); styleTry = Object.assign({}, (Save.d.look || {})[CARS[garageIdx].id]); styScroll = 0; styFire = 0; show('style'); break;
+      case 'sty': case 'stynum': case 'stypaint': case 'stybuy': { const id = CARS[garageIdx].id, k = el.dataset.k, keep = () => { const L = {}; for (const q in styleTry) if (q === 'num' || styleOwned(q, styleTry[q])) L[q] = styleTry[q]; else if (((Save.d.look || {})[id] || {})[q]) L[q] = Save.d.look[id][q]; (Save.d.look || (Save.d.look = {}))[id] = L; Save.store(); };
+        styScroll = (document.querySelector('.styl') || {}).parentNode ? document.querySelector('.styl').parentNode.scrollTop : 0;
+        if (a === 'stypaint') { Audio2.click(); Save.d.paint[id] = +v; } else if (a === 'stynum') { Audio2.click(); styleTry.num = ((styleTry.num == null ? 7 : +styleTry.num) + +v + 100) % 100; }
+        else if (a === 'sty') { Audio2.click(); styleTry[k] = v; if (k === 'nos') styFire = performance.now() + 3500; if (k === 'fx' && v && !styleTry.neon) styleTry.neon = Object.keys(Save.d.styles || {}).filter(q => q.startsWith('neon:')).map(q => q.slice(5))[0] || 'blue'; }
+        else { let ok = 0; for (const q in STYLE) if (styleTry[q] && !styleOwned(q, styleTry[q]) && styleBuy(q, styleTry[q])) ok++; if (ok) { Audio2.buy(); toast('It is yours'); } else Audio2.deny(); }
+        keep(); show('style'); } break;
       case 'gback': Audio2.back(); show('garage'); break;
       case 'upbuy': {
         const id = CARS[garageIdx].id, up = Save.d.up || (Save.d.up = {}), u = up[id] || (up[id] = {}), lv = u[v] || 0;
