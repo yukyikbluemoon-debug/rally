@@ -123,7 +123,9 @@ const UI = (() => {
       const step = () => { const k = Math.min(1, (performance.now() - t0 - 300) / D), e = k < 0 ? 0 : 1 - Math.pow(1 - k, 3); n.nodeValue = n.nodeValue.replace(/\+?[\d,]+/, (plus ? '+' : '') + fmtCr(Math.round(to * e))); if (k < 1 && n.isConnected) requestAnimationFrame(step); };
       step(); });
   }
+  let tabTurn = false;
   function show(name, arg) {
+    const old = name && name === screen && arg === undefined && !tabTurn ? document.querySelector('#ui .scroll') : null, keepY = old ? old.scrollTop : 0; tabTurn = false; /* the same page drawn again after a choice: stay where the reader was */
     screen = name;
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause');
@@ -132,6 +134,7 @@ const UI = (() => {
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
+    const sc = ui.querySelector('.scroll'); if (sc && keepY) sc.scrollTop = keepY; U.list = !!sc; G.still = 0;
     if (['results', 'cresults', 'rday', 'dresults'].includes(name) && arg && arg.missions && arg.missions.length) { const w = ui.querySelector('.wrap'); if (w) w.insertAdjacentHTML('afterbegin', arg.missions.map(m => '<div class="news mwon"><span>Mission complete</span> <b>' + m.name + '</b> <span>+' + fmtCr(m.cr) + ' CR</span>' + (m.part ? ' <span>Free upgrade:</span> <b>' + m.part + '</b>' : '') + (m.special ? ' <span>Special part:</span> <b>' + m.special + '</b>' : '') + '</div>').join('')); }
     if (['results', 'cresults', 'rday', 'quali', 'champ', 'dresults'].includes(name)) fxResults();
     const first = ui.querySelector('.btn.go') || ui.querySelector('button');
@@ -431,7 +434,7 @@ const UI = (() => {
       case 'set': {
         const k = el.dataset.k; set()[k] = isNaN(+v) ? v : +v; Save.store(); applySettings(); Audio2.click(); show('settings'); if (k === 'voice' && +v === 1) Audio2.call(['ready', 'crest', 'lhp']);
       } break;
-      case 'stab': Audio2.click(); settingsTab = v; show('settings'); break;
+      case 'stab': Audio2.click(); settingsTab = v; tabTurn = true; show('settings'); break;
       case 'askerase': confirmReset = true; show('settings'); break;
       case 'noerase': confirmReset = false; show('settings'); break;
       case 'erase': Save.reset(); confirmReset = false; applySettings(); show('title'); toast('Progress erased'); break;

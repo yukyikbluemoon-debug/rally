@@ -129,6 +129,11 @@ function frame(now) {
   const dt = Math.min(0.1, (now - G.last) / 1000 || 0.016); G.last = now;
   G.fps += (1 / Math.max(dt, 0.001) - G.fps) * 0.05;
   if (!G.W || !G.run) { if (hasUI) UI.hud(G, dt); return; }
+  // a list is open on a phone: hold the scene behind it still, so that scrolling gets the whole machine
+  if (hasUI && UI.list && UI.isTouch() && (G.state === 'attract' || G.state === 'paused')) {
+    const k = V.cv.width + 'x' + V.cv.height; if (G.stillW !== G.W || G.stillK !== k) { G.stillW = G.W; G.stillK = k; G.still = 0; }
+    if ((G.still = (G.still || 0) + 1) > 3) { UI.hud(G, dt); return; }
+  }
   if ((G.state === 'race' && !G.apCatch) || G.state === 'attract') stepGame(dt * gamePace());
   else if (G.state === 'paused') { /* frozen frame */ }
   // a slow phone drops the shadow pass by itself

@@ -347,3 +347,5 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
 }
 #apbar button{white-space:nowrap}
 @media (orientation:landscape) and (max-height:480px){#h-nos{width:min(330px,42vw);bottom:calc(var(--sb) + 6px)}#h-cond{grid-template-columns:repeat(4,1fr);gap:4px 7px;margin-top:2px}#h-cond span{font-size:11px;gap:3px}#h-cond i{height:6px}#h-cond span::after{font-size:9px;min-width:20px}}
+/* lists: their own layer, and a drag that starts on a button or a slider still scrolls */
+.scroll{overscroll-behavior:contain;will-change:scroll-position}.scroll button,.scroll input[type=range]{touch-action:pan-y}
