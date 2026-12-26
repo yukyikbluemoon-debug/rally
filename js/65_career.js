@@ -1,7 +1,7 @@
 'use strict';
 // ==== 65_career.js ====
 // ---------- saved progress and championship rules ----------
-const VERSION = '4.2';
+const VERSION = '4.3';
 const DEFAULT_LANG = /^th/i.test((typeof navigator !== 'undefined' && navigator.language) || '') ? 'th' : 'en';
 const SAVE_KEY = 'dustline.save.v1', GHOST_KEY = 'dustline.ghost.';
 const MEDAL_NAMES = ['', 'Bronze', 'Silver', 'Gold'];
@@ -10,7 +10,7 @@ const RALLY_PAY = [3000, 2200, 1600, 1100, 800, 400, 200, 100];
 const UNLOCK_POS = 5;
 function defaultSave() {
   return {
-    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 4, gpV: 2, open: 0, up: {}, missions: {}, drift: {}, speedway: {},
+    v: 1, credits: 0, owned: { pikku: 1 }, car: 'pikku', paint: {}, best: {}, paidMedal: {}, paidRally: {}, seen: {}, scoreV: 4, gpV: 3, open: 0, up: {}, missions: {}, drift: {}, speedway: {},
     set: { vol: 0.8, music: 1, voice: 1, notes: 1, cam: 'fixed', view: 'high', pace: 1.5, camV: 2, auto: null, vib: 1, gfx: 1, mph: 0, ghost: 1, apKeep: 1, quali: 1, botPit: 'smart', botKeys: 1, wxChange: 1, ease: 'pro', steer: 'buttons', assist: 1 },
     stats: { runs: 0, dist: 0, air: 0, hits: 0, time: 0 }, stamp: 0,
   };
@@ -35,11 +35,11 @@ const Save = {
       d.open = open; d.best = {}; d.scoreV = 4;
       try { for (const s of STAGES) localStorage.removeItem(GHOST_KEY + s.id); localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch (e) { /* ignore */ }
     }
-    if (!(o.gpV >= 2)) { /* the grand prix circuits were redrawn at full size: their old times and ghosts belong to roads that are gone */
+    if (!(o.gpV >= 3)) { /* the grand prix circuits were redrawn at full size: their old times and ghosts belong to roads that are gone */
       const ids = CIRCUITS.filter(c => c.gp).map(c => c.id);
       if (d.circ) for (const k in d.circ) if (ids.includes(k.replace(/x\d+$/, ''))) delete d.circ[k];
       if (d.fghost) for (const id of ids) delete d.fghost[id];
-      d.gpV = 2;
+      d.gpV = 3;
       try { for (const id of ids) localStorage.removeItem(GHOST_KEY + id); } catch (e) { /* ignore */ }
     }
   },

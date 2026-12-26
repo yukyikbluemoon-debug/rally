@@ -57,7 +57,7 @@
 
 ## Grand Prix track shapes
 
-The eight Grand Prix layouts are traced from real circuit outlines in [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT licence, © Tomislav Bacinger), then scaled to 1.9–4.2 km and reshaped for the game's cars (tighter corners, a minimum radius, room between the parts of the track).
+The eight Grand Prix layouts are traced from real circuit outlines in [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT licence, © Tomislav Bacinger), then scaled to 3.0–6.2 km and reshaped for the game's cars (tighter corners, a minimum radius, room between the parts of the track).
 
 ## File layout
 
