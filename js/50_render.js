@@ -287,6 +287,7 @@ const _flash = [];
 const _ord = [], _key = new Float32Array(4096), _dx = new Float32Array(4096), _dy = new Float32Array(4096);
 const _item = [];
 function renderFrame(G, dt) {
+  if (View3D.on && G.run && !G.attract && View3D.render(G, dt)) return;
   const ctx = V.ctx, W = V.W, H = V.H, world = G.W, run = G.run;
   if (world.stage.todTo && run) { /* a raid day that runs from dusk into the night */
     if (!world._tod) world._tod = world.tod = Object.assign({}, world.tod, { amb: world.tod.amb.slice() });
