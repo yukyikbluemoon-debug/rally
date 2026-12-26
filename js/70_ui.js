@@ -123,7 +123,7 @@ const UI = (() => {
       const step = () => { const k = Math.min(1, (performance.now() - t0 - 300) / D), e = k < 0 ? 0 : 1 - Math.pow(1 - k, 3); n.nodeValue = n.nodeValue.replace(/\+?[\d,]+/, (plus ? '+' : '') + fmtCr(Math.round(to * e))); if (k < 1 && n.isConnected) requestAnimationFrame(step); };
       step(); });
   }
-  let tabTurn = false;
+  let tabTurn = false, perfNow = '';
   function show(name, arg) {
     const old = name && name === screen && arg === undefined && !tabTurn ? document.querySelector('#ui .scroll') : null, keepY = old ? old.scrollTop : 0; tabTurn = false; /* the same page drawn again after a choice: stay where the reader was */
     screen = name;
@@ -334,7 +334,8 @@ const UI = (() => {
         '<div class="panel opt"><div><b>Ghost car</b><span>Race your own best run, or a friend\'s</span></div>' + seg('ghost', [[1, 'Mine'], [2, 'Friend'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Speed in</b></div>' + seg('mph', [[0, 'km/h'], [1, 'mph']]) + '</div>' +
         '<div class="panel opt"><div><b>Vibration</b><span>On phones that support it</span></div>' + seg('vib', [[1, 'On'], [0, 'Off']]) + '</div>' +
-        '<div class="panel opt"><div><b>Shadows</b><span>Turn off if the game runs slowly</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
+        '<div class="panel opt"><div><b>Graphics</b><span>Auto trims the scenery and sharpness until the game runs smoothly</span></div>' + seg('perf', [['auto', 'Auto'], ['low', 'Smooth'], ['high', 'Full']]) + '</div>' +
+        '<div class="panel opt"><div><b>Shadows</b><span>Only for the Classic view</span></div>' + seg('gfx', [[1, 'On'], [0, 'Off']]) + '</div>' +
         '<div class="panel opt"><div><b>Full screen</b></div><button class="btn sm" data-a="full">Toggle</button></div>' +
         (settingsFrom === 'pause' ? '' : '<div class="panel opt"><div><b>Erase progress</b><span>' + (confirmReset ? 'This deletes every time, medal, car and credit.' : 'Start the championship again from nothing') + '</span></div>' + (confirmReset ? '<button class="btn sm" data-a="noerase">Keep</button><button class="btn sm" style="background:var(--bad);border-color:var(--bad);color:#2a0606" data-a="erase">Erase</button>' : '<button class="btn sm" data-a="askerase">Erase</button>') + '</div>') +
         '<p class="note" style="padding:6px 14px">Progress saves in this browser after every stage' + (Save.cloud && Save.cloud.on ? ', and to your Claude account so other devices can pick it up.' : '.') + '</p></div></div></section>';
@@ -378,7 +379,7 @@ const UI = (() => {
     circuits() { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     rally(ci) { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     settings() {
-      const TAB = { av: ['Volume', 'Menu music', 'Co-driver voice', 'View', 'Classic camera', 'Speed in', 'Vibration', 'Shadows', 'Full screen'], data: ['Your name', 'Back up progress', 'Move to another computer', 'Restore progress', 'Friend ghost', 'Erase progress'] };
+      const TAB = { av: ['Volume', 'Menu music', 'Co-driver voice', 'View', 'Classic camera', 'Speed in', 'Vibration', 'Graphics', 'Shadows', 'Full screen'], data: ['Your name', 'Back up progress', 'Move to another computer', 'Restore progress', 'Friend ghost', 'Erase progress'] };
       document.querySelectorAll('.set > .panel.opt, .set > p.note').forEach(el => { const b = el.querySelector('b'), lab = b ? b.textContent : '', tab = el.tagName === 'P' ? 'data' : TAB.av.includes(lab) ? 'av' : TAB.data.includes(lab) ? 'data' : 'game'; el.hidden = tab !== settingsTab; });
       const v = $('vol'); if (!v) return; v.addEventListener('input', () => { set().vol = +v.value; Audio2.setVol(+v.value); Save.store(); }); const pn = $('pname'); pn.addEventListener('change', () => { Save.d.name = pn.value.replace(/[<>"&]/g, '').slice(0, 16); Save.store(); }); },
   };
@@ -502,7 +503,7 @@ const UI = (() => {
   function applySettings() {
     const s = set();
     Audio2.setVol(s.vol); Audio2.setMusic(s.music); Audio2.setVoice(s.voice);
-    View3D.view = s.view || 'high'; cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0;
+    View3D.view = s.view || 'high'; { const m = (s.perf || 'auto') + touchMode; if (perfNow !== m) { perfNow = m; View3D.setPace(s.perf || 'auto'); } } cam.fixed = s.cam === 'fixed'; cam.tight = s.cam === 'tight'; V.quality = s.gfx ? 1 : 0;
     $('h-unit').textContent = s.mph ? 'mph' : 'km/h';
     const auto = s.auto == null ? touchMode : !!s.auto;
     $('touch').classList.toggle('auto', auto);
