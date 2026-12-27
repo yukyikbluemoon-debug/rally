@@ -379,3 +379,5 @@ html.th .bar h2,html.th .dlg h2{line-height:1.75;padding-top:.12em;margin-top:-.
 #hud.tg #h-drift,#hud.tg #h-tow{display:none!important}#hud.tg #h-escmsg{text-shadow:0 2px 0 #14224a,0 0 18px rgba(80,140,255,.9)}
 .esc-p{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.esc-p button{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.25);padding:0;cursor:pointer}.esc-p button.on{border-color:#fff;box-shadow:0 0 0 2px var(--hot)}
 @media (max-height:480px) and (orientation:landscape){.esc-p button{width:34px;height:34px}}
+@media (max-height:720px) and (min-width:700px){.esc-c canvas{width:230px}.esc-m{gap:8px}}
+@media (max-height:480px) and (orientation:landscape){.esc-c canvas{width:84px}.esc-m{gap:4px}.esc-m h3{font-size:16px}.esc-l .btn,.esc-c .btn{min-height:34px;padding:4px 10px;font-size:17px}.esc-go{min-height:46px;font-size:26px;padding:6px}.esc-p button{width:30px;height:30px}}
