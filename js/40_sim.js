@@ -292,7 +292,7 @@ function stepRun(run, inp, fx) {
       run.splitT.push(run.t + run.penalty); run.split++;
       if (fx) fx.split(run, run.split - 1);
     }
-    const fin = run.mode === 'quali' ? tr.startI + tr.lap : run.mode === 'drift' ? tr.startI + tr.lap * DRIFT_LAPS : tr.finishI; // qualifying is a single lap
+    const fin = run.mode === 'quali' ? tr.startI + tr.lap : run.mode === 'drift' && tr.lap ? tr.startI + tr.lap * DRIFT_LAPS : tr.finishI; // qualifying is a single lap
     if (car.fi >= fin) {
       const f = car.fi - pfi > 1e-6 ? (fin - pfi) / (car.fi - pfi) : 1;
       run.finishT = run.t - dt * (1 - clamp(f, 0, 1)) + run.penalty;
@@ -305,7 +305,7 @@ function stepRun(run, inp, fx) {
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
   }
   // rescue
-  if (run.W.stage.escape) { if (car.sink > 0.55 && run.state === 'run' && !(run.fallT > 0)) Escape.rescue(run); else if (car.edge > 330 && run.state === 'run') Escape.rescue(run); }
+  if (run.W.stage.escape) { if (car.sink > 0.55 && run.state === 'run' && !(run.fallT > 0)) G.esc.host.rescue(run); else if (car.edge > 330 && run.state === 'run') G.esc.host.rescue(run); }
   else if (car.sink > 0.55) { if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
   else if (car.edge > 330) { if (fx) fx.msg('Recovered'); resetCar(run, 0); }
 }

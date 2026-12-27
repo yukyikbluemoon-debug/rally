@@ -376,3 +376,4 @@ html.th .bar h2,html.th .dlg h2{line-height:1.75;padding-top:.12em;margin-top:-.
 @media (max-height:480px) and (orientation:landscape){#h-escmsg{top:33%}}
 #h-esc{background:rgba(13,15,21,.58);border-radius:6px;padding:4px 10px 5px;box-sizing:border-box}
 #hud.snow #h-escmsg{text-shadow:0 0 3px #0d2350,0 2px 0 #12305c,0 0 16px rgba(14,44,100,.95)}
+#hud.tg #h-drift,#hud.tg #h-tow{display:none!important}#hud.tg #h-escmsg{text-shadow:0 2px 0 #14224a,0 0 18px rgba(80,140,255,.9)}

@@ -35,17 +35,18 @@ const ESC_CARS = ['kestrel', 'hopper', 'viper', 'atlas', 'bushman', 'sabre'];
 }
 const ESC_ST = { // what differs from one disaster to the next: v scales the pace of the thing behind you
   esc1: { en: 'Eruption', th: 'ภูเขาไฟระเบิด', it: ['Lava ', 'ลาวาห่าง '], safe: ['SAFE ZONE', 'เขตปลอดภัย', '#12834a'], alert: ['VOLCANO ALERT', 'ภูเขาไฟระเบิด'], near: ['It is right behind you!', 'ลาวาจี้ท้ายแล้ว!'], gone: ['Swallowed!', 'โดนลาวากลืน!'], pool: ['Lava pool! Tyres burning', 'เหยียบลาวา ยางไหม้!'], ball: ['Boulder!', 'โดนหินกลิ้งชน!'], lost: ['The lava got you', 'ลาวากลืนไปแล้ว'], v: 1 },
-  esc2: { en: 'Avalanche', th: 'หิมะถล่ม', it: ['Snow ', 'หิมะห่าง '], safe: ['RELIEF CAMP', 'ค่ายกู้ภัย', '#1b6fc0'], alert: ['AVALANCHE ALERT', 'หิมะถล่ม'], near: ['It is right behind you!', 'หิมะจี้ท้ายแล้ว!'], gone: ['Buried!', 'โดนหิมะกลบ!'], pool: ['Deep snow!', 'ติดหิมะหนา!'], ball: ['Snowball!', 'โดนก้อนหิมะชน!'], lost: ['The snow caught you', 'หิมะตามทัน'], v: 0.96 },
+  esc2: { en: 'Relief convoy', th: 'ขบวนรถกู้ภัย', it: ['Snow ', 'หิมะห่าง '], safe: ['RELIEF CAMP', 'ค่ายกู้ภัย', '#1b6fc0'], alert: ['AVALANCHE ALERT', 'หิมะถล่ม'], near: ['It is right behind you!', 'หิมะจี้ท้ายแล้ว!'], gone: ['Buried!', 'โดนหิมะกลบ!'], pool: ['Deep snow!', 'ติดหิมะหนา!'], ball: ['Snowball!', 'โดนก้อนหิมะชน!'], lost: ['The snow caught you', 'หิมะตามทัน'], v: 0.96 },
+  tg1: { en: 'Tandem drift', th: 'ดริฟท์คู่', v: 1 },
 };
 const Escape = (() => {
   const L = (en, th) => (Save.d.set.lang || 'th') === 'th' ? th : en, M = 7.5; // units to a metre on the dials
   const KEY = 'dustline-escape'; let rec = {}; try { rec = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* starts empty */ }
-  let S = null, lvl = 1, carI = 0, sid = 'esc1'; const Z = () => ESC_ST[sid], ZL = (k) => L(Z()[k][0], Z()[k][1]), snow = () => sid === 'esc2'; const A = { rec, get st() { return sid; }, set st(v) { sid = ESC_ST[v] ? v : 'esc1'; }, get key() { return (snow() ? 'snow-' : '') + ESC_LV[lvl].id; }, get S() { return S; }, get lvl() { return lvl; }, set lvl(v) { lvl = v; }, get car() { return snow() ? 'untruck' : ESC_CARS[carI]; }, turn(d) { carI = (carI + d + ESC_CARS.length) % ESC_CARS.length; } };
+  let S = null, lvl = 1, carI = 0, sid = 'esc1'; const Z = () => ESC_ST[sid], ZL = (k) => L(Z()[k][0], Z()[k][1]), snow = () => sid === 'esc2'; const A = { rec, get st() { return sid; }, set st(v) { sid = ESC_ST[v] ? v : 'esc1'; }, get key() { return (snow() ? 'snow-' : '') + ESC_LV[lvl].id; }, get S() { return S; }, get lvl() { return lvl; }, set lvl(v) { lvl = v; }, get car() { return snow() ? 'untruck' : sid === 'tg1' ? TG_CARS[carI % TG_CARS.length] : ESC_CARS[carI % ESC_CARS.length]; }, turn(d) { const n = sid === 'tg1' ? TG_CARS.length : ESC_CARS.length; carI = (carI % n + d + n) % n; } };
   const rnd = (a, b) => a + Math.random() * (b - a), living = () => [G.run].concat(G.rivals).filter(r => r.state === 'run' || r.state === 'count');
   const at = (tr, i, d) => { const k = clamp(Math.round(i), 0, tr.n - 1), a = tr.a[k]; return [tr.x[k] - Math.sin(a) * d, tr.y[k] + Math.cos(a) * d, a]; };
   A.begin = (level) => { // everything that will go wrong, laid out along the road before the start
     const W = G.W, tr = W.track, Lv = ESC_LV[level]; tr.svc = null; W.svcPaint = null;
-    S = G.esc = { Lv, lava: tr.startI - 95, gaps: [], ev: [], bombs: [], rocks: [], out: 0, n: 0, gap: 999, t: 0, over: 0, msgT: 0, bombT: 5, quake: 0, burst: [], near: 0, near1: 0, intro: 1 };
+    S = G.esc = { host: A, Lv, lava: tr.startI - 95, gaps: [], ev: [], bombs: [], rocks: [], out: 0, n: 0, gap: 999, t: 0, over: 0, msgT: 0, bombT: 5, quake: 0, burst: [], near: 0, near1: 0, intro: 1 };
     S.folk = []; S.sheds = []; S.total = 0; for (const m of tr.marks) { if (m.t === 'gap') S.gaps.push({ i0: m.i + 1, i1: m.i + 1 + m.n }); if (m.t === 'shed') S.sheds.push({ i0: m.i, i1: m.i + m.n }); }
     S.end = S.gaps[S.gaps.length - 1].i0; const clear = (i, r) => S.gaps.every(g => i < g.i0 - r || i > g.i1 + r * 0.7) && tr.marks.every(m => m.t !== 'gorge' || Math.abs(m.i - i) > 55) && S.sheds.every(q => i < q.i0 - 30 || i > q.i1 + 20);
     const kinds = snow() ? ['folk', 'tree', 'boulder', 'folk', 'pool', 'boulder', 'folk', 'wreck', 'tree', 'folk', 'boulder', 'pool'] : ['pool', 'wreck', 'tree', 'can', 'boulder', 'wreck', 'pool', 'boulder', 'tree', 'wreck', 'can']; let q = Math.random() * 11 | 0, side = Math.random() < 0.5 ? -1 : 1;
@@ -87,7 +88,7 @@ const Escape = (() => {
     r._ln = (r._ln || 0) + clamp(clamp(want, -w + 13, w - 13) - (r._ln || 0), -0.75, 0.75); return r._ln;
   };
   const aim = (r) => S.gap < 200 ? null : S.folk.find(f => f.n > 0 && f.i > r.car.fi - 6 && f.i < r.car.fi + 85); // the next people a robot will stop for
-  A.drive = (r, inp) => { if (!S || !snow()) return; const f = aim(r); if (!f) return; const c = r.car, d = (f.i - c.fi) * STEP - 40, v = 112; if (c.speed > v && d < (c.speed * c.speed - v * v) / 150 + 20) { inp.thr = 0; inp.brk = c.speed > v + 8 ? 1 : 0; } };
+  A.drive = (r, inp) => { if (!S || !snow() || r !== G.run) return; const f = aim(r); if (!f) return; const c = r.car, d = (f.i - c.fi) * STEP - 40, v = 112; if (c.speed > v && d < (c.speed * c.speed - v * v) / 150 + 20) { inp.thr = 0; inp.brk = c.speed > v + 8 ? 1 : 0; } };
   const PICK = 128; function pickups(dt, all) {
     for (const f of S.folk) { if (f.n <= 0 || f.i < S.lava) continue; for (const r of all) { const c = r.car, dx = Math.abs(c.fi - f.i) * STEP, dy = Math.abs(c.d - f.d); if (r.fallT > 0 || dx > 44 || dy > 34) continue;
         if (r !== G.run) { if (!f['r' + r.name]) { f['r' + r.name] = 1; if (f.n > 1 && Math.random() < 0.6) { f.n--; r.saved++; } } continue; }

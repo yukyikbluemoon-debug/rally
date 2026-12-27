@@ -30,7 +30,7 @@ const FX = {
 
 function loadStage(stageId, carId, paint, opts) {
   opts = opts || {};
-  const token = ++G.loadToken; if (G.esc) Escape.quit();
+  const token = ++G.loadToken; if (G.esc) G.esc.host.quit();
   G.state = 'loading';
   const stage = STAGE_BY_ID[stageId];
   return new Promise((resolve) => {
@@ -94,7 +94,7 @@ function stepGame(dt) {
   while (G.acc >= DT) {
     G.acc -= DT;
     for (const c of [car0].concat(G.rivals.map(r => r.car))) { c._px = c.x; c._py = c.y; c._pa = c.a; }
-    if (G.attract || G.auto) { const pit = G.attract ? null : pitLane(run, Save.d.set.botPit || 'smart'), wait = !G.attract && pitExit(run, [run].concat(G.rivals)); if (G.esc) run.lane = Escape.lane(run); botDrive(run, G.auto || 0.8, inp); if (wait) { inp.thr = 0; inp.brk = 1; } if (G.esc) Escape.drive(run, inp); inp.nos = !G.attract && !run.pitNear && botNitro(run); if (!G.attract) nurse(run, inp); pitBrake(run, pit, inp); } else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
+    if (G.attract || G.auto) { const pit = G.attract ? null : pitLane(run, Save.d.set.botPit || 'smart'), wait = !G.attract && pitExit(run, [run].concat(G.rivals)); if (G.esc) run.lane = G.esc.host.lane(run); botDrive(run, G.auto || 0.8, inp); if (wait) { inp.thr = 0; inp.brk = 1; } if (G.esc) G.esc.host.drive(run, inp); inp.nos = !G.attract && !run.pitNear && botNitro(run); if (!G.attract) nurse(run, inp); pitBrake(run, pit, inp); } else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
     if (!G.attract) { stepWeather(run, DT); condStep(run, inp); }
     if (G.attract && run.state === 'count') run.count = Math.min(run.count, 0.5);
     // pushing against something and going nowhere for three seconds: back on the road
@@ -105,7 +105,7 @@ function stepGame(dt) {
     boostCar(run, inp, G.rivals.length ? [run].concat(G.rivals) : null); if (run.boosting && !run._wb) Audio2.whoosh(); run._wb = run.boosting;
     stepRun(run, inp, FX);
     if (G.rivals.length) { if (was === 'run' && run.state === 'done') run.place = run.place || ++G.finished; stepRivals(G, FX); for (const r of [run].concat(G.rivals)) markGaps(r, run.t); }
-    if (G.esc) Escape.step(DT);
+    if (G.esc) G.esc.host.step(DT);
     if (G.auto && !G.attract) unstick(run); // alone on the track too: qualifying, rally stages, drift
     // bot mode: if the robot stays wedged for 3 seconds, put it back on the road
     if (G.auto && !G.attract && run.state === 'run' && !(run.svcT > 0) && run.car.speed < 4) { run.botStuck = (run.botStuck || 0) + 1; if (run.botStuck > 360) { resetCar(run, 0); run.botStuck = 0; } } else run.botStuck = 0;
