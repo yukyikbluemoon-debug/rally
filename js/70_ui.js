@@ -357,7 +357,7 @@ const UI = (() => {
     escover(q) {
       const th = (set().lang || 'th') === 'th', o = (a, b) => th ? b : a, row = (a, b) => '<p class="note"><span>' + a + '</span> <b>' + b + '</b></p>';
       return '<section class="screen"><div class="panel dlg esc-o"><span class="pix" style="color:var(--hot)">' + o(ESC_LV[Escape.lvl].en, 'ระดับ' + ESC_LV[Escape.lvl].th) + '</span><h2 style="color:' + (q.won ? 'var(--sun)' : 'var(--hot)') + '">' + (q.won ? o('You made it!', 'รอดแล้ว!') : o('The lava got you', 'ลาวากลืนไปแล้ว')) + '</h2>' + (q.best ? '<p class="pix" style="color:var(--sun)">' + o('New record', 'สถิติใหม่') + '</p>' : '') +
-        row(o('Distance', 'ระยะทาง'), q.m.toLocaleString('en-GB') + ' / ' + q.tot.toLocaleString('en-GB') + o(' m', ' ม.')) + (q.won ? row(o('Time', 'เวลา'), fmtTime(q.t)) + row(o('You got out', 'ออกมาได้เป็นคันที่'), q.place + ' / 16') : row(o('Cars that outlasted you', 'คันที่ยังรอดอยู่'), q.alive + ' / 16')) + row(o('Near misses', 'หลบลูกไฟเฉียดๆ'), q.dodge) +
+        row(o('Distance', 'ระยะทาง'), q.m.toLocaleString('en-GB') + ' / ' + q.tot.toLocaleString('en-GB') + o(' m', ' ม.')) + (q.won ? row(o('Time', 'เวลา'), fmtTime(q.t)) + row(o('You got out', 'ออกมาได้เป็นคันที่'), q.place + ' / 8') : row(o('Cars that outlasted you', 'คันที่ยังรอดอยู่'), q.alive + ' / 8')) + row(o('Near misses', 'หลบลูกไฟเฉียดๆ'), q.dodge) +
         '<button class="btn go" data-a="escgo">' + o('Again', 'หนีอีกครั้ง') + '</button><button class="btn" data-a="escape">' + o('Change car or level', 'เปลี่ยนรถหรือระดับ') + '</button></div></section>';
     },
     pause() {

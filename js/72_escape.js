@@ -2,9 +2,9 @@
 // ==== 72_escape.js ====
 // ---------- disaster escape: the volcano goes up, and the lava comes after you ----------
 const ESC_LV = [ // v: the lava's speed at the start and what it gains by the end; n: how thick the trouble falls
-  { id: 'easy', en: 'Easy', th: 'ง่าย', v: 148, up: 28, n: 0.75 },
-  { id: 'mid', en: 'Normal', th: 'กลาง', v: 164, up: 34, n: 1 },
-  { id: 'hard', en: 'Hard', th: 'โหด', v: 180, up: 40, n: 1.35 },
+  { id: 'easy', en: 'Easy', th: 'ง่าย', v: 130, up: 26, n: 0.75 },
+  { id: 'mid', en: 'Normal', th: 'กลาง', v: 150, up: 30, n: 1 },
+  { id: 'hard', en: 'Hard', th: 'โหด', v: 170, up: 36, n: 1.35 },
 ];
 const ESC_CARS = ['kestrel', 'hopper', 'viper', 'atlas', 'bushman', 'sabre'];
 { // the road: always heading away from the volcano, so it never crosses itself. Bends, then a leap, then bends
@@ -46,10 +46,10 @@ const Escape = (() => {
       }
       i += rnd(62, 98) / Lv.n * (1.15 - p * 0.35);
     }
-    // fifteen others run for it too, four abreast
-    const sk = Array.from({ length: 15 }, (_, i) => 1.02 - i * 0.0125).sort(() => Math.random() - 0.5), NM = GP_NAMES.concat(['Kowalski', 'Tanaka', 'Silva', 'Novak', 'Okoye', 'Larsen', 'Duarte', 'Chaiya']), LN = [-37.5, -12.5, 12.5, 37.5], ids = CARS.filter(c => c.id !== G.run.car.spec.id && !isCustom(c.id) && c.id !== 'formula' && c.id !== 'tuk'); const f = Math.random() * ids.length | 0;
-    G.rivals = sk.map((skill, i) => { const r = makeRun(W, 'kestrel', 0, undefined, {}); r.body = ids[(f + i) % ids.length].id; r.car.model = carModel(r.body, i % 4); r.look = rivalLook(i); r.skill = skill; r.sk0 = skill; const slot = i < 13 ? i : i + 1, row = slot >> 2, col = slot & 3; r.name = NM[i]; r.home = r._ln = r.lane = LN[col]; r.inp = { steer: 0, thr: 0, brk: 0, hb: false }; r.nosCap = r.nos = 2.5; r.tyre = G.run.tyre; r.easy = true;
-      const put = (c, row, d) => { placeCar(W, c, tr.startI + 25 - row * 10); c.x -= Math.sin(c.a) * d; c.y += Math.cos(c.a) * d; }; put(r.car, row, LN[col]); if (i === 0) { put(G.run.car, 3, LN[1]); G.run._ln = LN[1]; } return r; });
+    // seven others run for it too, four abreast
+    const sk = Array.from({ length: 7 }, (_, i) => 1.02 - i * 0.027).sort(() => Math.random() - 0.5), NM = GP_NAMES, LN = [-37.5, -12.5, 12.5, 37.5], ids = CARS.filter(c => c.id !== G.run.car.spec.id && !isCustom(c.id) && c.id !== 'formula' && c.id !== 'tuk'); const f = Math.random() * ids.length | 0;
+    G.rivals = sk.map((skill, i) => { const r = makeRun(W, 'kestrel', 0, undefined, {}); r.body = ids[(f + i) % ids.length].id; r.car.model = carModel(r.body, i % 4); r.look = rivalLook(i); r.skill = skill; r.sk0 = skill; const slot = i < 5 ? i : i + 1, row = slot >> 2, col = slot & 3; r.name = NM[i]; r.home = r._ln = r.lane = LN[col]; r.inp = { steer: 0, thr: 0, brk: 0, hb: false }; r.nosCap = r.nos = 2.5; r.tyre = G.run.tyre; r.easy = true;
+      const put = (c, row, d) => { placeCar(W, c, tr.startI + 6 - row * 10); c.x -= Math.sin(c.a) * d; c.y += Math.cos(c.a) * d; }; put(r.car, row, LN[col]); if (i === 0) { put(G.run.car, 1, LN[1]); G.run._ln = LN[1]; } return r; });
     S.fires = []; { const nm = []; for (const k in W.modelIdx) nm[W.modelIdx[k]] = k; for (let i = 0; i < W.ox.length && S.fires.length < 9; i++) if (/^(cottage|cabin|chapel)/.test(nm[W.om[i]] || '') && i % 2) S.fires.push([W.ox[i], W.oy[i], i]); } G.run.easy = true; S.alive = G.rivals.length + 1; G.run.nosCap = Math.max(G.run.nosCap, 4); G.run.nos = G.run.nosCap; hud(true);
   };
   // where a robot should be on the road to miss what is coming
@@ -79,7 +79,7 @@ const Escape = (() => {
     S.lava = Math.min(S.lava + v * dt / STEP, S.end + 3); S.gap = g;
     if (run.state === 'run') { S.near = g < 150 ? S.near + dt : 0; if (g < 90 && S.t > (S.warn || 0)) { S.warn = S.t + 5; say(L('It is right behind you!', 'ลาวาจี้ท้ายแล้ว!')); UI.haptic(30); } }
     for (const r of all) { const c = r.car; r.cond = { heat: 0.3, tyre: 1, susp: 1, fuel: 1, hot: false, pull: 1 };
-      if (r !== run) { const d = (c.fi - me0.fi) * STEP; const lg = (c.fi - S.lava) * STEP; r.skill = r.sk0 * (d > 420 ? 0.8 : d > 200 ? 0.93 : 1); if (G.rivals.length > 15 - 12.5 * Math.pow(p, 0.9) && lg < 330 && !(r.fallT > 0)) { r.skill = r.sk0 * 1.12; const k = 1 + (lg < 130 ? 0.55 : 0.2) * dt; if (c.speed > 30 && c.speed < 285) { c.vx *= k; c.vy *= k; } r.nos = Math.max(r.nos, 0.4); } /* the pack thins out bit by bit, all the way to the end */
+      if (r !== run) { const d = (c.fi - me0.fi) * STEP; const lg = (c.fi - S.lava) * STEP; r.skill = r.sk0 * (d > 420 ? 0.8 : d > 200 ? 0.93 : 1); if (G.rivals.length > 7 - 5 * p && lg < 330 && !(r.fallT > 0)) { r.skill = r.sk0 * 1.12; const k = 1 + (lg < 130 ? 0.55 : 0.2) * dt; if (c.speed > 30 && c.speed < 285) { c.vx *= k; c.vy *= k; } r.nos = Math.max(r.nos, 0.4); } /* the pack thins out bit by bit, all the way to the end */
         if (S.t < 6 || Math.abs(d) > 60) c.cool = Math.max(c.cool, 0.2); /* they don't knock each other out */ }
       if (r.fallT > 0) { r.fallT -= dt; c.sink = Math.min(0.5, c.sink + dt * 0.9); c.vx = c.vy = 0; if (r.fallT <= 0) { placeCar(W, c, r.fallTo); r._ln = 0; c.vx = Math.cos(c.a) * 120; c.vy = Math.sin(c.a) * 120; r.hc = S.t + 1; } }
       else if (!c.air) for (const q of S.gaps) if (c.fi > q.i0 + 1 && c.fi < q.i1 - 0.6 && Math.abs(c.d) < 210) { r.fallT = 0.75; r.fallTo = q.i1 + 5; c.sink = 0.01; sparks(c.x, c.y, 26, 90); if (me(r)) { say(L('Too slow for the jump!', 'ช้าไป ตกเหว!')); Audio2.splash(); cam.shake = 1; UI.haptic(80); } break; }
@@ -118,7 +118,7 @@ const Escape = (() => {
   A.rescue = (run) => { const c = run.car, tr = run.W.track; placeCar(run.W, c, clamp(c.fi + 2, 0, tr.n - 1)); c.vx = Math.cos(c.a) * 90; c.vy = Math.sin(c.a) * 90; run.resets++; run._ln = 0; if (me(run)) say(L('Back on the road', 'กลับขึ้นถนน')); };
   function finish(won) {
     S.done = 1; const run = G.run, tr = G.W.track, m = Math.round(clamp(run.car.fi - tr.startI, 0, tr.finishI - tr.startI) * STEP / M), id = S.Lv.id, old = rec[id] || { m: 0, t: 0, n: 0 }, best = won ? !old.n || S.t < old.t : !old.n && m > old.m;
-    const o = { won, m, t: run.finishT || run.t, tot: Math.round((tr.finishI - tr.startI) * STEP / M), place: won ? (run.place || 1) : S.alive + 1, alive: S.alive, best, hits: S.hits || 0, dodge: S.dodge || 0 };
+    const o = { won, m, t: run.finishT || run.t, tot: Math.round((tr.finishI - tr.startI) * STEP / M), place: won ? (run.place || G.finished + 1) : S.alive + 1, alive: S.alive, best, hits: S.hits || 0, dodge: S.dodge || 0 };
     if (won) { old.n = (old.n || 0) + 1; if (!old.t || o.t < old.t) old.t = o.t; old.m = o.tot; } else if (m > old.m) old.m = m; rec[id] = old; try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) { /* not kept */ }
     if (won) Audio2.medal(3); Audio2.rumble(0); hud(false); UI.show('escover', o);
   }
@@ -127,7 +127,8 @@ const Escape = (() => {
   const el = () => document.getElementById('h-esc'); function hud(on) { const e = el(); if (e) e.hidden = !on; document.getElementById('hud').classList.toggle('esc', !!on); }
   A.hud = () => { const e = el(); if (!e || !S || e.hidden) return; e.style.visibility = S.intro ? 'hidden' : ''; const run = G.run, g = Math.max(0, Math.round(S.gap / M)), t = L('Lava ', 'ลาวาห่าง ') + g + L(' m', ' ม.');
     if (e._t !== t) { e._t = t; e.children[0].textContent = t; e.children[1].firstElementChild.style.width = clamp(100 - S.gap / 6.2, 0, 100) + '%'; e.className = S.gap < 130 ? 'hot' : S.gap < 280 ? 'warm' : ''; }
-    const n = S.alive + ' ' + L('left', 'คันยังรอด') + ' · ' + Math.round(clamp(run.car.fi - G.W.track.startI, 0, 1e9) * STEP / M).toLocaleString('en-GB') + L(' m', ' ม.'); if (e._n !== n) { e._n = n; e.children[2].textContent = n; }
+    const left = Math.max(0, Math.round((G.W.track.finishI - run.car.fi) * STEP / M)), n = L('Safe zone in ', 'เหลืออีก ') + left.toLocaleString('en-GB') + L(' m', ' ม.'); if (e._n !== n) { e._n = n; e.children[2].textContent = n; } const c = S.alive + L(' cars left', ' คันยังรอด'); if (e._c !== c) { e._c = c; e.children[3].textContent = c; }
+    for (const q of [1000, 500]) if (run.state === 'run' && left <= q && !(S.told || (S.told = {}))[q]) { S.told[q] = 1; if (left > q - 60) { say(L(q + ' m to safety!', 'อีก ' + q.toLocaleString('en-GB') + ' ม. ถึงเขตปลอดภัย!'), 2); Audio2.chime(); } }
     const m = document.getElementById('h-escmsg'), s = S.msgT > 0 ? S.msg : ''; if (m._s !== s) { m._s = s; m.textContent = s; m.hidden = !s; if (s) { m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); } }
     Audio2.rumble(G.state !== 'race' ? 0 : S.intro ? 0.8 : clamp(1.15 - S.gap / 520, 0.12, 1)); };
   // ----- the picture -----
