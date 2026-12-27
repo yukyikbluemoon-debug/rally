@@ -102,7 +102,7 @@ function spinOut(by, car, close) {
 function stepRivals(G, fx) {
   const run = G.run, all = [run].concat(G.rivals);
   for (const r of G.rivals) {
-    rivalLane(r, all); const pit = pitLane(r), wait = pitExit(r, all);
+    if (G.esc) r.lane = Escape.lane(r); else rivalLane(r, all); const pit = pitLane(r), wait = pitExit(r, all);
     botDrive(r, r.skill, r.inp); nurse(r, r.inp); pitBrake(r, pit, r.inp); if (wait) { r.inp.thr = 0; r.inp.brk = 1; r.inp.nos = false; }
     const gap = (run.car.fi - r.car.fi) * STEP; // about to run into the player: lift off
     if (gap > 0 && gap < 45 && Math.abs(run.car.d - r.car.d) < 22 && r.car.speed > run.car.speed + 6) r.inp.thr = 0;

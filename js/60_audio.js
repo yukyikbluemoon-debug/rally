@@ -76,6 +76,9 @@ const Audio2 = (() => {
   A.crash = (v) => { if (ready) { burst(ac.currentTime, 0.3, 0.35 * v + 0.1, 'lowpass', 2400, 1, 300); tone(80, ac.currentTime, 0.22, 'sine', 0.4 * v + 0.1, 36); tone(310, ac.currentTime, 0.07, 'square', 0.07, 120); } };
   A.knock = () => { if (ready) { burst(ac.currentTime, 0.09, 0.2, 'bandpass', 1500, 2, 600); tone(240, ac.currentTime, 0.06, 'square', 0.06, 110); } };
   A.splash = () => { if (ready) burst(ac.currentTime, 0.5, 0.3, 'bandpass', 2600, 0.7, 700); };
+  let rumGain = null; /* the ground growling: one low rushing noise, as loud as the danger is close */
+  A.rumble = (v) => { if (!ready || (!rumGain && !v)) return; if (!rumGain) { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.playbackRate.value = 0.5; const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 150; f.Q.value = 1.2; rumGain = ac.createGain(); rumGain.gain.value = 0; s.connect(f); f.connect(rumGain); rumGain.connect(master); s.start(); } rumGain.gain.setTargetAtTime(v * 0.75, ac.currentTime, 0.12); };
+  A.boom = (v) => { if (ready) { const t = ac.currentTime; burst(t, 0.9, 0.55 * v, 'lowpass', 900, 0.8, 60); tone(70, t, 0.7, 'sine', 0.55 * v, 26); burst(t, 0.12, 0.3 * v, 'highpass', 1800, 0.7); } };
   A.whoosh = () => { if (ready) burst(ac.currentTime, 0.35, 0.1, 'bandpass', 500, 1.5, 1600); };
   let crowdNear = 0;
   A.update = (run, dt, G) => {

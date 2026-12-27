@@ -24,13 +24,13 @@ const FX = {
   },
   beep(n) { if (G.attract || (G.rivals.length && n > 0)) return; Audio2.beep(n); if (hasUI) UI.count(n); },
   split(run, i) { if (G.attract) return; Audio2.chime(); if (hasUI) UI.split(run, i); },
-  finish(run) { if (G.attract) return; Audio2.finish(); if (hasUI) UI.finish(run); },
+  finish(run) { if (G.attract) return; if (G.esc) { Audio2.finish(); return; } Audio2.finish(); if (hasUI) UI.finish(run); },
   msg(t) { if (hasUI && !G.attract) UI.toast(t); },
 };
 
 function loadStage(stageId, carId, paint, opts) {
   opts = opts || {};
-  const token = ++G.loadToken;
+  const token = ++G.loadToken; if (G.esc) Escape.quit();
   G.state = 'loading';
   const stage = STAGE_BY_ID[stageId];
   return new Promise((resolve) => {
@@ -49,7 +49,7 @@ function loadStage(stageId, carId, paint, opts) {
         if (mi < W.models.length) return setTimeout(bakeSome, 0);
         // free the previous world
         if (G.W && G.W !== W) for (const ch of G.W.chunks.values()) ch.cv.width = 0;
-        planWeather(W, !opts.attract && opts.mode !== 'quali' && opts.mode !== 'drift' && Save.d.set.wxChange !== 0); /* before the rivals pick their tyres */
+        planWeather(W, !stage.escape && !opts.attract && opts.mode !== 'quali' && opts.mode !== 'drift' && Save.d.set.wxChange !== 0); /* before the rivals pick their tyres */
         G.W = W; G.run = makeRun(W, carId, paint, opts.mode, stage.raid ? raidUp(carId) : undefined); G.run.easy = Save.d.set.ease === 'easy'; G.vsc = 0; G.vscN = 0;
         { const zk = stage.gp && !opts.attract ? 1.15 : 1; if (V.zoomK !== zk) { V.zoomK = zk; window.dispatchEvent(new Event('resize')); } } /* pull the camera back for the big circuits */
         if (stage.gp) { G.run.plan = gpPlan(LAPS); G.run.cmp = G.run.plan.start; G.run.used = { [G.run.cmp]: 1 }; }
@@ -94,7 +94,7 @@ function stepGame(dt) {
   while (G.acc >= DT) {
     G.acc -= DT;
     for (const c of [car0].concat(G.rivals.map(r => r.car))) { c._px = c.x; c._py = c.y; c._pa = c.a; }
-    if (G.attract || G.auto) { const pit = G.attract ? null : pitLane(run, Save.d.set.botPit || 'smart'), wait = !G.attract && pitExit(run, [run].concat(G.rivals)); botDrive(run, G.auto || 0.8, inp); if (wait) { inp.thr = 0; inp.brk = 1; } inp.nos = !G.attract && !run.pitNear && botNitro(run); if (!G.attract) nurse(run, inp); pitBrake(run, pit, inp); } else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
+    if (G.attract || G.auto) { const pit = G.attract ? null : pitLane(run, Save.d.set.botPit || 'smart'), wait = !G.attract && pitExit(run, [run].concat(G.rivals)); if (G.esc) run.lane = Escape.lane(run); botDrive(run, G.auto || 0.8, inp); if (wait) { inp.thr = 0; inp.brk = 1; } inp.nos = !G.attract && !run.pitNear && botNitro(run); if (!G.attract) nurse(run, inp); pitBrake(run, pit, inp); } else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
     if (!G.attract) { stepWeather(run, DT); condStep(run, inp); }
     if (G.attract && run.state === 'count') run.count = Math.min(run.count, 0.5);
     // pushing against something and going nowhere for three seconds: back on the road
@@ -105,6 +105,7 @@ function stepGame(dt) {
     boostCar(run, inp, G.rivals.length ? [run].concat(G.rivals) : null); if (run.boosting && !run._wb) Audio2.whoosh(); run._wb = run.boosting;
     stepRun(run, inp, FX);
     if (G.rivals.length) { if (was === 'run' && run.state === 'done') run.place = run.place || ++G.finished; stepRivals(G, FX); for (const r of [run].concat(G.rivals)) markGaps(r, run.t); }
+    if (G.esc) Escape.step(DT);
     if (G.auto && !G.attract) unstick(run); // alone on the track too: qualifying, rally stages, drift
     // bot mode: if the robot stays wedged for 3 seconds, put it back on the road
     if (G.auto && !G.attract && run.state === 'run' && !(run.svcT > 0) && run.car.speed < 4) { run.botStuck = (run.botStuck || 0) + 1; if (run.botStuck > 360) { resetCar(run, 0); run.botStuck = 0; } } else run.botStuck = 0;

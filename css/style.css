@@ -358,3 +358,16 @@ html.th .bar h2,html.th .dlg h2{line-height:1.3;padding-top:.06em}
 }
 html.th .bar h2,html.th .dlg h2{line-height:1.75;padding-top:.12em;margin-top:-.2em;margin-bottom:-.2em}
 @media (max-width:600px){.rally.locked .rt{max-width:36%}.rally.locked .pos{font-size:12px;white-space:normal;text-align:center;line-height:1.25}}
+
+/* disaster escape */
+#hud.esc #h-pos,#hud.esc #h-map,#hud.esc #h-notes,#hud.esc #h-surf,#hud.esc #h-cond,#hud.esc #h-svcnote{display:none!important}
+#h-esc{position:absolute;left:50%;top:calc(var(--st) + 12px);transform:translateX(-50%);width:min(44vw,300px);text-align:center;font-family:var(--disp);font-weight:800;text-shadow:0 1px 3px #000}
+#h-esc b{display:block;font-size:26px;line-height:1.15}#h-esc span{display:block;height:10px;background:rgba(0,0,0,.5);border-radius:5px;overflow:hidden}#h-esc span i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb030,#ff4a10)}#h-esc em{display:block;font:600 14px/1.5 var(--body);opacity:.92}
+#h-esc.warm b{color:#ffc04a}#h-esc.hot b{color:#ff6a3a;animation:escb .4s infinite alternate}@keyframes escb{to{transform:scale(1.1)}}
+#h-escmsg{position:absolute;left:0;right:0;top:27%;text-align:center;font-family:var(--disp);font-weight:900;font-size:clamp(28px,7vmin,54px);line-height:1.15;color:#fff;text-shadow:0 2px 0 #7a1c06,0 0 18px rgba(255,80,10,.9);pointer-events:none;padding:0 12px}#h-escmsg.pop{animation:escp .22s ease-out}@keyframes escp{from{transform:scale(1.5);opacity:0}}
+.esc-m{display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}.esc-c{display:flex;align-items:center;gap:8px;justify-content:center}.esc-c canvas{width:min(70%,340px);aspect-ratio:4/3}.esc-l{display:flex;gap:8px}.esc-l .btn{flex:1}.esc-go{font-size:36px;min-height:72px}.esc-o{display:flex;flex-direction:column;gap:8px}.esc-o .note{margin:0}
+@media (max-height:480px) and (orientation:landscape){.esc-c canvas{width:200px}#h-esc b{font-size:21px}#h-escmsg{top:24%}}
+#hud.esc #h-ss{display:none}
+#h-esc b{white-space:nowrap}
+@media (orientation:portrait) and (max-width:700px){#h-esc{top:calc(var(--st) + 62px);width:34vw}#h-esc b{font-size:20px}#h-esc em{font-size:12px;white-space:nowrap}}
+@media (max-height:480px) and (orientation:landscape){.esc-m{gap:6px}.esc-c canvas{width:132px}.esc-go{min-height:54px;font-size:30px}}

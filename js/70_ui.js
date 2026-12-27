@@ -130,7 +130,7 @@ const UI = (() => {
     const ui = $('ui');
     $('hud').hidden = !(name === '' || name === 'pause');
     if (name === '') { ui.innerHTML = ''; return; }
-    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && name !== 'cresults' && name !== 'dresults' && name !== 'quali' && name !== 'dnf' && name !== 'tyres' && name !== 'rday' && !(name === 'guide' && guideFrom === 'pause') && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
+    if (G.W && !G.attract && G.state !== 'loading' && name !== 'pause' && name !== 'results' && name !== 'cresults' && name !== 'dresults' && name !== 'quali' && name !== 'dnf' && name !== 'tyres' && name !== 'rday' && name !== 'escover' && !(name === 'guide' && guideFrom === 'pause') && !(name === 'settings' && (arg === 'pause' || (!arg && settingsFrom === 'pause')))) toAttract();
     if (toastT > 0.05 && name !== 'pause') toastT = 0.05;
     ui.innerHTML = SCREENS[name](arg);
     if (AFTER[name]) AFTER[name](arg);
@@ -347,9 +347,22 @@ const UI = (() => {
           : '<div class="keys"><kbd>Arrows / WASD</kbd><span>Steer, accelerate, brake and reverse</span><kbd>Space</kbd><span>Handbrake, for hairpins</span><kbd>N</kbd><span>Nitro</span><kbd>R</kbd><span>Put the car back on the road</span><kbd>C</kbd><span>Switch camera</span><kbd>B</kbd><span>Bot drives for you</span><kbd>Esc</kbd><span>Pause</span></div><p>A gamepad works too.</p>') +
         '<p>The cards at the top are pace notes. The number is how tight the corner is: 1 is a hairpin, 6 is nearly straight.</p><button class="btn go" data-a="go" data-v="' + stageId + '">Go</button></div></section>';
     },
+    escape() {
+      const th = (set().lang || 'th') === 'th', id = Escape.car, c = CAR_BY_ID[id], R = Escape.rec[ESC_LV[Escape.lvl].id], o = (a, b) => th ? b : a;
+      return '<section class="screen">' + (window.ESC_LAB ? '<div class="bar"><h2>' + o('Disaster escape', 'หนีภัยพิบัติ') + '</h2><span class="pix" style="color:var(--sun);margin-left:auto">' + o('Trial', 'ตัวทดลอง') + '</span></div>' : bar(o('Disaster escape', 'หนีภัยพิบัติ'), 'title')) + '<div class="scroll"><div class="wrap esc-m"><div class="esc-c"><button class="btn sm" data-a="esccar" data-v="-1" aria-label="Previous">◀</button><canvas id="esc-car"></canvas><button class="btn sm" data-a="esccar" data-v="1" aria-label="Next">▶</button></div><h3 style="text-align:center;margin:0">' + c.name + '</h3>' +
+        '<div class="row esc-l">' + ESC_LV.map((l, i) => '<button class="btn sm' + (i === Escape.lvl ? ' go' : '') + '" data-a="esclv" data-v="' + i + '">' + o(l.en, l.th) + '</button>').join('') + '</div>' +
+        '<button class="btn go esc-go" data-a="escgo">' + o('Run!', 'หนี!') + '</button><p class="note">' + (R ? (R.n ? o('Escaped, best ', 'เคยรอดแล้ว เร็วสุด ') + fmtTime(R.t) : o('Furthest ', 'ไปได้ไกลสุด ') + R.m.toLocaleString('en-GB') + o(' m', ' ม.')) : o('No escape yet', 'ยังไม่มีใครรอด')) + '</p>' +
+        '<p class="note">' + o('Lava pools slow you down. Blue bottles refill nitro. A red ring on the road means fire is about to land there. Go fast to clear the broken road.', 'บ่อลาวาทำให้รถช้า · ขวดสีฟ้าเติมไนโตร · วงแดงบนถนนคือจุดที่ลูกไฟจะตก · ถนนขาดต้องเร่งให้พอถึงจะข้ามพ้น') + '</p></div></div></section>';
+    },
+    escover(q) {
+      const th = (set().lang || 'th') === 'th', o = (a, b) => th ? b : a, row = (a, b) => '<p class="note"><span>' + a + '</span> <b>' + b + '</b></p>';
+      return '<section class="screen"><div class="panel dlg esc-o"><span class="pix" style="color:var(--hot)">' + o(ESC_LV[Escape.lvl].en, 'ระดับ' + ESC_LV[Escape.lvl].th) + '</span><h2 style="color:' + (q.won ? 'var(--sun)' : 'var(--hot)') + '">' + (q.won ? o('You made it!', 'รอดแล้ว!') : o('The lava got you', 'ลาวากลืนไปแล้ว')) + '</h2>' + (q.best ? '<p class="pix" style="color:var(--sun)">' + o('New record', 'สถิติใหม่') + '</p>' : '') +
+        row(o('Distance', 'ระยะทาง'), q.m.toLocaleString('en-GB') + ' / ' + q.tot.toLocaleString('en-GB') + o(' m', ' ม.')) + (q.won ? row(o('Time', 'เวลา'), fmtTime(q.t)) + row(o('Out of six, you came', 'ออกมาได้เป็นคันที่'), q.place + ' / 6') : row(o('Cars that outlasted you', 'คันที่ยังรอดอยู่'), q.alive + ' / 6')) + row(o('Near misses', 'หลบลูกไฟเฉียดๆ'), q.dodge) +
+        '<button class="btn go" data-a="escgo">' + o('Again', 'หนีอีกครั้ง') + '</button><button class="btn" data-a="escape">' + o('Change car or level', 'เปลี่ยนรถหรือระดับ') + '</button></div></section>';
+    },
     pause() {
       const st = G.W.stage;
-      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + (st.circuit ? '' : 'SS' + (st.si + 1) + ' ') + st.name + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button>' + (st.raid && G.run.state === 'run' && !(G.run.svcT > 0) && !G.run.callT ? '<button class="btn" data-a="mech"><b>Call the mechanic</b> <small>+' + raidCallTime(G.run) + ' s</small></button>' : '') + '<button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="guide" data-v="pause">How to play</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button></div></section>';
+      return '<section class="screen"><div class="panel dlg"><span class="pix" style="color:var(--hot)">' + (st.escape ? (set().lang || 'th') === 'th' ? 'ภูเขาไฟระเบิด' : 'Eruption' : (st.circuit ? '' : 'SS' + (st.si + 1) + ' ') + st.name) + '</span><h2>Paused</h2><button class="btn go" data-a="resume">Resume</button>' + (st.raid && G.run.state === 'run' && !(G.run.svcT > 0) && !G.run.callT ? '<button class="btn" data-a="mech"><b>Call the mechanic</b> <small>+' + raidCallTime(G.run) + ' s</small></button>' : '') + '<button class="btn" data-a="restart">Restart stage</button><button class="btn" data-a="guide" data-v="pause">How to play</button><button class="btn" data-a="settings" data-v="pause">Settings</button><button class="btn" data-a="quit">Leave stage</button></div></section>';
     },
     results(o) {
       const st = G.W.stage, c = st.country, mt = medalTimes(st);
@@ -370,6 +383,7 @@ const UI = (() => {
     },
   };
   const AFTER = {
+    escape() { const c = $('esc-car'), id = Escape.car; View3D.show(c, id, Save.d.paint[id] || 0, 0.75, lookOf(id)); },
     raid() { document.querySelectorAll('[data-mini]').forEach(cv => drawMini(cv, STAGE_BY_ID[cv.dataset.mini], 14, 4)); drawCar($('pickcar'), Save.d.car, Save.d.paint[Save.d.car] || 0, 0.5); },
     style() { const e = document.querySelector('.styl').parentNode; e.scrollTop = styScroll; if (!touchMode && document.activeElement) document.activeElement.blur(); },
     shop() { const id = shopId, D = Save.d[id], draw = () => drawCar($('turn'), id, 0, ang), base = numBase(tunedSpec(id));
@@ -393,6 +407,8 @@ const UI = (() => {
   // ----- actions -----
   function act(a, v, el) {
     Audio2.init();
+    if (G.esc && a === 'restart') a = 'escgo'; if (G.esc && a === 'quit') a = 'escape';
+    if (a === 'escape') { Audio2.back(); show('escape'); return; } if (a === 'esccar') { Audio2.click(); Escape.turn(+v); show('escape'); return; } if (a === 'esclv') { Audio2.click(); Escape.lvl = +v; show('escape'); return; } if (a === 'escgo') { Audio2.click(); escStart(); return; }
     switch (a) {
       case 'title': Audio2.back(); show('title'); break;
       case 'rallies': Audio2.click(); show('rallies'); break;
@@ -733,6 +749,12 @@ const UI = (() => {
     const gpCar = st.gp ? 'formula' : Save.d.car; /* a grand prix is raced in Formula cars */
     loadStage(id, gpCar, Save.d.paint[gpCar] || 0, { ghost: g && (!st.gp || g.car === 'formula') ? g : null, mode, grid: mode === 'race' ? G.grid : null }).then(done);
   }
+  function escStart() { // the disaster run: no tyres to pick, no notes to read. Straight to it
+    const st = STAGE_BY_ID.esc1, car = Escape.car, th = (set().lang || 'th') === 'th'; if (View3D.view === '2d') View3D.view = 'high'; lastStage = st; results = null; G.grid = null; show(''); $('hud').hidden = true;
+    $('l-ss').textContent = th ? 'หนีภัยพิบัติ' : 'Disaster escape'; $('l-name').textContent = th ? 'ภูเขาไฟระเบิด' : 'Eruption'; $('l-blurb').textContent = th ? 'อย่าให้ลาวาตามทัน กระโดดข้ามถนนที่ขาด หลบลูกไฟ แล้วหนีไปให้สุดทาง' : 'Stay ahead of the lava, jump the broken road, dodge the fire.'; $('l-bar').style.width = '0'; $('l-wx').innerHTML = ''; $('loading').hidden = false; try { drawMini($('l-map'), st, 12, 3); } catch (e) { /* no map */ }
+    Audio2.music(false); Audio2.silence();
+    loadStage('esc1', car, Save.d.paint[car] || 0, { mode: 'race' }).then(() => { Escape.begin(Escape.lvl); $('loading').hidden = true; $('hud').hidden = false; noteIdx = 0; saidTo = -1; voiced = -1; noteKey = ''; lastSurf = -1; surfT = 0; deltaT = 0; $('h-notes').innerHTML = ''; $('h-delta').hidden = true; $('h-count').hidden = true; $('h-wrong').hidden = true; $('hud').classList.remove('race'); mapBase = null; applySettings(); G.W.bakedAll = true; });
+  }
   function pause() { if (G.state !== 'race' || G.run.state === 'done') return; G.state = 'paused'; Audio2.silence(); show('pause'); }
   function resume() { if (G.state !== 'paused') return; show(''); G.state = 'race'; G.last = performance.now(); }
 
@@ -782,7 +804,7 @@ const UI = (() => {
     if (car.on && car.surf !== lastSurf && run.state === 'run') { if (lastSurf >= 0 && car.surf < 9) { $('h-surf').textContent = SURFS[car.surf].name; $('h-surf').hidden = false; surfT = 2.2; } lastSurf = car.surf; }
     if (surfT > 0) { surfT -= dt; if (surfT <= 0) $('h-surf').hidden = true; }
     // pace notes
-    if (set().notes && run.state !== 'done') {
+    if (set().notes && !G.esc && run.state !== 'done') {
       const notes = tr.notes;
       while (noteIdx < notes.length && (notes[noteIdx].i1 != null ? Math.min(notes[noteIdx].i + 6, notes[noteIdx].i1) : notes[noteIdx].i) < car.fi) noteIdx++;
       const look = (car.speed * 2.3 * gamePace() + 90) / STEP; /* the same warning in real seconds at any pace */
@@ -855,6 +877,7 @@ const UI = (() => {
       c.fillStyle = '#ff5a1f'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(inf.ox + (car.x - inf.m.x0) * inf.sc, inf.oy + (car.y - inf.m.y0) * inf.sc, 3.5, 0, TAU); c.fill(); c.stroke();
     }
     // results after a breath
+    if (G.esc) { Escape.hud(); return; }
     if (run.state === 'out' && screen === '') { Audio2.call(['done_ok']); if (run.W.stage.raid) { results = bankRaid(run, G); show('rday', results); } else show('dnf', run.W.stage); }
     if (run.state === 'done' && results && run.doneT > 1.7 && screen === '') { show(results.drifted ? 'dresults' : results.raid ? 'rday' : results.race ? 'cresults' : results.quali ? 'quali' : 'results', results); if (results.medal) Audio2.medal(results.medal); }
   };
@@ -948,7 +971,8 @@ const UI = (() => {
     Save.load(); applyAllCustom(); syncCustom();
     bindInput();
     applySettings();
-    show('title');
+    if (window.ESC_LAB && !Save.d.set.lang) { Save.d.set.lang = 'th'; if (window.thaiRefresh) setTimeout(window.thaiRefresh, 0); }
+    show(window.ESC_LAB ? 'escape' : 'title');
     Save.initCloud(() => { applyAllCustom(); syncCustom(); applySettings(); if (screen === 'title') show('title'); else toast('Progress loaded from your account'); });
     const ns = nextStage();
     loadStage(ns.id, 'kestrel', 0, { attract: true, quiet: true }).then(() => { G.W.bakedAll = true; });
