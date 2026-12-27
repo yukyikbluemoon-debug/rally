@@ -39,9 +39,9 @@ const ESC_ST = { // what differs from one disaster to the next: v scales the pac
   tg1: { en: 'Tandem drift', th: 'ดริฟท์คู่', v: 1 },
 };
 const Escape = (() => {
-  const L = (en, th) => (Save.d.set.lang || 'th') === 'th' ? th : en, M = 7.5; // units to a metre on the dials
-  const KEY = 'dustline-escape'; let rec = {}; try { rec = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* starts empty */ }
-  let S = null, lvl = 1, carI = 0, sid = 'esc1'; const Z = () => ESC_ST[sid], ZL = (k) => L(Z()[k][0], Z()[k][1]), snow = () => sid === 'esc2'; const A = { rec, get st() { return sid; }, set st(v) { sid = ESC_ST[v] ? v : 'esc1'; }, get key() { return (snow() ? 'snow-' : '') + ESC_LV[lvl].id; }, get S() { return S; }, get lvl() { return lvl; }, set lvl(v) { lvl = v; }, get car() { return snow() ? 'untruck' : sid === 'tg1' ? TG_CARS[carI % TG_CARS.length] : ESC_CARS[carI % ESC_CARS.length]; }, turn(d) { const n = sid === 'tg1' ? TG_CARS.length : ESC_CARS.length; carI = (carI % n + d + n) % n; } };
+  const L = (en, th) => (Save.d.set.lang || DEFAULT_LANG) === 'th' ? th : en, M = 7.5; // units to a metre on the dials
+  const book = () => Save.d.esc || (Save.d.esc = {});
+  let S = null, lvl = 1, carI = 0, sid = 'esc1'; const Z = () => ESC_ST[sid], ZL = (k) => L(Z()[k][0], Z()[k][1]), snow = () => sid === 'esc2'; const A = { word: L, get rec() { return book(); }, get st() { return sid; }, set st(v) { sid = ESC_ST[v] ? v : 'esc1'; }, get key() { return (snow() ? 'snow-' : '') + ESC_LV[lvl].id; }, get S() { return S; }, get lvl() { return lvl; }, set lvl(v) { lvl = v; }, get car() { return snow() ? 'untruck' : sid === 'tg1' ? TG_CARS[carI % TG_CARS.length] : ESC_CARS[carI % ESC_CARS.length]; }, turn(d) { const n = sid === 'tg1' ? TG_CARS.length : ESC_CARS.length; carI = (carI % n + d + n) % n; } };
   const rnd = (a, b) => a + Math.random() * (b - a), living = () => [G.run].concat(G.rivals).filter(r => r.state === 'run' || r.state === 'count');
   const at = (tr, i, d) => { const k = clamp(Math.round(i), 0, tr.n - 1), a = tr.a[k]; return [tr.x[k] - Math.sin(a) * d, tr.y[k] + Math.cos(a) * d, a]; };
   A.begin = (level) => { // everything that will go wrong, laid out along the road before the start
@@ -149,11 +149,11 @@ const Escape = (() => {
   const poolIn = (e, df, d, w) => { const t = df / e.n, x = e.in + Math.sin(e.s + df * 0.7) * 4, bulge = Math.sin(clamp(t, 0, 1) * Math.PI); return e.side * d > w - (w - x) * Math.pow(bulge, 0.45); };
   const treeTip = (e, tr) => { const w = tr.w[clamp(e.i | 0, 0, tr.n - 1)]; return e.side * (w + 26 - e.len); }; // how far across the road the trunk reaches
   A.rescue = (run) => { const c = run.car, tr = run.W.track; placeCar(run.W, c, clamp(c.fi + 2, 0, tr.n - 1)); c.vx = Math.cos(c.a) * 90; c.vy = Math.sin(c.a) * 90; run.resets++; run._ln = 0; if (me(run)) say(L('Back on the road', 'กลับขึ้นถนน')); };
-  function finish(won) {
+  function finish(won) { const rec = book();
     S.done = 1; const run = G.run, tr = G.W.track, m = Math.round(clamp(run.car.fi - tr.startI, 0, tr.finishI - tr.startI) * STEP / M), id = A.key, old = rec[id] || { m: 0, t: 0, n: 0 }, mine = run.saved || 0, best = snow() ? won && mine > (old.s || 0) : won ? !old.n || S.t < old.t : !old.n && m > old.m;
     const o = { won, m, t: run.finishT || run.t, tot: Math.round((tr.finishI - tr.startI) * STEP / M), place: won ? (run.place || G.finished + 1) : S.alive + 1, alive: S.alive, best, hits: S.hits || 0, dodge: S.dodge || 0, snow: snow(), saved: mine, total: S.total, convoy: [run].concat(G.rivals).map(r => [r === run ? L('You', 'คุณ') : r.name, r.saved || 0]) };
     if (won) old.s = Math.max(old.s || 0, mine); o.stars = !won ? 0 : mine >= S.total * 0.6 ? 3 : mine >= S.total * 0.35 ? 2 : 1;
-    if (won) { old.n = (old.n || 0) + 1; if (!old.t || o.t < old.t) old.t = o.t; old.m = o.tot; } else if (m > old.m) old.m = m; rec[id] = old; try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) { /* not kept */ }
+    if (won) { old.n = (old.n || 0) + 1; if (!old.t || o.t < old.t) old.t = o.t; old.m = o.tot; } else if (m > old.m) old.m = m; rec[id] = old; o.pay = escPay(run, sid, lvl, won, { stars: o.stars });
     if (won) Audio2.medal(3); Audio2.rumble(0); hud(false); UI.show('escover', o);
   }
   A.quit = () => { S = G.esc = null; Audio2.rumble(0); hud(false); };

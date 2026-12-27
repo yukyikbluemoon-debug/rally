@@ -393,3 +393,9 @@ html.th .bar h2,html.th .dlg h2{line-height:1.75;padding-top:.12em;margin-top:-.
 @media (max-height:480px) and (orientation:landscape){#h-tgmap{top:58px;height:27vh}}
 @media (orientation:portrait){#h-tgmap{top:22%;height:24vh}}
 @media (max-height:480px) and (orientation:landscape){#h-tgmap{height:24vh}}
+/* special modes: one card each */
+.spcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.spc{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px;cursor:pointer;color:inherit;font:inherit;min-height:84px}
+.spc i{flex:none;width:58px;height:58px;border-radius:6px}.spc span{flex:1;min-width:0}.spc b{display:block;font-family:var(--disp);font-weight:800;font-size:23px;line-height:1.25}.spc em{display:block;font-style:normal;font-size:14px;line-height:1.45;opacity:.8}
+.spc small{flex:none;max-width:92px;text-align:right;font-size:13px;color:var(--sun)}.spc:hover,.spc:focus-visible{outline:2px solid var(--hot)}
+.esc-pay{margin:6px 0;text-align:center}
