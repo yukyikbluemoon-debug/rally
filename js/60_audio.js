@@ -120,7 +120,7 @@ const Audio2 = (() => {
     // crowd: loud near the start, finish and fan zones
     const tr = run.W.track; let near = 0;
     const fi = car.fi, dz = (i) => clamp(1 - Math.abs(fi - i) / 60, 0, 1);
-    near = Math.max(dz(tr.startI - 6), dz(tr.finishI + 10));
+    near = Math.max(run.W.stage.escape ? 0 : dz(tr.startI - 6), dz(tr.finishI + 10));
     for (const z of tr.zones) if (z.t === 'crowd') near = Math.max(near, dz((z.i0 + z.i1) / 2));
     crowdNear += (near - crowdNear) * Math.min(1, dt * 3);
     crowdGain.gain.setTargetAtTime(crowdNear * 0.11 * gainM, t, 0.1);

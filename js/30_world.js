@@ -404,7 +404,8 @@ function placeScenery(W) {
   const hw = (i) => tr.w[clamp(Math.round(i), 0, tr.n - 1)];
   const at = (fi, off) => trackPoint(tr, clamp(fi, 0, tr.n - 1.001), off, P);
   const curvAt = (i) => Math.abs(tr.k[clamp(Math.round(i), 0, tr.n - 1)]);
-  const person = (x, y, rot) => { const k = (rnd() * 8) | 0; mIdx('p' + k + 'a'); mIdx('p' + k + 'b'); return add('p' + k + 'a', x, y, rot, { anim: 1, space: 2.2 }); };
+  const person = (x, y, rot) => { if (W.stage.escape && Q0(x, y) < tr.finishI - 60) return -1; /* everyone has left already */ const k = (rnd() * 8) | 0; mIdx('p' + k + 'a'); mIdx('p' + k + 'b'); return add('p' + k + 'a', x, y, rot, { anim: 1, space: 2.2 }); };
+  const Q0 = (x, y) => tr.index.nearest(x, y);
   const faceRoad = (side, a) => side > 0 ? a - Math.PI : a;
   const arch = (name, i) => {
     at(i, 0); add(name, P.x, P.y, P.a, { force: 1, col: 0 });
@@ -423,10 +424,11 @@ function placeScenery(W) {
     }
   };
   // start and finish
-  if (!tr.loop) { arch('arch_start', tr.startI); arch('arch_finish', tr.finishI); } // the arches are too narrow for a circuit
-  crowd(tr.startI - 34, tr.startI + 22, -1, 3); crowd(tr.startI - 34, tr.startI + 22, 1, 3);
+  if (!tr.loop && !W.stage.escape) { arch('arch_start', tr.startI); arch('arch_finish', tr.finishI); } // the arches are too narrow for a circuit
+  if (W.stage.escape) for (let i = 4; i < tr.startI + 260; i += 7) for (const sd of [-1, 1]) if (rnd() < (i < tr.startI + 90 ? 0.55 : 0.22)) { at(i, sd * (hw(i) + 14 + rnd() * 16)); add('parked' + ((rnd() * 5) | 0), P.x, P.y, P.a + (rnd() - 0.5) * 2.2, {}); } /* cars left where they stopped */
+  if (!W.stage.escape) { crowd(tr.startI - 34, tr.startI + 22, -1, 3); crowd(tr.startI - 34, tr.startI + 22, 1, 3); }
   crowd(tr.finishI - 30, tr.finishI + 50, -1, 3); crowd(tr.finishI - 30, tr.finishI + 50, 1, 3);
-  if (!th.gp) { // service park behind the start, time control after the finish
+  if (!th.gp && !W.stage.escape) { // service park behind the start, time control after the finish
     const i = tr.startI - 30, h = hw(i);
     at(i, -(h + 52)); add('service', P.x, P.y, P.a, {}); at(i + 9, -(h + 50)); add('van', P.x, P.y, P.a + 0.2, {});
     at(i, h + 50); add('gazebo0', P.x, P.y, P.a, {}); at(i + 8, h + 54); add('van', P.x, P.y, P.a + Math.PI - 0.15, {});

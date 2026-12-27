@@ -2,25 +2,25 @@
 // ==== 72_escape.js ====
 // ---------- disaster escape: the volcano goes up, and the lava comes after you ----------
 const ESC_LV = [ // v: the lava's speed at the start and what it gains by the end; n: how thick the trouble falls
-  { id: 'easy', en: 'Easy', th: 'ง่าย', v: 128, up: 26, n: 0.75 },
-  { id: 'mid', en: 'Normal', th: 'กลาง', v: 143, up: 32, n: 1 },
-  { id: 'hard', en: 'Hard', th: 'โหด', v: 162, up: 42, n: 1.35 },
+  { id: 'easy', en: 'Easy', th: 'ง่าย', v: 148, up: 28, n: 0.75 },
+  { id: 'mid', en: 'Normal', th: 'กลาง', v: 164, up: 34, n: 1 },
+  { id: 'hard', en: 'Hard', th: 'โหด', v: 180, up: 40, n: 1.35 },
 ];
 const ESC_CARS = ['kestrel', 'hopper', 'viper', 'atlas', 'bushman', 'sabre'];
 { // the road: always heading away from the volcano, so it never crosses itself. Bends, then a leap, then bends
-  let s = 90721; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, out = ['s260']; let h = 0;
+  let s = 90721; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, out = ['v420', 's420']; let h = 0;
   const bend = () => { const dir = h > 35 ? -1 : h < -35 ? 1 : rnd() < 0.5 ? -1 : 1, room = 72 - dir * h, deg = Math.round(Math.min(room, 22 + rnd() * 46)), r = Math.round(120 + rnd() * 170); h += dir * deg; out.push((dir < 0 ? 'l' : 'r') + deg + ',' + r, 's' + Math.round(60 + rnd() * 110)); };
   const leap = (n) => out.push('s150', 'j', 'k' + n, 's330');
-  const SEC = [['dirt', 0], ['tarmac', 9], ['dirt', 0], ['tarmac', 11], ['dirt', 12], ['tarmac', 0], ['dirt', 13], ['tarmac', 14], ['dirt', 0], ['tarmac', 15], ['dirt', 16]];
-  SEC.forEach(([surf, gap], i) => { out.push('t' + surf); const n = 4 + (rnd() * 3 | 0); for (let k = 0; k < n; k++) bend(); if (i === 4) out.push('s190', 'g', 's240'); if (gap) leap(gap); });
-  out.push('ttarmac', 's260', 'j', 'k19', 's300');
+  const SEC = [0, 11, 0, 13, 14, 0, 16, 0, 17, 0, 18, 0, 20];
+  SEC.forEach((gap, i) => { const n = 4 + (rnd() * 3 | 0); for (let k = 0; k < n; k++) bend(); if (i === 4) out.push('s190', 'g', 's240'); if (gap) leap(gap); });
+  out.push('s260', 'j', 'k23', 's300');
   const is = COUNTRIES.find(c => c.id === 'is'), T = is.theme;
-  const theme = Object.assign({}, T, { lava: true, ground: [0x2a2524, 0x342d2b, 0x3e3532, 0x4a3f3a], ground2: [0x1e1b1c, 0x282324, 0x332c2b, 0x3e3533], floor: [0x2e2624, 0x382e2b, 0x443733, 0x50413b],
+  const theme = Object.assign({}, T, { lava: true, lanes: 4, ground: [0x2a2524, 0x342d2b, 0x3e3532, 0x4a3f3a], ground2: [0x1e1b1c, 0x282324, 0x332c2b, 0x3e3533], floor: [0x2e2624, 0x382e2b, 0x443733, 0x50413b],
     tuftC: [0x6a4a3a, 0x241c1a], tuft: 'sand', water: [0xc83206, 0xff6a10, 0xffa228], shore: [0x2a1512, 0x5a1c0c], lake: 0.6, lakeScale: 420,
     road: { dirt: { c: [0x4a3c36, 0x574640, 0x64514a, 0x725d54] }, gravel: { c: [0x4a3c36, 0x574640, 0x64514a, 0x725d54] } }, cliff: [0x1a1213, 0x2a1d1c, 0x3a2826, 0x4c3631],
     forest: { thr: 0.5, dens: 0.42, m: [['barebirch0', 4], ['barebirch1', 4], ['boulder1', 2], ['boulder2', 2]] }, open: { dens: 0.1, m: [['boulder0', 3], ['boulder1', 3], ['boulder2', 2], ['barebirch0', 2]] }, side: { dens: 0.24, m: [['boulder0', 4], ['boulder1', 1]] },
     herdEvery: 1e9, campEvery: 1e9 });
-  const country = Object.assign({}, is, { id: 'is', name: 'Volcano', rally: 'Escape', surf: 'dirt', width: 66, theme });
+  const country = Object.assign({}, is, { id: 'is', name: 'Volcano', rally: 'Escape', surf: 'tarmac', width: 100, theme });
   STAGE_BY_ID.esc1 = { id: 'esc1', name: 'Eruption', tod: 'volcano', weather: 'clear', blurb: 'The mountain is awake. Drive.', country, ci: COUNTRIES.indexOf(is), si: 0, no: 90, escape: true, script: out.join(' ') };
 }
 const Escape = (() => {
@@ -34,31 +34,34 @@ const Escape = (() => {
     S = G.esc = { Lv, lava: tr.startI - 95, gaps: [], ev: [], bombs: [], rocks: [], out: 0, n: 0, gap: 999, t: 0, over: 0, msgT: 0, bombT: 5, quake: 0, burst: [], near: 0, near1: 0, intro: 1 };
     for (const m of tr.marks) if (m.t === 'gap') S.gaps.push({ i0: m.i + 1, i1: m.i + 1 + m.n });
     S.end = S.gaps[S.gaps.length - 1].i0; const clear = (i, r) => S.gaps.every(g => i < g.i0 - r || i > g.i1 + r * 0.7) && tr.marks.every(m => m.t !== 'gorge' || Math.abs(m.i - i) > 55);
-    const kinds = ['pool', 'tree', 'can', 'boulder', 'pool', 'boulder', 'tree', 'can']; let q = Math.random() * 8 | 0, side = Math.random() < 0.5 ? -1 : 1;
+    const kinds = ['pool', 'wreck', 'tree', 'can', 'boulder', 'wreck', 'pool', 'boulder', 'tree', 'wreck', 'can']; let q = Math.random() * 11 | 0, side = Math.random() < 0.5 ? -1 : 1;
     for (let i = tr.startI + 190; i < S.end - 90;) {
-      const p = (i - tr.startI) / (S.end - tr.startI), k = kinds[q++ % 8];
+      const p = (i - tr.startI) / (S.end - tr.startI), k = kinds[q++ % 11];
       if (clear(i, 62)) { side = Math.random() < 0.7 ? -side : side; const w = tr.w[i | 0];
-        if (k === 'pool') S.ev.push({ k, i, n: rnd(14, 26), side, in: rnd(-3, 5), s: Math.random() * 9 });
+        if (k === 'pool') S.ev.push({ k, i, n: rnd(18, 34), side, in: rnd(-3, 5), s: Math.random() * 9 });
         else if (k === 'tree') S.ev.push({ k, i, side, fall: 0, len: w * 1.12 + 26, on: 0 });
         else if (k === 'boulder') S.ev.push({ k, i, side, d: side * 130, on: 0, v: rnd(52, 74) * -side, r: rnd(8, 11) });
+        else if (k === 'wreck') { const ln = [-1.5, -0.5, 0.5, 1.5], a = Math.random() * 4 | 0, two = Math.random() < 0.3 + p * 0.5; for (const x of two ? [a, (a + 1 + (Math.random() * 2 | 0)) % 4] : [a]) S.ev.push({ k, i: i + rnd(-3, 3), d: ln[x] * w / 2, rot: rnd(-1.4, 1.4), m: getModel('parked' + (Math.random() * 5 | 0)) }); }
         if (k === 'can' || Math.random() < 0.22) S.ev.push({ k: 'can', i: i + (k === 'can' ? 0 : 7), d: k === 'can' ? rnd(-0.6, 0.6) * w : side * w * 0.72 });
       }
       i += rnd(62, 98) / Lv.n * (1.15 - p * 0.35);
     }
-    // five others run for it too
-    const sk = [1, 0.97, 0.94, 0.91, 0.88], ids = CARS.filter(c => c.id !== G.run.car.spec.id && !isCustom(c.id) && c.id !== 'formula' && c.id !== 'tuk'); const f = Math.random() * ids.length | 0;
-    G.rivals = sk.map((skill, i) => { const r = makeRun(W, 'kestrel', 0, undefined, {}); r.body = ids[(f + i) % ids.length].id; r.car.model = carModel(r.body, i); r.look = rivalLook(i); r.skill = skill; r.sk0 = skill; r.name = GP_NAMES[i]; r.home = r.lane = ((i % 3) - 1) * 18; r.inp = { steer: 0, thr: 0, brk: 0, hb: false }; r.nosCap = r.nos = 2.5; r.tyre = G.run.tyre; r.easy = true;
-      placeCar(W, r.car, tr.startI - 2 + (i >> 1) * 8 + (i & 1) * 3); r.car.x -= Math.sin(r.car.a) * (i & 1 ? 17 : -17); r.car.y += Math.cos(r.car.a) * (i & 1 ? 17 : -17); return r; });
-    placeCar(W, G.run.car, tr.startI - 14); G.run.easy = true; S.alive = G.rivals.length + 1; G.run.nosCap = Math.max(G.run.nosCap, 4); G.run.nos = G.run.nosCap; hud(true);
+    // fifteen others run for it too, four abreast
+    const sk = Array.from({ length: 15 }, (_, i) => 1.02 - i * 0.0125).sort(() => Math.random() - 0.5), NM = GP_NAMES.concat(['Kowalski', 'Tanaka', 'Silva', 'Novak', 'Okoye', 'Larsen', 'Duarte', 'Chaiya']), LN = [-37.5, -12.5, 12.5, 37.5], ids = CARS.filter(c => c.id !== G.run.car.spec.id && !isCustom(c.id) && c.id !== 'formula' && c.id !== 'tuk'); const f = Math.random() * ids.length | 0;
+    G.rivals = sk.map((skill, i) => { const r = makeRun(W, 'kestrel', 0, undefined, {}); r.body = ids[(f + i) % ids.length].id; r.car.model = carModel(r.body, i % 4); r.look = rivalLook(i); r.skill = skill; r.sk0 = skill; const slot = i < 13 ? i : i + 1, row = slot >> 2, col = slot & 3; r.name = NM[i]; r.home = r._ln = r.lane = LN[col]; r.inp = { steer: 0, thr: 0, brk: 0, hb: false }; r.nosCap = r.nos = 2.5; r.tyre = G.run.tyre; r.easy = true;
+      const put = (c, row, d) => { placeCar(W, c, tr.startI + 25 - row * 10); c.x -= Math.sin(c.a) * d; c.y += Math.cos(c.a) * d; }; put(r.car, row, LN[col]); if (i === 0) { put(G.run.car, 3, LN[1]); G.run._ln = LN[1]; } return r; });
+    S.fires = []; { const nm = []; for (const k in W.modelIdx) nm[W.modelIdx[k]] = k; for (let i = 0; i < W.ox.length && S.fires.length < 9; i++) if (/^(cottage|cabin|chapel)/.test(nm[W.om[i]] || '') && i % 2) S.fires.push([W.ox[i], W.oy[i], i]); } G.run.easy = true; S.alive = G.rivals.length + 1; G.run.nosCap = Math.max(G.run.nosCap, 4); G.run.nos = G.run.nosCap; hud(true);
   };
   // where a robot should be on the road to miss what is coming
   A.lane = (r) => {
-    const tr = r.W.track, c = r.car, w = tr.w[clamp(c.fi | 0, 0, tr.n - 1)]; let want = r === G.run ? 0 : r.home0 == null ? (r.home0 = r.home) : r.home0, best = 1e9;
+    const tr = r.W.track, c = r.car, w = tr.w[clamp(c.fi | 0, 0, tr.n - 1)]; const own = r === G.run ? -12.5 : r.home; let want = own, best = 1e9; const free = (s) => own * s > 0 ? own : -own; /* which half is open: keep your lane if it is on that side */
+    for (const o of [G.run].concat(G.rivals)) { if (o === r || o.state !== 'run') continue; const d = (o.car.fi - c.fi) * STEP; if (d > 8 && d < 85 && Math.abs(o.car.d - c.d) < 17 && o.car.speed < c.speed + 4) { want = c.d + (o.car.d > c.d ? -25 : 25); if (Math.abs(want) > w - 12) want = c.d - Math.sign(c.d) * 25; break; } }
     for (const e of S.ev) { const d = e.i - c.fi; if (d < -((e.n || 0) + 2) || d > 75 || d > best || e.gone) continue;
-      if (e.k === 'pool') { best = d; want = -e.side * w * 0.52; } else if (e.k === 'tree') { best = d; want = -e.side * w * 0.62; }
+      if (e.k === 'pool') { best = d; want = free(-e.side); } else if (e.k === 'tree') { best = d; want = free(-e.side); }
+      else if (e.k === 'wreck') { if (Math.abs(e.d - want) < 21) { best = d; want = Math.abs(e.d) > w * 0.6 ? e.d - Math.sign(e.d) * 25 : e.d + (c.d > e.d ? 25 : -25); } }
       else if (e.k === 'boulder' && e.on) { best = d; const tt = d * STEP / Math.max(c.speed, 60), x = e.d + e.v * tt; want = x > 0 ? x - 34 : x + 34; } }
     for (const b of S.bombs.concat(S.rocks)) { const d = b.i - c.fi; if (d < -2 || d > 55 || d > best) continue; if (Math.abs(b.d - want) < 28) { best = d; want = b.d > 0 ? b.d - 32 : b.d + 32; } }
-    for (const g of S.gaps) if (g.i0 - c.fi > -4 && g.i0 - c.fi < 34) want = clamp(c.d, -20, 20);
+    for (const g of S.gaps) if (g.i0 - c.fi > -4 && g.i0 - c.fi < 34) want = clamp(c.d, -38, 38);
     r._ln = (r._ln || 0) + clamp(clamp(want, -w + 13, w - 13) - (r._ln || 0), -0.75, 0.75); return r._ln;
   };
   const say = (t, big) => { S.msg = t; S.msgT = big || 1.6; }, me = (r) => r === G.run;
@@ -76,11 +79,12 @@ const Escape = (() => {
     S.lava = Math.min(S.lava + v * dt / STEP, S.end + 3); S.gap = g;
     if (run.state === 'run') { S.near = g < 150 ? S.near + dt : 0; if (g < 90 && S.t > (S.warn || 0)) { S.warn = S.t + 5; say(L('It is right behind you!', 'ลาวาจี้ท้ายแล้ว!')); UI.haptic(30); } }
     for (const r of all) { const c = r.car; r.cond = { heat: 0.3, tyre: 1, susp: 1, fuel: 1, hot: false, pull: 1 };
-      if (r !== run) { const d = (c.fi - me0.fi) * STEP; const lg = (c.fi - S.lava) * STEP; r.skill = r.sk0 * (d > 420 ? 0.8 : d > 200 ? 0.93 : lg < 170 && p < 0.2 + 0.13 * G.rivals.length ? 1.12 : 1); }
+      if (r !== run) { const d = (c.fi - me0.fi) * STEP; const lg = (c.fi - S.lava) * STEP; r.skill = r.sk0 * (d > 420 ? 0.8 : d > 200 ? 0.93 : 1); if (G.rivals.length > 15 - 12.5 * Math.pow(p, 0.9) && lg < 330 && !(r.fallT > 0)) { r.skill = r.sk0 * 1.12; const k = 1 + (lg < 130 ? 0.55 : 0.2) * dt; if (c.speed > 30 && c.speed < 285) { c.vx *= k; c.vy *= k; } r.nos = Math.max(r.nos, 0.4); } /* the pack thins out bit by bit, all the way to the end */
+        if (S.t < 6 || Math.abs(d) > 60) c.cool = Math.max(c.cool, 0.2); /* they don't knock each other out */ }
       if (r.fallT > 0) { r.fallT -= dt; c.sink = Math.min(0.5, c.sink + dt * 0.9); c.vx = c.vy = 0; if (r.fallT <= 0) { placeCar(W, c, r.fallTo); r._ln = 0; c.vx = Math.cos(c.a) * 120; c.vy = Math.sin(c.a) * 120; r.hc = S.t + 1; } }
       else if (!c.air) for (const q of S.gaps) if (c.fi > q.i0 + 1 && c.fi < q.i1 - 0.6 && Math.abs(c.d) < 210) { r.fallT = 0.75; r.fallTo = q.i1 + 5; c.sink = 0.01; sparks(c.x, c.y, 26, 90); if (me(r)) { say(L('Too slow for the jump!', 'ช้าไป ตกเหว!')); Audio2.splash(); cam.shake = 1; UI.haptic(80); } break; }
       if (c.fi < S.lava - 1 && !(r === run && S.over)) { sparks(c.x, c.y, 40, 120, 4, 3); smoke(c.x, c.y, 8); r.state = 'caught'; r.caughtT = S.t;
-        if (me(r)) { S.over = 1; S.overT = 0; c.vx *= 0.3; c.vy *= 0.3; cam.shake = 1; Audio2.crash(1); Audio2.splash(); UI.haptic(200); say(L('Swallowed!', 'โดนลาวากลืน!'), 3); } else { G.rivals = G.rivals.filter(o => o !== r); say(r.name + L(' is gone', ' โดนลาวากลืน!')); Audio2.boom(0.5); } }
+        if (me(r)) { S.over = 1; S.overT = 0; c.vx *= 0.3; c.vy *= 0.3; cam.shake = 1; Audio2.crash(1); Audio2.splash(); UI.haptic(200); say(L('Swallowed!', 'โดนลาวากลืน!'), 3); } else { G.rivals = G.rivals.filter(o => o !== r); if (S.msgT <= 0) say(r.name + L(' is gone', ' โดนลาวากลืน!')); if (S.gap < 700) Audio2.boom(0.4); } }
     }
     S.alive = G.rivals.length + (run.state === 'caught' ? 0 : 1);
     if (run.state === 'caught') { const c = me0; c.sink = Math.min(0.55, (c.sink || 0) + dt * 0.5); c.vx *= 1 - 3 * dt; c.vy *= 1 - 3 * dt; if (Math.random() < 0.3) sparks(c.x, c.y, 2, 50, 4, 3); if ((S.overT += dt) > 2.4 && !S.done) finish(false); }
@@ -94,6 +98,7 @@ const Escape = (() => {
       for (const r of all) { const c = r.car, df = c.fi - e.i; if (r.state !== 'run' || r.fallT > 0) continue;
         if (e.k === 'pool') { if (df > 0 && df < e.n && !(c.z > 3) && poolIn(e, df, c.d, tr.w[e.i | 0])) { const k = 1 - 1.5 * dt; c.vx *= k; c.vy *= k; c.bump = 1; if (Math.random() < 0.6) sparks(c.x, c.y, 2, 60); if (me(r) && !(r.pc > S.t)) { say(L('Lava pool! Tyres burning', 'เหยียบลาวา ยางไหม้!')); Audio2.splash(); UI.haptic(50); cam.shake = Math.min(1, cam.shake + 0.5); S.hits = (S.hits || 0) + 1; } r.pc = S.t + 0.8; } }
         else if (e.k === 'can') { if (Math.abs(df) < 3 && Math.abs(c.d - e.d) < 15 && c.z < 14) { e.gone = 1; r.nos = Math.min(r.nosCap + 2, r.nos + 1.6); if (me(r)) { say(L('+ Nitro', '+ ไนโตร')); Audio2.chime(); } break; } }
+        else if (e.k === 'wreck') { const dx = Math.abs(df * STEP), dy = Math.abs(c.d - e.d); if (dx < 17 && dy < 13 && c.z < 9 && hurt(r, 0.45, 1.8, L('Hit a wreck!', 'ชนรถที่จอดทิ้ง!'))) { e.gone = 1; const q = at(tr, e.i, e.d); smoke(q[0], q[1], 8, '#3a3236'); sparks(q[0], q[1], 18, 110); debris.push({ m: e.m, x: q[0], y: q[1], z: 4, vx: c.vx * 1.5, vy: c.vy * 1.5, vz: 150, rot: q[2] + e.rot, w: rnd(-7, 7), life: 2.4 }); break; } }
         else if (e.k === 'tree') { if (e.fall > 0.9 && Math.abs(df) < 2.6 && c.z < 7 && c.d * e.side > e.side * treeTip(e, tr) * 1 - 5) { if (hurt(r, 0.42, 0, L('Hit the tree!', 'ชนต้นไม้!'))) { e.gone = 1; const q = at(tr, e.i, c.d); smoke(q[0], q[1], 6, '#5a4a44'); sparks(q[0], q[1], 10, 80); break; } } }
         else if (e.k === 'boulder' && e.on && Math.abs(df * STEP) < e.r + 10 && Math.abs(c.d - e.d) < e.r + 6 && c.z < e.r) { if (hurt(r, 0.4, 2.6, L('Boulder!', 'โดนหินกลิ้งชน!'))) { e.gone = 1; const q = at(tr, e.i, e.d); smoke(q[0], q[1], 8, '#4a3c38'); for (let k = 0; k < 14; k++) spawnP(1, q[0], q[1], 6, rnd(-90, 90), rnd(-90, 90), rnd(50, 150), 0.9, 4, 0, k & 1 ? '#5a4a46' : '#3a302e'); break; } } }
     }
@@ -147,11 +152,15 @@ const Escape = (() => {
   A.items = (K, add) => {
     if (!S) return; const { p3, seg, ball, glow, proj, T, glowC, poly } = K, cx = K.cx, tr = G.W.track, t = K.t, J = [0, 0, 0], shine = (p, r, col, a) => { if (!proj(p, J)) return; cx.globalCompositeOperation = 'lighter'; glow(J[0], J[1], K.foc * r / J[2], col, a); cx.globalCompositeOperation = 'source-over'; };
     for (const e of S.ev) { if (e.gone || e.k === 'pool' || Math.abs(e.i - G.run.car.fi) > 320) continue; const q = at(tr, e.i, e.k === 'tree' ? e.side * 20 : e.d);
-      if (e.k === 'can') add(q[0], q[1], () => { const b = 0.75 + Math.sin(t * 4 + e.i) * 0.14, o = Math.cos(t * 3 + e.i); shine(p3(q[0], q[1], b), 2.1, '60,170,255', 0.55); seg(p3(q[0], q[1], b - 0.5), p3(q[0], q[1], b + 0.5), 0.62 * (0.75 + 0.25 * Math.abs(o)), '#1f86ff'); seg(p3(q[0], q[1], b - 0.12), p3(q[0], q[1], b + 0.16), 0.64 * (0.75 + 0.25 * Math.abs(o)), '#eaf6ff'); seg(p3(q[0], q[1], b + 0.5), p3(q[0], q[1], b + 0.68), 0.26, '#c8d2dc'); });
+      if (e.k === 'wreck') add(q[0], q[1], () => { K.mesh(e.m, q[0], q[1], q[2] + e.rot); for (let k = 0; k < 4; k++) { const f = (t * 0.6 + k * 0.25) % 1; ball(p3(q[0] + Math.sin(k * 3 + t) * 4, q[1] + 4, 1.2 + f * 2.6), 0.3 + f * 0.6, 'rgba(40,32,34,' + (0.5 * (1 - f)).toFixed(2) + ')'); } if ((t * 2.4 + e.i | 0) & 1) for (const s of [-1, 1]) shine(p3(q[0] - Math.cos(q[2] + e.rot) * 12 - Math.sin(q[2] + e.rot) * 5 * s, q[1] - Math.sin(q[2] + e.rot) * 12 + Math.cos(q[2] + e.rot) * 5 * s, 0.75), 1.5, '255,150,20', 0.9); });
+      else if (e.k === 'can') add(q[0], q[1], () => { const b = 0.75 + Math.sin(t * 4 + e.i) * 0.14, o = Math.cos(t * 3 + e.i); shine(p3(q[0], q[1], b), 2.1, '60,170,255', 0.55); seg(p3(q[0], q[1], b - 0.5), p3(q[0], q[1], b + 0.5), 0.62 * (0.75 + 0.25 * Math.abs(o)), '#1f86ff'); seg(p3(q[0], q[1], b - 0.12), p3(q[0], q[1], b + 0.16), 0.64 * (0.75 + 0.25 * Math.abs(o)), '#eaf6ff'); seg(p3(q[0], q[1], b + 0.5), p3(q[0], q[1], b + 0.68), 0.26, '#c8d2dc'); });
       else if (e.k === 'boulder') { if (e.on) add(q[0], q[1], () => { const r = e.r * 0.18 * 1.12, c = p3(q[0], q[1], r); shine(c, r * 2.4, '255,90,20', 0.4); ball(c, r, T(66, 50, 46)); ball([c[0], c[1] + r * 0.22, c[2]], r * 0.76, T(92, 72, 64)); for (let k = 0; k < 5; k++) { const a = k * 1.257 + e.roll, b = a + 0.7; seg([c[0] + Math.cos(a) * r * 0.75, c[1] + Math.sin(a) * r * 0.75, c[2]], [c[0] + Math.cos(b) * r * 0.25, c[1] + Math.sin(b) * r * 0.25, c[2]], 0.1, '#ff7a20'); } }); }
       else if (e.k === 'tree') { const w = tr.w[clamp(e.i | 0, 0, tr.n - 1)], b = at(tr, e.i, e.side * (w + 26)), th = (1 - e.fall) * 1.5708, len = e.len, tip = (f, h, off) => { const g = at(tr, e.i, e.side * (w + 26 - Math.cos(th) * len * f)); return p3(g[0] + (off || 0) * Math.cos(g[2]), g[1] + (off || 0) * Math.sin(g[2]), 0.4 + Math.sin(th) * len * f * 0.18 + (h || 0)); };
         add(b[0], b[1], () => { for (const [f0, f1, wd] of [[0, 0.4, 0.95], [0.4, 0.75, 0.72], [0.75, 1, 0.42]]) seg(tip(f0), tip(f1), wd, T(48, 34, 30)); for (const f of [0.45, 0.6, 0.72, 0.84, 0.93]) { const k = 1.15 - f; seg(tip(f), tip(f + 0.09, 1.5 * k, 16 * k), 0.24, T(40, 29, 26)); seg(tip(f), tip(f + 0.09, 0.9 * k, -16 * k), 0.24, T(40, 29, 26)); } for (let k = 0; k < 5; k++) { const p = tip(0.3 + k * 0.15, 0.25 + 0.2 * Math.sin(t * 9 + k)); ball(p, 0.3 + 0.07 * Math.sin(t * 13 + k * 2), k & 1 ? '#ff8a24' : '#ff5a14'); ball([p[0], p[1] - 0.1, p[2]], 0.16, '#ffe08a'); } shine(tip(0.6, 0.4), 3.2, '255,110,30', 0.4); }); }
     }
+    for (const [x, y, i] of S.fires) { { const z = K.view(x, y); if (z > 900 || z < 95) continue; } add(x - Math.cos(tr.a[20]) * 6, y - Math.sin(tr.a[20]) * 6, () => { for (let k = 0; k < 13; k++) { const f = (t * (0.7 + k % 3 * 0.13) + k * 0.37 + i) % 1; ball(p3(x + Math.sin(k * 2.3 + i) * 13, y + Math.cos(k * 1.7) * 6, 2 + f * 3.6), 0.62 * (1 - f * 0.7), f < 0.3 ? '#ffe08a' : f < 0.6 ? '#ff9a2c' : f < 0.8 ? '#e8501a' : '#4a2a26'); } shine(p3(x, y, 3), 7, '255,120,30', 0.5); }); }
+    const board = (i, txt, bg, ink) => { const c = at(tr, i, 0); if (K.view(c[0], c[1]) > 1300) return; add(c[0], c[1], () => { const w = tr.w[i | 0] + 9, q = (d, h) => { const g = at(tr, i, d); return p3(g[0], g[1], h); }; for (const s of [-1, 1]) seg(q(s * w, 0), q(s * w, 9.6), 0.5, T(92, 86, 88)); seg(q(-w, 9.4), q(w, 9.4), 0.4, T(110, 102, 104)); poly(bg, q(-w * 0.8, 6.2), q(w * 0.8, 6.2), q(w * 0.8, 9.2), q(-w * 0.8, 9.2)); K.label(txt, q(-w * 0.78, 9.1), q(w * 0.78, 9.1), q(-w * 0.78, 6.3), ink, 900, 170, '800 118px "Noto Sans Thai", Sarabun, Tahoma, Archivo, Arial, sans-serif'); }); };
+    board(tr.startI + 120, (t * 1.6 | 0) & 1 ? L('EVACUATE NOW', 'อพยพด่วน') : L('VOLCANO ALERT', 'ภูเขาไฟระเบิด'), (t * 1.6 | 0) & 1 ? '#d8201a' : '#1a1416', (t * 1.6 | 0) & 1 ? '#ffffff' : '#ffb42e'); board(tr.finishI, L('SAFE ZONE', 'เขตปลอดภัย'), '#12834a', '#ffffff');
     for (const b of S.rocks) add(b.x, b.y, () => { shine(p3(b.x, b.y, 0.7), 2.4, '255,100,20', 0.5); ball(p3(b.x, b.y, 0.6), 1.05, T(56, 40, 38)); ball(p3(b.x - 1, b.y, 0.85), 0.68, T(84, 60, 52)); for (let k = 0; k < 4; k++) ball(p3(b.x + Math.sin(k * 2 + b.s) * 4, b.y, 1 + 0.3 * Math.sin(t * 8 + k)), 0.3, k & 1 ? '#ffb040' : '#ff6a18'); });
     for (const b of S.bombs) add(b.x, b.y, () => { const f = b.t / b.T, h = f * 62 + 0.6, P = (o) => { const g = clamp(f + o, 0, 2); return p3(b.x - 40 * g, b.y + 230 * g, g * 62 + 0.6); }, c = P(0); for (let k = 7; k >= 1; k--) { const q = P(k * 0.028); ball(q, 1.25 * (1 - k * 0.1), k > 4 ? 'rgba(90,50,44,.55)' : k > 2 ? 'rgba(255,90,20,.7)' : 'rgba(255,170,50,.85)'); } shine(c, 6, '255,120,30', 0.75); ball(c, 1.3, '#4a2018'); ball(c, 0.95, '#ff9a30'); ball(c, 0.5, '#fff0b8'); });
     for (const b of S.burst) add(b.x, b.y, () => { const k = b.t / 0.5; shine(p3(b.x, b.y, 1.5), 5 + 9 * k, '255,150,50', 0.95 * (1 - k)); });
