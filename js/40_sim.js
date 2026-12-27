@@ -166,7 +166,7 @@ function stepCar(run, car, inp, dt, fx) {
   if (!car.air && S.on && car.speed > 115) {
     const pf = car._pfi || car.fi;
     for (const m of tr.marks) if (m.t === 'jump' && pf < m.i && car.fi >= m.i) {
-      car.air = true; car.vz = Math.min(165, car.speed * 0.44 * (sp.buggy ? 1.12 : 1)); car.z = 0.1;
+      car.air = true; car.vz = W.stage.escape ? Math.min(178, car.speed * 0.6 * (sp.buggy ? 1.06 : 1)) : Math.min(165, car.speed * 0.44 * (sp.buggy ? 1.12 : 1)); car.z = 0.1;
       if (fx) fx.jump(car);
     }
   }
@@ -292,7 +292,7 @@ function stepRun(run, inp, fx) {
       run.splitT.push(run.t + run.penalty); run.split++;
       if (fx) fx.split(run, run.split - 1);
     }
-    const fin = run.mode === 'quali' ? tr.startI + tr.lap : run.mode === 'drift' ? tr.startI + tr.lap * DRIFT_LAPS : tr.finishI; // qualifying is a single lap
+    const fin = run.mode === 'quali' ? tr.startI + tr.lap : run.mode === 'drift' && tr.lap ? tr.startI + tr.lap * DRIFT_LAPS : tr.finishI; // qualifying is a single lap
     if (car.fi >= fin) {
       const f = car.fi - pfi > 1e-6 ? (fin - pfi) / (car.fi - pfi) : 1;
       run.finishT = run.t - dt * (1 - clamp(f, 0, 1)) + run.penalty;
@@ -305,7 +305,8 @@ function stepRun(run, inp, fx) {
     if (run.tick % 12 === 0) run.rec.push(Math.round(car.x * 2), Math.round(car.y * 2), Math.round(car.a * 100));
   }
   // rescue
-  if (car.sink > 0.55) { if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
+  if (run.W.stage.escape) { if (car.sink > 0.55 && run.state === 'run' && !(run.fallT > 0)) G.esc.host.rescue(run); else if (car.edge > 330 && run.state === 'run') G.esc.host.rescue(run); }
+  else if (car.sink > 0.55) { if (fx) fx.msg('Recovered +3s'); resetCar(run, 3); }
   else if (car.edge > 330) { if (fx) fx.msg('Recovered'); resetCar(run, 0); }
 }
 

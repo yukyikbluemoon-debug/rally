@@ -102,10 +102,10 @@ function spinOut(by, car, close) {
 function stepRivals(G, fx) {
   const run = G.run, all = [run].concat(G.rivals);
   for (const r of G.rivals) {
-    rivalLane(r, all); const pit = pitLane(r), wait = pitExit(r, all);
-    botDrive(r, r.skill, r.inp); nurse(r, r.inp); pitBrake(r, pit, r.inp); if (wait) { r.inp.thr = 0; r.inp.brk = 1; r.inp.nos = false; }
+    if (G.esc) r.lane = G.esc.host.lane(r); else rivalLane(r, all); const pit = pitLane(r), wait = pitExit(r, all);
+    botDrive(r, r.skill, r.inp); if (G.esc) G.esc.host.drive(r, r.inp); nurse(r, r.inp); pitBrake(r, pit, r.inp); if (wait) { r.inp.thr = 0; r.inp.brk = 1; r.inp.nos = false; }
     const gap = (run.car.fi - r.car.fi) * STEP; // about to run into the player: lift off
-    if (gap > 0 && gap < 45 && Math.abs(run.car.d - r.car.d) < 22 && r.car.speed > run.car.speed + 6) r.inp.thr = 0;
+    if (gap > 0 && gap < 45 && Math.abs(run.car.d - r.car.d) < (G.esc && G.esc.race ? 13 : 22) && r.car.speed > run.car.speed + 6) r.inp.thr = 0;
     const was = r.state;
     r.inp.nos = !r.pitNear && botNitro(r); condStep(r, r.inp); boostCar(r, r.inp, all); stepRun(r, r.inp, null);
     if (was === 'run' && r.state === 'done') r.place = ++G.finished;

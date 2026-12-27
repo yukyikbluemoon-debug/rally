@@ -4,7 +4,8 @@
 (() => {
   const T = {
     'Start rally': 'เริ่มแรลลี่', 'Continue': 'เล่นต่อ', 'Rallies': 'แรลลี่', 'Circuits': 'สนามวนรอบ', 'Garage': 'อู่รถ', 'Settings': 'ตั้งค่า',
-    'Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops, drift contests and twelve cars, plus the ones you build.': '10 ประเทศ 30 ด่าน 13 สนามวนรอบ แรลลี่เรด 7 เส้นทาง รถ 12 คัน และรถที่สร้างเอง',
+    'Ten countries, thirty stages, thirteen circuits, seven Rally Raid loops, five special modes and twelve cars, plus the ones you build.': '10 ประเทศ 30 ด่าน 13 สนามวนรอบ แรลลี่เรด 7 เส้นทาง โหมดพิเศษ 5 แบบ รถ 12 คัน และรถที่สร้างเอง', 'Special modes': 'โหมดพิเศษ',
+    'Out of the fire': 'รอดจากเปลวไฟ', 'Escape the eruption on Normal or Hard': 'หนีภูเขาไฟระเบิดสำเร็จ ระดับกลางหรือโหด', 'Nobody left behind': 'ไม่ทิ้งใครไว้ข้างหลัง', 'Earn three stars with the relief convoy': 'ได้ 3 ดาวกับขบวนรถกู้ภัย', 'Side by side': 'เคียงข้างกัน', 'Win the two-leg tandem drift': 'ชนะดริฟท์คู่แบบแต้ม 2 ยก', 'King of the pass': 'เจ้าแห่งขุนเขา', 'Beat Ren to the bottom on Hard': 'ถึงตีนเขาก่อนเร็นในระดับโหด',
     'stages': 'ด่าน', 'medals': 'เหรียญ', 'credits': 'เครดิต', 'This browser is blocking saves': 'เบราว์เซอร์นี้ไม่ยอมให้บันทึก',
     'Championship': 'ชิงแชมป์', 'Bonus ·': 'โบนัส ·', 'Season standings': 'คะแนนรวมฤดูกาล',
     'Finish all three stages of a rally to score points. A top-5 result opens the next country.': 'ขับครบ 3 ด่านของแรลลี่จึงได้คะแนน ติด 5 อันดับแรกเปิดประเทศถัดไป',

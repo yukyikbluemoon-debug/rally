@@ -16,6 +16,10 @@ const MISSIONS = [
   { id: 'perfect', name: 'Flawless victory', tag: 'Win a circuit race without a single hit or reset', cr: 1500, part: 'c', sp: 'exhaust', ok: (r, o) => !!o.race && o.pos === 1 && r.hits === 0 && r.resets === 0 },
   { id: 'slide', name: 'Show-off', tag: 'Take any medal in a drift contest', cr: 700, ok: (r, o) => !!o.drifted && o.medal >= 1 },
   { id: 'king', name: 'Drift king', tag: 'Take gold in a drift contest', cr: 1500, sp: 'diff', ok: (r, o) => !!o.drifted && o.medal === 3 },
+  { id: 'lava', name: 'Out of the fire', tag: 'Escape the eruption on Normal or Hard', cr: 1000, esc: 1, ok: (r, o) => o.esc === 'esc1' && o.won && o.lvl >= 1 },
+  { id: 'convoy', name: 'Nobody left behind', tag: 'Earn three stars with the relief convoy', cr: 1500, esc: 1, ok: (r, o) => o.esc === 'esc2' && o.won && o.stars === 3 },
+  { id: 'pair', name: 'Side by side', tag: 'Win the two-leg tandem drift', cr: 1000, esc: 1, ok: (r, o) => o.esc === 'tgd' && o.won },
+  { id: 'pass', name: 'King of the pass', tag: 'Beat Ren to the bottom on Hard', cr: 2000, esc: 1, ok: (r, o) => o.esc === 'tgr' && o.won && o.lvl === 2 },
 ];
 // parts that are not for sale: owned once their mission is done, and fitted to every car of yours
 const SPECIALS = {
@@ -31,7 +35,7 @@ function missionReward(m) { const g = m.part && UPGRADES.find(x => x.id === m.pa
 function checkMissions(run, out) {
   const d = Save.d, done = d.missions || (d.missions = {}), won = [];
   for (const m of MISSIONS) {
-    if (done[m.id] || !m.ok(run, out)) continue;
+    if (done[m.id] || !m.esc !== !out.esc || !m.ok(run, out)) continue; // the special stages have goals of their own
     done[m.id] = 1; let cr = m.cr, part = null;
     if (m.part) {
       const id = run.car.spec.id, up = d.up || (d.up = {}), u = up[id] || (up[id] = {});
