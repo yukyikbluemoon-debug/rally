@@ -381,3 +381,15 @@ html.th .bar h2,html.th .dlg h2{line-height:1.75;padding-top:.12em;margin-top:-.
 @media (max-height:480px) and (orientation:landscape){.esc-p button{width:34px;height:34px}}
 @media (max-height:720px) and (min-width:700px){.esc-c canvas{width:230px}.esc-m{gap:8px}}
 @media (max-height:480px) and (orientation:landscape){.esc-c canvas{width:84px}.esc-m{gap:4px}.esc-m h3{font-size:16px}.esc-l .btn,.esc-c .btn{min-height:34px;padding:4px 10px;font-size:17px}.esc-go{min-height:46px;font-size:26px;padding:6px}.esc-p button{width:30px;height:30px}}
+/* the course map on the pass */
+#h-tgmap{display:none;position:absolute;left:14px;top:74px;height:min(34vh,230px);pointer-events:none}
+#hud.tg #h-tgmap{display:block}
+#h-tgmap svg{height:100%;width:auto;display:block}
+#h-tgmap path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+#h-tgmap .a{stroke:rgba(10,18,40,.75);stroke-width:8}
+#h-tgmap .b{stroke:#e9f2ff;stroke-width:3}
+#h-tgmap .m{fill:#ff5a1f;stroke:#fff;stroke-width:2}
+#h-tgmap .f{fill:#a56be0;stroke:#10182e;stroke-width:2}
+@media (max-height:480px) and (orientation:landscape){#h-tgmap{top:58px;height:27vh}}
+@media (orientation:portrait){#h-tgmap{top:22%;height:24vh}}
+@media (max-height:480px) and (orientation:landscape){#h-tgmap{height:24vh}}

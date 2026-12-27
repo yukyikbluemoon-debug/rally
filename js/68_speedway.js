@@ -205,7 +205,7 @@ const Speedway = (() => {
       if ((p[2] > 0.8) !== (q[2] > 0.8)) { const k = (0.8 - p[2]) / (q[2] - p[2]), o = cB[n++]; o[0] = p[0] + (q[0] - p[0]) * k; o[1] = p[1] + (q[1] - p[1]) * k; o[2] = 0.8; } }
     if (n < 3) return;
     let l = 1e9, r = -1e9; for (let i = 0; i < n; i++) { const o = cB[i]; o[0] = VW / 2 + cam.foc * o[0] / o[2]; o[1] = cam.hor - cam.foc * o[1] / o[2]; if (o[0] < l) l = o[0]; if (o[0] > r) r = o[0]; }
-    if (r < 0 || l > VW) return; { let t = 1e9, u = -1e9; for (let i = 0; i < n; i++) { const y = cB[i][1]; if (y < t) t = y; if (y > u) u = y; } if (u < 0 || t > VH || (u - t < 0.35 && r - l < 0.35)) return; }
+    if (r < 0 || l > VW) return; { let t = 1e9, u = -1e9; for (let i = 0; i < n; i++) { const y = cB[i][1]; if (y < t) t = y; if (y > u) u = y; } if (u < -kit.tilt || t > VH + kit.tilt || (u - t < 0.35 && r - l < 0.35)) return; }
     if (kit.batch) { kit.open(col); cx.moveTo(cB[0][0], cB[0][1]); for (let i = 1; i < n; i++) cx.lineTo(cB[i][0], cB[i][1]); cx.closePath(); return; }
     cx.fillStyle = col; cx.beginPath(); cx.moveTo(cB[0][0], cB[0][1]); for (let i = 1; i < n; i++) cx.lineTo(cB[i][0], cB[i][1]); cx.fill(); if (kit.seam) { cx.closePath(); cx.strokeStyle = col; cx.lineWidth = 1; cx.stroke(); }
   }
@@ -264,7 +264,7 @@ const Speedway = (() => {
   // project a point: false when it is behind the camera
   const J = [0, 0, 0]; function proj(p, o) { const x = p[0] - cam.x, z = p[2] - cam.z, d = x * cam.fx + z * cam.fz; if (d < 0.8) return false; o[0] = VW / 2 + cam.foc * (x * cam.fz - z * cam.fx) / d; o[1] = cam.hor - cam.foc * (p[1] - cam.y) / d; o[2] = d; return true; }
   const l0 = [0, 0, 0], l1 = [0, 0, 0], l2 = [0, 0, 0];
-  function seg(a, b, w, col) { if (!proj(a, l0) || !proj(b, l1) || (l0[0] < -40 && l1[0] < -40) || (l0[0] > VW + 40 && l1[0] > VW + 40) || (l0[1] < -40 && l1[1] < -40) || (l0[1] > VH + 40 && l1[1] > VH + 40)) return; cx.strokeStyle = col; cx.lineWidth = Math.max(0.5, cam.foc * w / Math.min(l0[2], l1[2])); cx.beginPath(); cx.moveTo(l0[0], l0[1]); cx.lineTo(l1[0], l1[1]); cx.stroke(); }
+  function seg(a, b, w, col) { if (!proj(a, l0) || !proj(b, l1) || (l0[0] < -40 && l1[0] < -40) || (l0[0] > VW + 40 && l1[0] > VW + 40) || (l0[1] < -40 && l1[1] < -40) || (l0[1] > VH + 40 && l1[1] > VH + 40 + kit.tilt)) return; cx.strokeStyle = col; cx.lineWidth = Math.max(0.5, cam.foc * w / Math.min(l0[2], l1[2])); cx.beginPath(); cx.moveTo(l0[0], l0[1]); cx.lineTo(l1[0], l1[1]); cx.stroke(); }
   function label(txt, o, x, y, col, w, h, font) { // writing laid flat on a surface: o is its top left corner, x and y point along and down it
     if (!proj(o, l0) || !proj(x, l1) || !proj(y, l2)) return; const ax = l1[0] - l0[0], ay = l1[1] - l0[1], bx = l2[0] - l0[0], by = l2[1] - l0[1]; if (ax * by - ay * bx < 14) return; /* too small, or seen from behind */
     cx.save(); cx.transform(ax / w, ay / w, bx / h, by / h, l0[0], l0[1]); cx.fillStyle = col; cx.font = font; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, w / 2, h * 0.54, w * 0.94); cx.restore();
@@ -584,6 +584,6 @@ a.type = 'sawtooth'; b.type = 'square'; f.type = 'lowpass'; f.frequency.value = 
   }
   // neighbours of one colour are gathered into a single shape: a phone paints one big shape far faster than fifty small ones
   let bCol = null, bN = 0, bSeam = false; const shut = () => { if (bCol == null) return; cx.fillStyle = bCol; cx.fill(); if (bSeam) { cx.strokeStyle = bCol; cx.lineWidth = 1; cx.stroke(); } bCol = null; bN = 0; };
-  kit = { batch: false, open(col) { if (bCol !== col || bSeam !== kit.seam || bN > 90) { shut(); bCol = col; bSeam = kit.seam; cx.beginPath(); } bN++; }, shut, seam: false, cam, poly, seg, label, glow, ball, proj, sky, tint, drawCar, drawCrew, hash, css, put, dot, empty, ADS, CR, SKIN, use(c, w, h) { cv = c; cx = c.getContext('2d'); VW = w; VH = h; }, get cx() { return cx; }, get tod() { return tod; } };
+  kit = { batch: false, tilt: 0, open(col) { if (bCol !== col || bSeam !== kit.seam || bN > 90) { shut(); bCol = col; bSeam = kit.seam; cx.beginPath(); } bN++; }, shut, seam: false, cam, poly, seg, label, glow, ball, proj, sky, tint, drawCar, drawCrew, hash, css, put, dot, empty, ADS, CR, SKIN, use(c, w, h) { cv = c; cx = c.getContext('2d'); VW = w; VH = h; }, get cx() { return cx; }, get tod() { return tod; } };
   return { kit, on: false, setTod, set cam(n) { camSel = n; camT = 0; }, get quality() { return [ql, VW, VH]; }, bench(n) { const p = polys, t = performance.now(); for (let i = 0; i < n; i++) render(R, 0.016); cx.getImageData(0, 0, 1, 1); return [((performance.now() - t) / n).toFixed(1) + 'ms', ((polys - p) / n | 0) + ' polys']; }, set q(n) { ql = n; warm = -1e9; size(); }, open, close, sim, TR, BOT, PACE, UPS, UP_COST, ups, buyUp, skip: (s) => { owe += s; }, get race() { return R; }, PRIZE };
 })();
