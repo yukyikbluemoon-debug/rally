@@ -416,7 +416,7 @@ function placeScenery(W) {
       const h = hw(i);
       if (curvAt(i) > 1 / 60) continue;
       at(i + 2, side * (h + 7));
-      add(rnd() < 0.55 ? 'hoard' + ((rnd() * 6) | 0) : 'tape', P.x, P.y, P.a + (side > 0 ? Math.PI : 0), {});
+      add(rnd() < 0.55 && !W.stage.escape ? 'hoard' + ((rnd() * 6) | 0) : 'tape', P.x, P.y, P.a + (side > 0 ? Math.PI : 0), {});
       for (let r = 0; r < (deep || 2); r++) for (let k = 0; k < 4; k++) if (rnd() < 0.72) { at(i + k + rnd(), side * (h + 12 + r * 5 + rnd() * 2)); person(P.x, P.y, faceRoad(side, P.a) + (rnd() - 0.5) * 0.5); }
       if (rnd() < 0.16) { at(i + 2, side * (h + 26 + rnd() * 5)); add('flag_' + W.country.id, P.x, P.y, P.a + Math.PI / 2, {}); }
       if (rnd() < 0.1) { at(i + 2, side * (h + 40 + rnd() * 10)); add('parked' + ((rnd() * 5) | 0), P.x, P.y, P.a + (rnd() - 0.5) * 0.6, {}); }

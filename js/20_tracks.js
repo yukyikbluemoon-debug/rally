@@ -88,6 +88,7 @@ function buildTrack(script, baseSurf, baseW) {
     else if (c === 't') surf = SURF[arg];
     else if (c === 'j') marks.push({ t: 'jump', i });
     else if (c === 'k') marks.push({ t: 'gap', i, n: +arg });
+    else if (c === 'h') marks.push({ t: 'shed', i, n: +arg });
     else if (c === 'c') marks.push({ t: 'split', i });
     else if (c === 'b') marks.push({ t: 'bridge', i });
     else if (c === 'f') marks.push({ t: 'ford', i });

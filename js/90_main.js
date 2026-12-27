@@ -94,7 +94,7 @@ function stepGame(dt) {
   while (G.acc >= DT) {
     G.acc -= DT;
     for (const c of [car0].concat(G.rivals.map(r => r.car))) { c._px = c.x; c._py = c.y; c._pa = c.a; }
-    if (G.attract || G.auto) { const pit = G.attract ? null : pitLane(run, Save.d.set.botPit || 'smart'), wait = !G.attract && pitExit(run, [run].concat(G.rivals)); if (G.esc) run.lane = Escape.lane(run); botDrive(run, G.auto || 0.8, inp); if (wait) { inp.thr = 0; inp.brk = 1; } inp.nos = !G.attract && !run.pitNear && botNitro(run); if (!G.attract) nurse(run, inp); pitBrake(run, pit, inp); } else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
+    if (G.attract || G.auto) { const pit = G.attract ? null : pitLane(run, Save.d.set.botPit || 'smart'), wait = !G.attract && pitExit(run, [run].concat(G.rivals)); if (G.esc) run.lane = Escape.lane(run); botDrive(run, G.auto || 0.8, inp); if (wait) { inp.thr = 0; inp.brk = 1; } if (G.esc) Escape.drive(run, inp); inp.nos = !G.attract && !run.pitNear && botNitro(run); if (!G.attract) nurse(run, inp); pitBrake(run, pit, inp); } else if (hasUI) { UI.readInput(inp); softenSteer(run, inp); }
     if (!G.attract) { stepWeather(run, DT); condStep(run, inp); }
     if (G.attract && run.state === 'count') run.count = Math.min(run.count, 0.5);
     // pushing against something and going nowhere for three seconds: back on the road
